@@ -34,13 +34,14 @@
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: linear-gradient(135deg, #10b981, #38bdf8);
-  color: #0b111b;
+  background: var(--nov-accent-soft);
+  color: var(--nov-accent);
+  border: 1px solid color-mix(in srgb, var(--nov-accent) 45%, var(--nov-border));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--nov-font-mono);
-  font-weight: 900;
+  font-weight: 800;
   font-size: 11px;
   flex-shrink: 0;
 }
@@ -298,6 +299,11 @@
   padding: 9px 10px;
 }
 
+.mod-remote .remote-item.is-selected {
+  border-color: var(--nov-accent);
+  background: var(--nov-bg-0);
+}
+
 .mod-remote .remote-mono {
   font-family: var(--nov-font-mono);
 }
@@ -315,6 +321,7 @@
   font-family: var(--nov-font-mono);
   font-size: 11.5px;
   word-break: break-all;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
   color: var(--nov-text-0);
 }
@@ -326,6 +333,267 @@
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 12px;
+}
+
+/* 3-Step Mobile Connection Wizard */
+.mod-remote .remote-wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 14px;
+}
+
+.mod-remote .remote-wizard-head {
+  padding-bottom: 2px;
+}
+
+.mod-remote .remote-wizard-step {
+  padding-top: 11px;
+  border-top: 1px solid var(--nov-border);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mod-remote .remote-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mod-remote .remote-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--nov-accent-soft);
+  color: var(--nov-accent);
+  border: 1px solid color-mix(in srgb, var(--nov-accent) 45%, var(--nov-border));
+  font-family: var(--nov-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mod-remote .remote-step-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nov-text-0);
+}
+
+.mod-remote .remote-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mod-remote .remote-mode-option {
+  appearance: none;
+  text-align: left;
+  background: var(--nov-bg-0);
+  color: var(--nov-text-0);
+  border: 1px solid var(--nov-border);
+  border-radius: 8px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  font-family: var(--nov-font-sans);
+  transition: border-color 120ms ease, background 120ms ease;
+  min-width: 0;
+}
+
+.mod-remote .remote-mode-option:hover:not(:disabled) {
+  border-color: var(--nov-accent);
+  background: var(--nov-bg-2);
+}
+
+.mod-remote .remote-mode-option.is-selected {
+  border-color: var(--nov-accent);
+  background: var(--nov-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nov-accent) 45%, transparent);
+}
+
+.mod-remote .remote-mode-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mod-remote .remote-mode-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mod-remote .remote-mode-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--nov-text-0);
+}
+
+.mod-remote .remote-mode-check {
+  color: var(--nov-accent);
+  flex-shrink: 0;
+}
+
+.mod-remote .remote-mode-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--nov-text-1);
+}
+
+.mod-remote .remote-public-pane {
+  padding-top: 10px;
+  border-top: 1px dashed var(--nov-border);
+  min-width: 0;
+}
+
+.mod-remote .remote-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mod-remote .remote-inline-form > .remote-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mod-remote .remote-inline-form > .remote-btn {
+  flex-shrink: 0;
+}
+
+.mod-remote .remote-tunnel-section {
+  padding-top: 10px;
+  border-top: 1px dashed var(--nov-border);
+}
+
+.mod-remote .remote-lan-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--nov-warn-soft);
+  border: 1px solid color-mix(in srgb, var(--nov-warn) 45%, var(--nov-border));
+}
+
+.mod-remote .remote-lan-prompt-text {
+  flex: 1 1 200px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--nov-text-0);
+}
+
+.mod-remote .remote-pair-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.mod-remote .remote-qr-frame {
+  background: #ffffff;
+  border: 1px solid var(--nov-border);
+  border-radius: 10px;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mod-remote .remote-pair-details {
+  min-width: 0;
+}
+
+.mod-remote .remote-pin-banner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--nov-bg-0);
+  border: 1px solid var(--nov-border);
+}
+
+.mod-remote .remote-pin-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nov-text-1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mod-remote .remote-pin-code {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--nov-text-0);
+  line-height: 1.2;
+}
+
+.mod-remote .remote-step3-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Channel Setup Guide */
+.mod-remote .remote-channel-guide {
+  background: var(--nov-bg-0);
+  border: 1px solid var(--nov-border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mod-remote .remote-channel-guide-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--nov-text-0);
+}
+
+.mod-remote .remote-channel-guide-body {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--nov-text-1);
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+@media (max-width: 540px) {
+  .mod-remote .remote-mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mod-remote .remote-pair-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .mod-remote .remote-pair-details {
+    width: 100%;
+  }
+
+  .mod-remote .remote-inline-form {
+    flex-wrap: wrap;
+  }
 }
 
 .mod-remote .remote-toast {

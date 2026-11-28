@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { NovBridge } from '../../bridge.js';
+import { QrCodeSvg } from '../../components/QrCodeSvg.js';
 import { useNovI18n } from '../../i18n/index.js';
+import type { RemotePanelI18n } from '../../i18n/types.js';
 import './styles.css';
 
 export interface NovModulePanelProps {
@@ -12,6 +14,7 @@ export interface NovModulePanelProps {
 
 type ChannelKind = 'telegram' | 'feishu' | 'dingtalk' | 'wecom' | 'slack' | 'discord' | 'webhook';
 type RemoteSubTab = 'hub' | 'channels' | 'conversations' | 'audit';
+type RemoteConnMode = 'local' | 'lan' | 'public';
 
 interface SafeChannelView {
   id: string;
@@ -151,6 +154,60 @@ function resolveRemoteRunning(payload: RemoteHubPayload | null): boolean {
   return false;
 }
 
+function resolveConnMode(host?: string, publicBaseUrl?: string): RemoteConnMode {
+  if (typeof publicBaseUrl === 'string' && publicBaseUrl.trim().length > 0) {
+    return 'public';
+  }
+  const normalizedHost = (host ?? '').trim().toLowerCase();
+  if (
+    !normalizedHost ||
+    normalizedHost === '127.0.0.1' ||
+    normalizedHost === 'localhost' ||
+    normalizedHost === '::1'
+  ) {
+    return 'local';
+  }
+  return 'lan';
+}
+
+function getChannelGuideText(kind: string, rm: RemotePanelI18n): string {
+  switch (kind) {
+    case 'feishu':
+      return rm.channelGuideFeishu;
+    case 'dingtalk':
+      return rm.channelGuideDingtalk;
+    case 'wecom':
+      return rm.channelGuideWecom;
+    case 'telegram':
+      return rm.channelGuideTelegram;
+    case 'slack':
+      return rm.channelGuideSlack;
+    case 'discord':
+      return rm.channelGuideDiscord;
+    default:
+      return rm.channelGuideWebhook;
+  }
+}
+
+const ModeCheckIcon: React.FC = () => (
+  <svg
+    className="remote-mode-check"
+    width="14"
+    height="14"
+    viewBox="0 0 16 16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M3.5 8.5L6.5 11.5L12.5 4.5"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const RemotePanel: React.FC<NovModulePanelProps> = ({
   bridge,
   active,
@@ -178,6 +235,11 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
   const [publicBaseUrl, setPublicBaseUrl] = useState<string>('');
   const [settingsDirty, setSettingsDirty] = useState<boolean>(false);
 
+  // 3-step connection wizard mode state (synced with connMode, allows clicking 'public' before saving)
+  const connMode = resolveConnMode(data?.host, data?.publicBaseUrl);
+  const [selectedMode, setSelectedMode] = useState<RemoteConnMode>('local');
+  const [switchingMode, setSwitchingMode] = useState<boolean>(false);
+
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [pollPausedByError, setPollPausedByError] = useState<boolean>(false);
@@ -201,6 +263,10 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
   useEffect(() => {
     settingsDirtyRef.current = settingsDirty;
   }, [settingsDirty]);
+
+  useEffect(() => {
+    setSelectedMode(connMode);
+  }, [connMode]);
 
   const notify = useCallback(
     (msg: string) => {
@@ -464,8 +530,12 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
 
   const handleRefreshPin = async () => {
     try {
-      const res = await bridge.callTool<{ pairingPin?: string; pin?: string }>('app_remote_refresh_pin', {});
-      const pinVal = res?.pairingPin || res?.pin || '******';
+      const res = await bridge.callTool<{
+        pairingPin?: string;
+        pin?: string;
+        status?: { pairingPin?: string };
+      }>('app_remote_refresh_pin', {});
+      const pinVal = res?.status?.pairingPin || res?.pairingPin || res?.pin || '******';
       notify(t(rm.toastPinRefreshed, { pin: pinVal }));
       await refresh();
     } catch (err) {
@@ -484,6 +554,79 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
       notify(
         t(dict.common.actionFailed, { error: err instanceof Error ? err.message : String(err) }),
       );
+    }
+  };
+
+  const handleQuickSwitchMode = async (target: 'local' | 'lan') => {
+    if (!isRunning || switchingMode) return;
+    const nextHost = target === 'lan' ? '0.0.0.0' : '127.0.0.1';
+    setSelectedMode(target);
+    setSwitchingMode(true);
+    try {
+      const res = await bridge.callTool<RemoteHubPayload & { ok?: boolean; error?: string }>(
+        'app_remote_update_settings',
+        {
+          host: nextHost,
+          publicBaseUrl: '',
+        },
+      );
+      if (res.ok === false || typeof res.error === 'string') {
+        setSelectedMode(connMode);
+        notify(
+          t(dict.common.actionFailed, { error: String(res.error ?? dict.common.invalid) }),
+        );
+        return;
+      }
+      setSettingsDirty(false);
+      setBindHost(nextHost);
+      setPublicBaseUrl('');
+      if (res.status) {
+        setData(res);
+      } else {
+        await refresh();
+      }
+      notify(rm.toastSettingsUpdated);
+    } catch (err) {
+      setSelectedMode(connMode);
+      notify(
+        t(dict.common.actionFailed, { error: err instanceof Error ? err.message : String(err) }),
+      );
+    } finally {
+      setSwitchingMode(false);
+    }
+  };
+
+  const handleSavePublicUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isRunning || switchingMode) return;
+    setSwitchingMode(true);
+    try {
+      const res = await bridge.callTool<RemoteHubPayload & { ok?: boolean; error?: string }>(
+        'app_remote_update_settings',
+        {
+          publicBaseUrl: publicBaseUrl.trim(),
+        },
+      );
+      if (res.ok === false || typeof res.error === 'string') {
+        notify(
+          t(dict.common.actionFailed, { error: String(res.error ?? dict.common.invalid) }),
+        );
+        return;
+      }
+      setSettingsDirty(false);
+      if (res.status) {
+        setData(res);
+        syncSettingsFromPayload(res);
+      } else {
+        await refresh();
+      }
+      notify(rm.toastSettingsUpdated);
+    } catch (err) {
+      notify(
+        t(dict.common.actionFailed, { error: err instanceof Error ? err.message : String(err) }),
+      );
+    } finally {
+      setSwitchingMode(false);
     }
   };
 
@@ -640,6 +783,61 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
 
   const pairingUrl = data?.status?.pairingUrl ?? '';
   const pairingPin = data?.status?.pairingPin ?? '------';
+  const enabledChannelsCount = channels.filter((c) => c.enabled).length;
+  const selectedChannelObj = channels.find((c) => c.id === selectedChannel);
+  const selectedChannelKind = selectedChannelObj?.kind ?? selectedChannel;
+  const selectedChannelGuide = getChannelGuideText(selectedChannelKind, rm);
+
+  const currentModeBadge =
+    connMode === 'public'
+      ? dict.settingsHub.remoteModePublicBadge
+      : connMode === 'lan'
+        ? dict.settingsHub.remoteModeLanBadge
+        : dict.settingsHub.remoteModeLocalBadge;
+
+  const renderPairingActions = () => (
+    <div className="remote-row">
+      <button
+        type="button"
+        className="remote-btn is-primary"
+        disabled={!isRunning || !pairingUrl}
+        onClick={() => {
+          void navigator.clipboard?.writeText(pairingUrl);
+          notify(dict.common.copied);
+        }}
+      >
+        {dict.common.copy}
+      </button>
+      {isRunning && /^https?:\/\//i.test(pairingUrl) && (
+        <button
+          type="button"
+          className="remote-btn"
+          onClick={async () => {
+            const ok = await bridge.openExternalLink(pairingUrl);
+            if (!ok) notify(rm.toastExternalLinkBlocked);
+          }}
+        >
+          {dict.common.openLink}
+        </button>
+      )}
+      <button
+        type="button"
+        className="remote-btn"
+        disabled={!isRunning}
+        onClick={() => void handleRefreshPin()}
+      >
+        {rm.refreshPinBtn}
+      </button>
+      <button
+        type="button"
+        className="remote-btn"
+        disabled={!isRunning}
+        onClick={() => void handleRotatePairing()}
+      >
+        {rm.rotateSecretBtn}
+      </button>
+    </div>
+  );
 
   return (
     <div className="mod-remote">
@@ -659,14 +857,6 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
             disabled={togglingGateway || loading}
           >
             {isRunning ? rm.stopGateway : rm.startGateway}
-          </button>
-          <button
-            type="button"
-            className="remote-btn"
-            onClick={() => void handleSimulate()}
-            disabled={!isRunning}
-          >
-            {rm.simulateApprovalBtn}
           </button>
           <button
             type="button"
@@ -737,10 +927,279 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
         <>
           {tab === 'hub' && (
             <div className="remote-stack">
+              {/* 3-Step Mobile Connection Wizard */}
+              <section className="remote-card remote-wizard" aria-label={rm.guideTitle}>
+                <div className="remote-row is-between remote-wizard-head">
+                  <strong>{rm.guideTitle}</strong>
+                  <span
+                    className={`remote-badge ${
+                      connMode === 'public' ? 'is-warn' : connMode === 'lan' ? 'is-info' : ''
+                    }`}
+                  >
+                    {currentModeBadge}
+                  </span>
+                </div>
+
+                {/* Step 1: Choose Connection Mode */}
+                <div className="remote-wizard-step">
+                  <div className="remote-step-head">
+                    <span className="remote-step-num" aria-hidden="true">
+                      1
+                    </span>
+                    <strong className="remote-step-title">{rm.step1Title}</strong>
+                  </div>
+
+                  <div
+                    className="remote-mode-grid"
+                    role="radiogroup"
+                    aria-label={rm.step1Title}
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedMode === 'local'}
+                      className={`remote-mode-option ${selectedMode === 'local' ? 'is-selected' : ''}`}
+                      disabled={!isRunning || switchingMode}
+                      onClick={() => void handleQuickSwitchMode('local')}
+                    >
+                      <div className="remote-mode-option-head">
+                        <span className="remote-mode-title">{rm.modeLocalTitle}</span>
+                        {selectedMode === 'local' && <ModeCheckIcon />}
+                      </div>
+                      <span className="remote-mode-desc">{rm.modeLocalDesc}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedMode === 'lan'}
+                      className={`remote-mode-option ${selectedMode === 'lan' ? 'is-selected' : ''}`}
+                      disabled={!isRunning || switchingMode}
+                      onClick={() => void handleQuickSwitchMode('lan')}
+                    >
+                      <div className="remote-mode-option-head">
+                        <span className="remote-mode-title">{rm.modeLanTitle}</span>
+                        {selectedMode === 'lan' && <ModeCheckIcon />}
+                      </div>
+                      <span className="remote-mode-desc">{rm.modeLanDesc}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedMode === 'public'}
+                      className={`remote-mode-option ${selectedMode === 'public' ? 'is-selected' : ''}`}
+                      disabled={switchingMode}
+                      onClick={() => setSelectedMode('public')}
+                    >
+                      <div className="remote-mode-option-head">
+                        <span className="remote-mode-title">{rm.modePublicTitle}</span>
+                        {selectedMode === 'public' && <ModeCheckIcon />}
+                      </div>
+                      <span className="remote-mode-desc">{rm.modePublicDesc}</span>
+                    </button>
+                  </div>
+
+                  {selectedMode === 'public' && (
+                    <div className="remote-public-pane remote-stack-sm">
+                      <form
+                        className="remote-stack-sm"
+                        onSubmit={(e) => void handleSavePublicUrl(e)}
+                      >
+                        <label className="remote-field-label">
+                          {rm.publicBaseUrlLabel}
+                          <div className="remote-inline-form">
+                            <input
+                              className="remote-input"
+                              placeholder="https://my-devbox.ts.net"
+                              value={publicBaseUrl}
+                              onChange={(e) => {
+                                setPublicBaseUrl(e.target.value);
+                                setSettingsDirty(true);
+                              }}
+                            />
+                            <button
+                              type="submit"
+                              className="remote-btn is-primary"
+                              disabled={!isRunning || switchingMode}
+                            >
+                              {dict.common.save}
+                            </button>
+                          </div>
+                        </label>
+                        <div className="remote-muted">{rm.publicUrlHint}</div>
+                      </form>
+
+                      <div className="remote-tunnel-section remote-stack-sm">
+                        <div className="remote-row is-between">
+                          <div className="remote-row">
+                            <strong>{rm.tunnelGuideTitle}</strong>
+                            <span className="remote-badge is-good">
+                              {dict.common.readOnlyBadge}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="remote-btn"
+                            disabled={!isRunning || detectingTunnels}
+                            onClick={() => void handleDetectTunnels()}
+                          >
+                            {detectingTunnels ? dict.common.loading : rm.detectTunnelBtn}
+                          </button>
+                        </div>
+
+                        {isRunning && tunnelError && (
+                          <div className="remote-error" role="alert">
+                            {tunnelError}
+                          </div>
+                        )}
+
+                        {isRunning && tunnelReport && Array.isArray(tunnelReport.tools) && (
+                          <div className="remote-stack-sm">
+                            {tunnelReport.localTargetUrl && (
+                              <div className="remote-muted remote-mono">
+                                {rm.tunnelTargetLabel}: {tunnelReport.localTargetUrl}
+                              </div>
+                            )}
+                            {tunnelReport.tools.map((tool) => (
+                              <div key={tool.id} className="remote-item remote-stack-sm">
+                                <div className="remote-row is-between">
+                                  <div className="remote-row">
+                                    <strong>{tool.name}</strong>
+                                    <span
+                                      className={`remote-badge ${
+                                        tool.installed ? 'is-good' : 'is-warn'
+                                      }`}
+                                    >
+                                      {tool.installed ? rm.tunnelDetected : rm.tunnelNotDetected}
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    className="remote-btn"
+                                    onClick={() => {
+                                      void navigator.clipboard?.writeText(tool.recommendedCommand);
+                                      notify(dict.common.copied);
+                                    }}
+                                  >
+                                    {dict.common.copy}
+                                  </button>
+                                </div>
+                                {tool.version && (
+                                  <div className="remote-muted remote-mono">{tool.version}</div>
+                                )}
+                                <div className="remote-codebox">{tool.recommendedCommand}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="remote-muted">{rm.tunnelSafetyNote}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Step 2: Scan QR & Enter 6-Digit PIN */}
+                <div className="remote-wizard-step">
+                  <div className="remote-step-head">
+                    <span className="remote-step-num" aria-hidden="true">
+                      2
+                    </span>
+                    <strong className="remote-step-title">{rm.step2Title}</strong>
+                  </div>
+
+                  {!isRunning ? (
+                    <div className="remote-lan-prompt">
+                      <span className="remote-lan-prompt-text">{rm.offlineNotice}</span>
+                      <button
+                        type="button"
+                        className="remote-btn is-good"
+                        disabled={togglingGateway || loading}
+                        onClick={() => void handleToggleGateway(true)}
+                      >
+                        {rm.startGateway}
+                      </button>
+                    </div>
+                  ) : connMode === 'local' ? (
+                    <div className="remote-stack-sm">
+                      <div className="remote-lan-prompt">
+                        <span className="remote-lan-prompt-text">{rm.lanSwitchPrompt}</span>
+                        <button
+                          type="button"
+                          className="remote-btn is-primary"
+                          disabled={switchingMode}
+                          onClick={() => void handleQuickSwitchMode('lan')}
+                        >
+                          {rm.switchToLanBtn}
+                        </button>
+                      </div>
+
+                      <div className="remote-pair-details remote-stack-sm">
+                        <div className="remote-pin-banner">
+                          <span className="remote-pin-label">{rm.kpiPairingPin}</span>
+                          <span className="remote-pin-code remote-mono">{pairingPin}</span>
+                        </div>
+                        {renderPairingActions()}
+                        <div className="remote-codebox">
+                          {pairingUrl || rm.offlineNotice}
+                        </div>
+                        <div className="remote-muted">{rm.pairHint}</div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="remote-pair-layout">
+                      {pairingUrl && (
+                        <div className="remote-qr-frame">
+                          <QrCodeSvg value={pairingUrl} size={148} label={rm.qrAlt} />
+                        </div>
+                      )}
+                      <div className="remote-pair-details remote-stack-sm">
+                        <div className="remote-pin-banner">
+                          <span className="remote-pin-label">{rm.kpiPairingPin}</span>
+                          <span className="remote-pin-code remote-mono">{pairingPin}</span>
+                        </div>
+                        {renderPairingActions()}
+                        <div className="remote-codebox">
+                          {pairingUrl || rm.offlineNotice}
+                        </div>
+                        <div className="remote-muted">{rm.pairHint}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Step 3: Optional IM Push Channels Shortcut */}
+                <div className="remote-wizard-step">
+                  <div className="remote-step3-row">
+                    <div className="remote-step-head">
+                      <span className="remote-step-num" aria-hidden="true">
+                        3
+                      </span>
+                      <strong className="remote-step-title">{rm.step3Title}</strong>
+                      <span
+                        className={`remote-badge ${enabledChannelsCount > 0 ? 'is-good' : ''}`}
+                      >
+                        {rm.tabChannels}: {enabledChannelsCount} / {channels.length}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="remote-btn is-primary"
+                      onClick={() => setTab('channels')}
+                    >
+                      {rm.openChannelsCta}
+                    </button>
+                  </div>
+                </div>
+              </section>
+
               <div className="remote-kpi-grid">
                 <div className="remote-card">
                   <div className="remote-kpi-label">{rm.kpiPendingApprovals}</div>
-                  <div className={`remote-kpi-value ${pendingApprovals.length ? 'is-warn' : 'is-good'}`}>
+                  <div
+                    className={`remote-kpi-value ${pendingApprovals.length ? 'is-warn' : 'is-good'}`}
+                  >
                     {pendingApprovals.length}
                   </div>
                 </div>
@@ -756,138 +1215,22 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
                 </div>
                 <div className="remote-card">
                   <div className="remote-kpi-label">{rm.tabChannels}</div>
-                  <div className="remote-kpi-value">
-                    {channels.filter((c) => c.enabled).length}
-                  </div>
+                  <div className="remote-kpi-value">{enabledChannelsCount}</div>
                 </div>
               </div>
 
               <div className="remote-card">
                 <div className="remote-row is-between" style={{ marginBottom: 8 }}>
-                  <strong>{rm.pairMobile}</strong>
-                  <div className="remote-row">
-                    <button
-                      type="button"
-                      className="remote-btn is-primary"
-                      disabled={!isRunning || !pairingUrl}
-                      onClick={() => {
-                        void navigator.clipboard?.writeText(pairingUrl);
-                        notify(dict.common.copied);
-                      }}
-                    >
-                      {dict.common.copy}
-                    </button>
-                    {isRunning && /^https?:\/\//i.test(pairingUrl) && (
-                      <button
-                        type="button"
-                        className="remote-btn"
-                        onClick={async () => {
-                          const ok = await bridge.openExternalLink(pairingUrl);
-                          if (!ok) notify(rm.toastExternalLinkBlocked);
-                        }}
-                      >
-                        {dict.common.openLink}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="remote-btn"
-                      disabled={!isRunning}
-                      onClick={() => void handleRefreshPin()}
-                    >
-                      {rm.refreshPinBtn}
-                    </button>
-                    <button
-                      type="button"
-                      className="remote-btn"
-                      disabled={!isRunning}
-                      onClick={() => void handleRotatePairing()}
-                    >
-                      {rm.rotateSecretBtn}
-                    </button>
-                  </div>
-                </div>
-                <div className="remote-codebox">
-                  {isRunning && pairingUrl ? pairingUrl : rm.offlineNotice}
-                </div>
-                <div className="remote-muted" style={{ marginTop: 6 }}>
-                  {rm.pairHint}
-                </div>
-              </div>
-
-              <div className="remote-card remote-stack-sm">
-                <div className="remote-row is-between">
-                  <div className="remote-row">
-                    <strong>{rm.tunnelGuideTitle}</strong>
-                    <span className="remote-badge is-good">{dict.common.readOnlyBadge}</span>
-                  </div>
+                  <strong>{rm.pendingRiskyTitle}</strong>
                   <button
                     type="button"
-                    className="remote-btn is-primary"
-                    disabled={!isRunning || detectingTunnels}
-                    onClick={() => void handleDetectTunnels()}
+                    className="remote-btn"
+                    onClick={() => void handleSimulate()}
+                    disabled={!isRunning}
                   >
-                    {detectingTunnels ? dict.common.loading : rm.detectTunnelBtn}
+                    {rm.simulateApprovalBtn}
                   </button>
                 </div>
-
-                {!isRunning ? (
-                  <div className="remote-muted">{rm.offlineNotice}</div>
-                ) : (
-                  <>
-                    {tunnelError && (
-                      <div className="remote-error" role="alert">
-                        {tunnelError}
-                      </div>
-                    )}
-                    {tunnelReport && Array.isArray(tunnelReport.tools) && (
-                      <div className="remote-stack-sm">
-                        {tunnelReport.localTargetUrl && (
-                          <div className="remote-muted remote-mono">
-                            {rm.tunnelTargetLabel}: {tunnelReport.localTargetUrl}
-                          </div>
-                        )}
-                        {tunnelReport.tools.map((tool) => (
-                          <div key={tool.id} className="remote-item remote-stack-sm">
-                            <div className="remote-row is-between">
-                              <div className="remote-row">
-                                <strong>{tool.name}</strong>
-                                <span
-                                  className={`remote-badge ${
-                                    tool.installed ? 'is-good' : 'is-warn'
-                                  }`}
-                                >
-                                  {tool.installed ? rm.tunnelDetected : rm.tunnelNotDetected}
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                className="remote-btn"
-                                onClick={() => {
-                                  void navigator.clipboard?.writeText(tool.recommendedCommand);
-                                  notify(dict.common.copied);
-                                }}
-                              >
-                                {dict.common.copy}
-                              </button>
-                            </div>
-                            {tool.version && (
-                              <div className="remote-muted remote-mono">{tool.version}</div>
-                            )}
-                            <div className="remote-codebox">{tool.recommendedCommand}</div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-                <div className="remote-muted">{rm.tunnelSafetyNote}</div>
-              </div>
-
-              <div className="remote-card">
-                <strong style={{ display: 'block', marginBottom: 8 }}>
-                  {rm.pendingRiskyTitle}
-                </strong>
                 {pendingApprovals.length === 0 ? (
                   <div className="remote-muted">
                     {isRunning ? dict.common.empty : rm.offlineNotice}
@@ -935,7 +1278,12 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
                   <div className="remote-muted">{dict.common.empty}</div>
                 ) : (
                   channels.map((ch) => (
-                    <div key={ch.id} className="remote-item remote-row is-between">
+                    <div
+                      key={ch.id}
+                      className={`remote-item remote-row is-between ${
+                        selectedChannel === ch.id ? 'is-selected' : ''
+                      }`}
+                    >
                       <div>
                         <strong>{ch.label}</strong>{' '}
                         <span className={`remote-badge ${ch.enabled ? 'is-good' : ''}`}>
@@ -948,7 +1296,7 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
                       <div className="remote-row">
                         <button
                           type="button"
-                          className="remote-btn"
+                          className={`remote-btn ${selectedChannel === ch.id ? 'is-primary' : ''}`}
                           onClick={() => setSelectedChannel(ch.id)}
                         >
                           {rm.configureBtn}
@@ -969,6 +1317,10 @@ export const RemotePanel: React.FC<NovModulePanelProps> = ({
 
               <div className="remote-card remote-stack-sm">
                 <strong>{t(rm.editChannelTitle, { name: selectedChannel })}</strong>
+                <div className="remote-channel-guide">
+                  <div className="remote-channel-guide-title">{rm.channelStepsTitle}</div>
+                  <div className="remote-channel-guide-body">{selectedChannelGuide}</div>
+                </div>
                 {selectedChannel === 'telegram' ? (
                   <>
                     <input

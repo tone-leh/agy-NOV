@@ -24,7 +24,7 @@ import {
 } from './fs-safe.js';
 import { isPidAlive } from './process-safe.js';
 
-export const FEED_SNAPSHOT_VERSION = '1.2.3' as const;
+export const FEED_SNAPSHOT_VERSION = '1.3.0' as const;
 export const FEED_SNAPSHOT_FILENAME = 'feed-snapshot.json' as const;
 export const MAX_FEED_SNAPSHOT_BYTES = 64 * 1024;
 export const MAX_FEED_ALERTS = 6;
@@ -124,6 +124,10 @@ export interface NovFeedTurboSummary {
 export interface NovFeedRemoteSummary {
   enabled: boolean;
   running: boolean;
+  bindMode?: 'loopback' | 'lan' | 'public';
+  configuredChannels?: number;
+  enabledChannels?: number;
+  setupState?: 'off' | 'needs_setup' | 'ready';
 }
 
 export interface NovFeedSummary {
@@ -644,19 +648,13 @@ function extractXraySummary(rootDataDir: string, enabled: boolean): NovFeedXrayS
   };
 }
 
-function extractRemoteRunningReadOnly(
-  rootDataDir: string,
-  enabled: boolean,
-  overrideRunning?: boolean,
-): boolean {
-  if (!enabled) return false;
-  if (typeof overrideRunning === 'boolean') return overrideRunning;
-  const runtime = asRecord(readSafeModuleJson(rootDataDir, 'remote', 'runtime.json'));
-  const port = Number(runtime?.port);
+function isLiveRemoteRuntime(runtime: Record<string, unknown> | null): boolean {
+  if (!runtime) return false;
+  const port = Number(runtime.port);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     return false;
   }
-  const rawPid = runtime?.pid;
+  const rawPid = runtime.pid;
   if (rawPid !== undefined && rawPid !== null) {
     const pid = Number(rawPid);
     if (Number.isInteger(pid) && pid > 0 && !isPidAlive(pid)) {
@@ -664,6 +662,106 @@ function extractRemoteRunningReadOnly(
     }
   }
   return true;
+}
+
+function extractRemoteRunningReadOnly(
+  rootDataDir: string,
+  enabled: boolean,
+  overrideRunning?: boolean,
+  preloadedRuntime?: Record<string, unknown> | null,
+): boolean {
+  if (!enabled) return false;
+  if (typeof overrideRunning === 'boolean') return overrideRunning;
+  const runtime =
+    preloadedRuntime !== undefined
+      ? preloadedRuntime
+      : asRecord(readSafeModuleJson(rootDataDir, 'remote', 'runtime.json'));
+  return isLiveRemoteRuntime(runtime);
+}
+
+function isLoopbackHost(rawHost: string): boolean {
+  const normalized = rawHost.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  return (
+    normalized === '' ||
+    normalized === '127.0.0.1' ||
+    normalized === 'localhost' ||
+    normalized === '::1'
+  );
+}
+
+/**
+ * Pure strictly-read-only extractor for Remote gateway non-sensitive status metadata.
+ * Never touches `modules/remote/` when disabled, never follows symlinks, and never
+ * copies or exposes any URL, webhook, token, secret, PIN, or chatId.
+ */
+export function extractRemoteSummaryReadOnly(
+  rootDataDir: string,
+  enabled: boolean,
+  overrideRunning?: boolean,
+): NovFeedRemoteSummary {
+  if (!enabled) {
+    return {
+      enabled: false,
+      running: false,
+      setupState: 'off',
+      configuredChannels: 0,
+      enabledChannels: 0,
+    };
+  }
+
+  const runtime = asRecord(readSafeModuleJson(rootDataDir, 'remote', 'runtime.json'));
+  const liveRuntime = isLiveRemoteRuntime(runtime) ? runtime : null;
+  const running = extractRemoteRunningReadOnly(rootDataDir, true, overrideRunning, runtime);
+  const cfg = asRecord(readSafeModuleJson(rootDataDir, 'remote', 'config.json'));
+
+  const hasPublicBaseUrl =
+    typeof cfg?.publicBaseUrl === 'string' && /^https?:\/\//i.test(cfg.publicBaseUrl.trim());
+  const rawHost =
+    typeof liveRuntime?.host === 'string' && liveRuntime.host.trim()
+      ? liveRuntime.host.trim()
+      : typeof cfg?.host === 'string' && cfg.host.trim()
+        ? cfg.host.trim()
+        : '';
+
+  const bindMode: 'loopback' | 'lan' | 'public' = hasPublicBaseUrl
+    ? 'public'
+    : !isLoopbackHost(rawHost)
+      ? 'lan'
+      : 'loopback';
+
+  let configuredChannels = 0;
+  let enabledChannels = 0;
+  const rawChannels = Array.isArray(cfg?.channels) ? cfg.channels : [];
+  for (const item of rawChannels) {
+    const ch = asRecord(item);
+    if (!ch) continue;
+    const hasWebhook = typeof ch.webhookUrl === 'string' && ch.webhookUrl.trim().length > 0;
+    const hasTelegram =
+      typeof ch.botToken === 'string' &&
+      ch.botToken.trim().length > 0 &&
+      typeof ch.chatId === 'string' &&
+      ch.chatId.trim().length > 0;
+    if (!hasWebhook && !hasTelegram) continue;
+    configuredChannels += 1;
+    if (ch.enabled === true) {
+      enabledChannels += 1;
+    }
+  }
+
+  const setupState: 'off' | 'needs_setup' | 'ready' = !running
+    ? 'off'
+    : bindMode === 'loopback' && enabledChannels === 0
+      ? 'needs_setup'
+      : 'ready';
+
+  return {
+    enabled: true,
+    running,
+    bindMode,
+    configuredChannels,
+    enabledChannels,
+    setupState,
+  };
 }
 
 const ALERT_PRIORITY: Record<NovFeedAlert['level'], number> = {
@@ -862,14 +960,11 @@ export function buildFeedSnapshot(
     radar: extractRadarSummary(rootDataDir, normalized.modules.radar),
     xray: extractXraySummary(rootDataDir, normalized.modules.xray),
     turbo: { enabled: normalized.modules.turbo },
-    remote: {
-      enabled: normalized.modules.remote,
-      running: extractRemoteRunningReadOnly(
-        rootDataDir,
-        normalized.modules.remote,
-        options.remoteRunning,
-      ),
-    },
+    remote: extractRemoteSummaryReadOnly(
+      rootDataDir,
+      normalized.modules.remote,
+      options.remoteRunning,
+    ),
   };
 
   const alerts = buildFeedAlerts(
@@ -1006,10 +1101,25 @@ export function buildDemoFeedSnapshot(
           estimatedCostUsd: 0,
         },
     turbo: { enabled: normalized.modules.turbo },
-    remote: {
-      enabled: normalized.modules.remote,
-      running: normalized.modules.remote ? Boolean(options.remoteRunning) : false,
-    },
+    remote: normalized.modules.remote
+      ? (() => {
+          const running = Boolean(options.remoteRunning);
+          return {
+            enabled: true,
+            running,
+            bindMode: 'loopback' as const,
+            configuredChannels: 0,
+            enabledChannels: 0,
+            setupState: running ? ('needs_setup' as const) : ('off' as const),
+          };
+        })()
+      : {
+          enabled: false,
+          running: false,
+          setupState: 'off' as const,
+          configuredChannels: 0,
+          enabledChannels: 0,
+        },
   };
 
   const alerts = buildFeedAlerts(summary, exposedModelTools, options.estimatedTotalTools);

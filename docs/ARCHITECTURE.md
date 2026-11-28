@@ -9,7 +9,7 @@
 ```mermaid
 flowchart TB
   subgraph L4["Layer 4 · Sandboxed Presentation (ui/src/* -> dist/ui/app.html)"]
-    UI["App + ErrorBoundary + HubPanel + SettingsHub + 13 Module Panels + 8-Locale i18n (758 keys)"]
+    UI["App + ErrorBoundary + QrCodeSvg + HubPanel + SettingsHub + 13 Module Panels + 8-Locale i18n (800 keys)"]
     Bridge["NovBridge (MCP Apps JSON-RPC, resources/read, capabilities)"]
     UI --> Bridge
   end
@@ -85,7 +85,7 @@ agy-NOV/
 │   │   ├── process-safe.ts      # CVE-2024-27980 shell:false Windows JS entry resolver
 │   │   ├── brain-paths.ts       # macOS / Linux XDG / Windows AppData Brain discovery
 │   │   ├── sanitize.ts          # Unified linear O(n) <private> stripper & secret redactor
-│   │   ├── feed.ts              # Zero-port dual-star feed-snapshot.json builder (<= 64 KiB)
+│   │   ├── feed.ts              # Zero-port dual-star feed-snapshot.json builder (<= 64 KiB, remote setupState)
 │   │   ├── team-config.ts       # Read-only .agy-nov.json static auditor (zero auto-exec)
 │   │   ├── conversation-service.ts # Loopback-only Connect API bridge for X-Ray Clean Fork & Radar
 │   │   ├── module-contract.ts   # Standard module interface & architecture boundary contract
@@ -113,13 +113,13 @@ agy-NOV/
 │       ├── sidecar.ts           # Read-only health-sweep engine (gated by enabled module flags)
 │       ├── cli.ts               # Thin 11-command CLI entrypoint & command router
 │       └── cli/                 # Modular CLI sub-domains (statusline, recommend, doctor, io, helpers)
-├── ui/src/                      # Layer 4: Single-file 8-language React MCP App UI
+├── ui/src/                      # Layer 4: Single-file 8-language React MCP App UI (25 components)
 │   ├── bridge.ts                # MCP Apps JSON-RPC client, first-frame cache & resources/read
-│   ├── components/              # Self-contained 8-locale ErrorBoundary (root & per-panel)
+│   ├── components/              # 8-locale ErrorBoundary (root & per-panel) & zero-dep offline QrCodeSvg
 │   ├── App.tsx                  # Adaptive 4+1 IA shell (<= 720px switcher / >= 720px sidebar, rAF 0x0 guard)
-│   ├── panels/                  # HubPanel (L0) & SettingsHub (S1-S4)
-│   ├── modules/<id>/            # Per-module UI panels + progressive rendering & zero-DOM helpers
-│   └── i18n/                    # 8 strictly key-symmetric locale dictionaries (758 keys each)
+│   ├── panels/                  # HubPanel (L0 + setup reminders) & SettingsHub (S1-S4 + toggle-on setupHints)
+│   ├── modules/<id>/            # Per-module UI panels (incl. 3-step Remote pairing wizard) & zero-DOM helpers
+│   └── i18n/                    # 8 strictly key-symmetric natural-copy locale dictionaries (800 keys each)
 ├── workbench/server.mjs         # Zero-touch offline browser simulator (--smoke / --demo / --local)
 ├── scripts/                     # Build (esbuild minify) & cross-platform test runner
 └── test/                        # 3-OS automated unit, integration, security & black-box suites
@@ -136,6 +136,7 @@ agy-NOV/
 5. **Single-Pass Linear Security Primitives**: All `<private>` stripping, PEM/token redaction, and SVG/path validation run in bounded linear time (`O(n)`) with zero catastrophic backtracking.
 6. **Enforced Layer 2 Cross-Module Allowlist**: `test/architecture-hygiene.test.ts` parses AST imports via TypeScript to enforce zero circular dependencies and strictly restricts Layer 2 horizontal imports to the explicit allowlist (`src/modules/spec/archive.ts -> src/modules/mem/store.ts`, guarded at runtime by `loadNovConfigReadOnly(rootDataDir)`, plus type-only `src/modules/spec/types.ts -> src/modules/mem/types.ts`).
 7. **Write-Storm Suppression, Cross-Process Locking & UI Resilience (v1.2.2 / v1.2.3)**: All JSON stores use `atomicWriteJson` with semantic dirty checks (`ignoreTopLevelKeys`), Guard/Radar/Verify read-modify-write critical sections use `withFileLockSync` (zero-dependency `wx` exclusive lock with dead-PID & stale recovery), hooks clamp UTF-8 output (`<= 4 KiB` reasons / `<= 24 KiB` injectSteps) and safely escalate truncated `PreToolUse` payloads to `ask`, transcript/SQLite/RPC readers enforce strict memory caps (`256 MiB` read-only SQLite cap + `immutable=1` fallback warning), and MCP Apps panels isolate errors via 8-locale `ErrorBoundary` with `0×0` rAF resize guards and bridge timeouts.
+8. **Zero-Dependency Offline QR, Toggle-On Onboarding & Companion Setup Telemetry (v1.3.0)**: `ui/src/components/QrCodeSvg.tsx` encodes ISO/IEC 18004 QR codes (Byte mode, ECC-L, Versions 1–10 up to 271 bytes, GF(256) Reed-Solomon, 8-mask scoring, 4-module white quiet zone) strictly in browser SVG with zero dependencies and zero network requests; `RemotePanel` provides a 3-step mobile pairing wizard (loopback / one-click LAN `0.0.0.0` bind / public tunnel detection + 7 IM channel step-by-step guides), `SettingsHub` auto-expands per-module `setupHint` onboarding drawers upon toggle-on, `HubPanel` displays actionable setup reminders when Remote runs loopback-only with no enabled channels, all 8 locales (**800 core keys × 8 locales** across **25 UI components**) use natural everyday language, and `src/core/feed.ts` extends `summary.remote` (`schemaVersion: 1`) read-only with non-sensitive `bindMode`, `configuredChannels`, `enabledChannels`, and `setupState` while preserving zero-IO off-state isolation and zero credential exposure.
 
 ---
 

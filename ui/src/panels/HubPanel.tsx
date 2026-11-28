@@ -176,14 +176,6 @@ export const HubPanel: React.FC<HubPanelProps> = ({
   const exposedTools = feed?.exposedModelTools ?? effectiveSnapshot.exposedModelTools;
   const budgetLimit = feed?.toolBudgetLimit ?? MAX_MCP_TOOL_BUDGET;
   const budgetTone = getBudgetTone(exposedTools, budgetLimit);
-  const dualStarAvailable = Boolean(
-    feed &&
-      (feed.feedExists ||
-        feed.paths?.feedFile ||
-        feed.paths?.feedSnapshotPath ||
-        feed.paths?.feedPath ||
-        feed.generatedAt),
-  );
 
   const dismissQuickStart = () => {
     quickStartDismissedInMemory = true;
@@ -206,7 +198,7 @@ export const HubPanel: React.FC<HubPanelProps> = ({
             <span className="nov-badge is-network">{dict.hub.writeLockBadge}</span>
           )}
           <span className="nov-flow-meta">
-            {total > 0 ? `${done}/${total} DAG` : sp.status ? String(sp.status) : dict.statusActive}
+            {total > 0 ? `${done}/${total}` : sp.status ? String(sp.status) : dict.statusActive}
           </span>
         </div>
       );
@@ -400,11 +392,6 @@ export const HubPanel: React.FC<HubPanelProps> = ({
           <span className={`nov-metric-chip ${remoteActive ? 'is-online' : 'is-offline'}`}>
             <strong>{remoteActive ? dict.networkRemoteOn : dict.networkOffline}</strong>
           </span>
-          {dualStarAvailable && (
-            <span className="nov-metric-chip is-offline">
-              <strong>{dict.hub.dualStarReady}</strong>
-            </span>
-          )}
           <button
             type="button"
             className="nov-p-btn"
@@ -415,6 +402,25 @@ export const HubPanel: React.FC<HubPanelProps> = ({
           </button>
         </div>
       </section>
+
+      {/* Contextual setup banner when Remote is turned on but still loopback-only with 0 IM channels */}
+      {effectiveSnapshot.config.modules.remote && remoteSummary?.setupState === 'needs_setup' && (
+        <section className="nov-quickstart-strip" role="status" aria-label={dict.modules.remote.name}>
+          <div className="nov-quickstart-main">
+            <span className="nov-badge is-network">{dict.modules.remote.shortLabel}</span>
+            <span className="nov-quickstart-text">{dict.settingsHub.remoteNeedsSetupHint}</span>
+          </div>
+          <div className="nov-quickstart-actions">
+            <button
+              type="button"
+              className="nov-p-btn is-primary"
+              onClick={() => onOpenModule('remote')}
+            >
+              {dict.settingsHub.remoteOpenGuideBtn}
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Compact dismissible 30-second quick start */}
       {showQuickStart && (

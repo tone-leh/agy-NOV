@@ -23,6 +23,7 @@ export interface ModuleI18nEntry {
   shortLabel: string;
   tagline: string;
   description: string;
+  setupHint: string;
 }
 
 export interface ReviewPanelI18n {
@@ -453,6 +454,29 @@ export interface RemotePanelI18n {
   toastExternalLinkBlocked: string;
   toastTunnelFailed: string;
   toastStreamFailed: string;
+  guideTitle: string;
+  step1Title: string;
+  step2Title: string;
+  step3Title: string;
+  modeLocalTitle: string;
+  modeLocalDesc: string;
+  modeLanTitle: string;
+  modeLanDesc: string;
+  modePublicTitle: string;
+  modePublicDesc: string;
+  lanSwitchPrompt: string;
+  switchToLanBtn: string;
+  qrAlt: string;
+  openChannelsCta: string;
+  channelStepsTitle: string;
+  channelGuideFeishu: string;
+  channelGuideDingtalk: string;
+  channelGuideWecom: string;
+  channelGuideTelegram: string;
+  channelGuideSlack: string;
+  channelGuideDiscord: string;
+  channelGuideWebhook: string;
+  publicUrlHint: string;
 }
 
 export interface PanelsI18n {
@@ -567,6 +591,12 @@ export interface SettingsHubI18n {
   remoteStopAlertsLabel: string;
   remoteGatewayPortLabel: string;
   toggleModuleAria: string;
+  justEnabledHint: string;
+  remoteNeedsSetupHint: string;
+  remoteOpenGuideBtn: string;
+  remoteModeLocalBadge: string;
+  remoteModeLanBadge: string;
+  remoteModePublicBadge: string;
 }
 
 export interface UiDictionary {

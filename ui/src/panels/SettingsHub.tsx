@@ -118,6 +118,7 @@ interface RemoteDrawerData {
   running?: boolean;
   host?: string;
   port?: number;
+  publicBaseUrl?: string;
   channels?: Array<{ id: string; enabled: boolean; configured: boolean }>;
   status?: {
     running?: boolean;
@@ -161,122 +162,122 @@ const SETTINGS_V08_LABELS: Record<ResolvedUiLocale, SettingsV08LocaleLabels> = {
   en: {
     guardPermissionModeLabel: 'Permission Mode',
     guardModes: {
-      'readonly-audit': 'Read-Only Audit (block writes)',
-      'balanced-dev': 'Balanced Dev (default)',
-      'strict-gate': 'Strict Gate (force_ask writes & shell)',
+      'readonly-audit': 'Read-Only Audit (block file edits & risky commands)',
+      'balanced-dev': 'Balanced Dev (recommended)',
+      'strict-gate': 'Strict Approval (confirm every edit & command)',
     },
-    turboAutoRtkLabel: 'Auto-RTK Compression Proxy',
-    turboAutoRtkOnBadge: 'Auto-RTK: ON',
-    turboAutoRtkOffBadge: 'Auto-RTK: OFF (default)',
-    turboHotspotsBadge: 'Noisy command hotspots: {n}',
-    turboHotspotsEmpty: 'No noisy test/build/git command hotspots observed yet.',
+    turboAutoRtkLabel: 'Auto-compact noisy command output',
+    turboAutoRtkOnBadge: 'Auto-compact: ON',
+    turboAutoRtkOffBadge: 'Auto-compact: OFF',
+    turboHotspotsBadge: 'Verbose commands: {n}',
+    turboHotspotsEmpty: 'No verbose test, build, or Git commands seen yet.',
     turboSafetyHint:
-      'OFF by default. When enabled, only strictly whitelisted single read-only/test/build commands are rewritten via PreToolUse.overwrite (shell metacharacters rejected; non-zero exit codes preserve the error tail).',
+      'Off by default. When enabled, only allowlisted single read-only Git, test, and build commands are compacted automatically; chained shell commands are skipped and full error tails stay intact on failure.',
   },
   'zh-CN': {
-    guardPermissionModeLabel: '权限模式',
+    guardPermissionModeLabel: '权限级别',
     guardModes: {
-      'readonly-audit': '只读审计（拦截写入与危险命令）',
-      'balanced-dev': '均衡开发（默认）',
-      'strict-gate': '严格门禁（写文件与命令强制确认）',
+      'readonly-audit': '只读模式（禁止修改文件与高危命令）',
+      'balanced-dev': '日常开发（推荐）',
+      'strict-gate': '严格确认（每次改文件与执行命令前询问）',
     },
-    turboAutoRtkLabel: 'Auto-RTK 透明压缩代理',
-    turboAutoRtkOnBadge: 'Auto-RTK：已开启',
-    turboAutoRtkOffBadge: 'Auto-RTK：默认关闭',
-    turboHotspotsBadge: '高噪声命令热点：{n}',
-    turboHotspotsEmpty: '暂未观测到高噪声测试/构建/Git 命令热点。',
+    turboAutoRtkLabel: '自动精简冗长命令输出',
+    turboAutoRtkOnBadge: '自动精简：开启',
+    turboAutoRtkOffBadge: '自动精简：关闭',
+    turboHotspotsBadge: '高频刷屏命令：{n}',
+    turboHotspotsEmpty: '暂未遇到输出冗长的测试、构建或 Git 命令。',
     turboSafetyHint:
-      '默认关闭。开启后仅对通过严格白名单校验的单条只读 Git/测试/构建命令执行 PreToolUse.overwrite 压缩（拒绝所有 Shell 注入字符，非 0 退出码完整保留末尾报错堆栈）。',
+      '默认关闭。开启后仅对白名单内的单条只读 Git、测试与构建命令自动精简输出；包含管道或拼接符号的命令会自动跳过，命令报错时完整保留末尾错误信息。',
   },
   'zh-TW': {
-    guardPermissionModeLabel: '權限模式',
+    guardPermissionModeLabel: '權限級別',
     guardModes: {
-      'readonly-audit': '唯讀稽核（攔截寫入與高風險指令）',
-      'balanced-dev': '均衡開發（預設）',
-      'strict-gate': '嚴格門禁（寫入與指令強制確認）',
+      'readonly-audit': '唯讀模式（禁止修改檔案與高風險指令）',
+      'balanced-dev': '日常開發（推薦）',
+      'strict-gate': '嚴格確認（每次修改檔案與執行指令前詢問）',
     },
-    turboAutoRtkLabel: 'Auto-RTK 透明壓縮代理',
-    turboAutoRtkOnBadge: 'Auto-RTK：已開啟',
-    turboAutoRtkOffBadge: 'Auto-RTK：預設關閉',
-    turboHotspotsBadge: '高雜訊指令熱點：{n}',
-    turboHotspotsEmpty: '尚未觀測到高雜訊測試／建置／Git 指令熱點。',
+    turboAutoRtkLabel: '自動精簡冗長指令輸出',
+    turboAutoRtkOnBadge: '自動精簡：開啟',
+    turboAutoRtkOffBadge: '自動精簡：關閉',
+    turboHotspotsBadge: '高頻冗長指令：{n}',
+    turboHotspotsEmpty: '尚未遇到輸出冗長的測試、建置或 Git 指令。',
     turboSafetyHint:
-      '預設關閉。開啟後僅對通過嚴格白名單校驗的單條唯讀 Git／測試／建置指令進行 PreToolUse.overwrite 壓縮（拒絕 Shell 注入字元，非 0 結束碼保留完整錯誤尾段）。',
+      '預設關閉。開啟後僅對白名單內的單條唯讀 Git、測試與建置指令自動精簡輸出；含管線或串接符號的指令會自動略過，發生錯誤時完整保留尾段錯誤訊息。',
   },
   ja: {
-    guardPermissionModeLabel: '権限モード',
+    guardPermissionModeLabel: '権限レベル',
     guardModes: {
-      'readonly-audit': '読み取り専用監査（書込み拒否）',
-      'balanced-dev': 'バランス開発（既定）',
-      'strict-gate': '厳格ゲート（書込み・シェル強制確認）',
+      'readonly-audit': '読み取り専用（編集と危険コマンドを拒否）',
+      'balanced-dev': '通常開発（推奨）',
+      'strict-gate': '厳格確認（編集・コマンド実行ごとに確認）',
     },
-    turboAutoRtkLabel: 'Auto-RTK 透過圧縮プロキシ',
-    turboAutoRtkOnBadge: 'Auto-RTK：有効',
-    turboAutoRtkOffBadge: 'Auto-RTK：無効（既定）',
-    turboHotspotsBadge: '高ノイズコマンド傾向：{n}',
-    turboHotspotsEmpty: '高ノイズなテスト／ビルド／Git コマンドはまだ観測されていません。',
+    turboAutoRtkLabel: '冗長なコマンド出力を自動要約',
+    turboAutoRtkOnBadge: '自動要約：オン',
+    turboAutoRtkOffBadge: '自動要約：オフ',
+    turboHotspotsBadge: '長文出力コマンド：{n}',
+    turboHotspotsEmpty: '出力の長いテスト・ビルド・Git コマンドはまだありません。',
     turboSafetyHint:
-      '既定では無効です。有効化すると厳格なホワイトリストに一致する単一の読み取り専用・テスト・ビルドコマンドのみを PreToolUse.overwrite で圧縮します（シェルメタ文字は拒否、非 0 終了時はエラー末尾を保持）。',
+      '初期状態はオフです。オンにすると許可リストの単一読み取り Git・テスト・ビルド出力のみ自動で短くします。連結コマンドは対象外で、エラー時は末尾のログをそのまま残します。',
   },
   ko: {
-    guardPermissionModeLabel: '권한 모드',
+    guardPermissionModeLabel: '권한 수준',
     guardModes: {
-      'readonly-audit': '읽기 전용 감사(쓰기 차단)',
-      'balanced-dev': '균형 개발(기본값)',
-      'strict-gate': '엄격 게이트(쓰기·명령 강제 확인)',
+      'readonly-audit': '읽기 전용(파일 수정·위험 명령 차단)',
+      'balanced-dev': '일반 개발(권장)',
+      'strict-gate': '엄격 확인(수정·명령마다 확인)',
     },
-    turboAutoRtkLabel: 'Auto-RTK 투명 압축 프록시',
-    turboAutoRtkOnBadge: 'Auto-RTK: 켜짐',
-    turboAutoRtkOffBadge: 'Auto-RTK: 꺼짐(기본값)',
-    turboHotspotsBadge: '고잡음 명령 핫스팟: {n}',
-    turboHotspotsEmpty: '아직 감지된 고잡음 테스트/빌드/Git 명령 핫스팟이 없습니다.',
+    turboAutoRtkLabel: '긴 명령 출력 자동 요약',
+    turboAutoRtkOnBadge: '자동 요약: 켜짐',
+    turboAutoRtkOffBadge: '자동 요약: 꺼짐',
+    turboHotspotsBadge: '출력 긴 명령: {n}',
+    turboHotspotsEmpty: '아직 출력이 긴 테스트·빌드·Git 명령이 없습니다.',
     turboSafetyHint:
-      '기본값은 꺼짐입니다. 켜면 엄격한 화이트리스트를 통과한 단일 읽기/테스트/빌드 명령만 PreToolUse.overwrite로 압축합니다(셸 메타문자 차단, 비정상 종료 시 오류 꼬리 로그 보존).',
+      '기본값은 꺼짐입니다. 켜면 허용된 단일 읽기 Git·테스트·빌드 출력만 자동으로 줄입니다. 연결된 명령은 건너뛰며, 실패 시 마지막 오류 로그는 그대로 유지합니다.',
   },
   es: {
-    guardPermissionModeLabel: 'Modo de permisos',
+    guardPermissionModeLabel: 'Nivel de permisos',
     guardModes: {
-      'readonly-audit': 'Auditoría solo lectura (bloquea escrituras)',
-      'balanced-dev': 'Desarrollo equilibrado (predeterminado)',
-      'strict-gate': 'Control estricto (confirmación forzada)',
+      'readonly-audit': 'Solo lectura (bloquea ediciones y comandos riesgosos)',
+      'balanced-dev': 'Desarrollo normal (recomendado)',
+      'strict-gate': 'Confirmación estricta (preguntar en cada edición y comando)',
     },
-    turboAutoRtkLabel: 'Proxy transparente Auto-RTK',
-    turboAutoRtkOnBadge: 'Auto-RTK: ACTIVO',
-    turboAutoRtkOffBadge: 'Auto-RTK: INACTIVO (predet.)',
-    turboHotspotsBadge: 'Puntos críticos ruidosos: {n}',
-    turboHotspotsEmpty: 'Aún no se han observado comandos ruidosos de pruebas/compilación/Git.',
+    turboAutoRtkLabel: 'Resumir salidas largas automáticamente',
+    turboAutoRtkOnBadge: 'Resumen auto: SÍ',
+    turboAutoRtkOffBadge: 'Resumen auto: NO',
+    turboHotspotsBadge: 'Comandos extensos: {n}',
+    turboHotspotsEmpty: 'Aún no se detectan comandos largos de pruebas, compilación o Git.',
     turboSafetyHint:
-      'Desactivado por defecto. Al activarlo, solo reescribe comandos únicos en lista blanca estricta (Git solo lectura/pruebas/compilación) vía PreToolUse.overwrite; rechaza metacaracteres de shell y conserva el final de errores si falla.',
+      'Desactivado por defecto. Al activarlo, solo resume comandos únicos permitidos de Git solo lectura, pruebas y compilación; omite comandos encadenados y conserva el final del error si falla.',
   },
   fr: {
-    guardPermissionModeLabel: 'Mode de permissions',
+    guardPermissionModeLabel: 'Niveau de permissions',
     guardModes: {
-      'readonly-audit': 'Audit lecture seule (bloque les écritures)',
-      'balanced-dev': 'Développement équilibré (par défaut)',
-      'strict-gate': 'Contrôle strict (confirmation forcée)',
+      'readonly-audit': 'Lecture seule (bloque les éditions et commandes risquées)',
+      'balanced-dev': 'Développement courant (recommandé)',
+      'strict-gate': 'Confirmation stricte (demander à chaque édition et commande)',
     },
-    turboAutoRtkLabel: 'Proxy de compression Auto-RTK',
-    turboAutoRtkOnBadge: 'Auto-RTK : ACTIF',
-    turboAutoRtkOffBadge: 'Auto-RTK : INACTIF (défaut)',
-    turboHotspotsBadge: 'Points chauds verbeux : {n}',
-    turboHotspotsEmpty: 'Aucune commande verbeuse de test/build/Git observée pour le moment.',
+    turboAutoRtkLabel: 'Alléger automatiquement les sorties longues',
+    turboAutoRtkOnBadge: 'Allègement auto : OUI',
+    turboAutoRtkOffBadge: 'Allègement auto : NON',
+    turboHotspotsBadge: 'Commandes verbeuses : {n}',
+    turboHotspotsEmpty: 'Aucune commande longue de test, build ou Git détectée pour l’instant.',
     turboSafetyHint:
-      'Désactivé par défaut. Une fois activé, seules les commandes simples strictement autorisées (Git lecture seule/tests/build) sont réécrites via PreToolUse.overwrite ; les métacaractères shell sont rejetés et la fin des erreurs est conservée en cas d’échec.',
+      'Désactivé par défaut. Une fois activé, seules les commandes simples autorisées (Git lecture seule, tests, build) sont condensées ; les commandes chaînées sont ignorées et la fin des erreurs reste complète en cas d’échec.',
   },
   de: {
-    guardPermissionModeLabel: 'Berechtigungsmodus',
+    guardPermissionModeLabel: 'Berechtigungsstufe',
     guardModes: {
-      'readonly-audit': 'Nur-Lese-Audit (blockiert Schreibzugriffe)',
-      'balanced-dev': 'Ausgewogene Entwicklung (Standard)',
-      'strict-gate': 'Strenges Gate (Pflichtbestätigung)',
+      'readonly-audit': 'Nur lesen (blockiert Änderungen und riskante Befehle)',
+      'balanced-dev': 'Standardentwicklung (empfohlen)',
+      'strict-gate': 'Strenge Freigabe (jede Änderung und jeden Befehl bestätigen)',
     },
-    turboAutoRtkLabel: 'Auto-RTK-Kompressionsproxy',
-    turboAutoRtkOnBadge: 'Auto-RTK: EIN',
-    turboAutoRtkOffBadge: 'Auto-RTK: AUS (Standard)',
-    turboHotspotsBadge: 'Rauschintensive Befehle: {n}',
-    turboHotspotsEmpty: 'Noch keine rauschintensiven Test-/Build-/Git-Befehle beobachtet.',
+    turboAutoRtkLabel: 'Lange Befehlsausgaben automatisch kürzen',
+    turboAutoRtkOnBadge: 'Auto-Kürzung: AN',
+    turboAutoRtkOffBadge: 'Auto-Kürzung: AUS',
+    turboHotspotsBadge: 'Ausführliche Befehle: {n}',
+    turboHotspotsEmpty: 'Bisher wurden keine langen Test-, Build- oder Git-Befehle beobachtet.',
     turboSafetyHint:
-      'Standardmäßig AUS. Bei Aktivierung werden ausschließlich streng freigegebene Einzelbefehle (Nur-Lese-Git/Tests/Build) über PreToolUse.overwrite komprimiert; Shell-Metazeichen werden blockiert und Fehler-Stacks bei Abbruch erhalten.',
+      'Standardmäßig aus. Wenn aktiviert, werden nur freigegebene einzelne Nur-Lese-Git-, Test- und Build-Befehle gekürzt; verkettete Befehle bleiben unverändert und Fehlerenden bleiben bei Abbruch erhalten.',
   },
 };
 
@@ -309,163 +310,163 @@ interface SettingsV10IdleLocaleLabels {
 
 const SETTINGS_V10_IDLE_LABELS: Record<ResolvedUiLocale, SettingsV10IdleLocaleLabels> = {
   en: {
-    title: 'Tool-Slot Idle Advisor',
+    title: 'Unused Module Check',
     subtitle:
-      'Read-only audit of enabled optional modules against the 100-tool MCP slot budget. Disable idle modules to reclaim context slots immediately.',
-    slotsUsageBadge: 'Used: {used} / {limit}',
-    reclaimBadge: 'Reclaimable: -{n}t',
-    projectedBadge: 'After reclaim: {next} / {limit}',
-    allLean: 'Budget is lean — no idle optional modules detected.',
-    disableBtn: 'Disable',
+      'Review enabled optional modules against the 100-tool limit. Turn off unused ones to keep the workspace fast.',
+    slotsUsageBadge: 'Active tools: {used} / {limit}',
+    reclaimBadge: 'Can free {n} tools',
+    projectedBadge: 'After cleanup: {next} / {limit}',
+    allLean: 'Looks clean — no unused optional modules found.',
+    disableBtn: 'Turn Off',
     reasons: {
-      remoteNotRunning: 'Enabled while local Remote gateway is stopped',
-      toolboxOnDemand: 'On-demand toolbox module enabled',
-      specIdle: 'No active Spec or tasks tracked',
-      verifyIdle: 'No verification runs recorded yet',
-      worktreeOnDemand: 'Parallel Git worktree tools enabled on standby',
-      memEmpty: '0 memories recorded in Memory Graph',
-      turboIdle: 'No output compression runs recorded yet',
-      radarIdle: '0 active or unread sessions tracked',
+      remoteNotRunning: 'Enabled while the local remote service is stopped',
+      toolboxOnDemand: 'Optional utility currently enabled',
+      specIdle: 'No active plan or tasks yet',
+      verifyIdle: 'No check runs recorded yet',
+      worktreeOnDemand: 'Git worktree tools on standby',
+      memEmpty: 'No saved project memories yet',
+      turboIdle: 'No compacted outputs recorded yet',
+      radarIdle: 'No active sessions tracked yet',
     },
   },
   'zh-CN': {
-    title: '工具槽位闲置与预算体检',
+    title: '闲置模块清理建议',
     subtitle:
-      '基于当前开启模块与实时摘要的只读体检，对照 100 工具预算上限估算可回收槽位，可一键关闭闲置可选模块。',
-    slotsUsageBadge: '已用槽位：{used} / {limit}',
-    reclaimBadge: '可回收：-{n}t',
-    projectedBadge: '回收后：{next} / {limit}',
-    allLean: '当前工具预算精简，未检测到闲置可选模块。',
+      '对照 100 个工具上限检查当前已开启的可选模块，关掉暂时用不到的模块可让助手更轻快。',
+    slotsUsageBadge: '当前启用：{used} / {limit}',
+    reclaimBadge: '可释放 {n} 个工具',
+    projectedBadge: '清理后：{next} / {limit}',
+    allLean: '配置很精简，没有发现闲置的可选模块。',
     disableBtn: '关闭',
     reasons: {
-      remoteNotRunning: '已启用，本地 Remote 网关当前未运行',
-      toolboxOnDemand: '按需工具箱模块已开启',
-      specIdle: '当前无活跃 Spec 或任务',
-      verifyIdle: '暂无验证门禁运行记录',
-      worktreeOnDemand: '并行 Worktree 工具处于待命开启状态',
-      memEmpty: '记忆图谱当前为 0 条记录',
-      turboIdle: '尚未产生输出压缩记录',
-      radarIdle: '当前 0 活跃或未读会话',
+      remoteNotRunning: '已开启，本地远程服务当前未启动',
+      toolboxOnDemand: '按需使用的辅助工具当前处于开启状态',
+      specIdle: '当前还没有进行中的规格或任务',
+      verifyIdle: '暂未运行过验收检查',
+      worktreeOnDemand: '多分支工作区工具当前处于待命状态',
+      memEmpty: '暂未保存任何项目记忆',
+      turboIdle: '暂未产生输出精简记录',
+      radarIdle: '当前没有活跃会话',
     },
   },
   'zh-TW': {
-    title: '工具槽位閒置與預算體檢',
+    title: '閒置模組清理建議',
     subtitle:
-      '依目前啟用模組與即時摘要進行唯讀體檢，對照 100 工具預算上限估算可回收槽位，可一鍵關閉閒置可選模組。',
-    slotsUsageBadge: '已用槽位：{used} / {limit}',
-    reclaimBadge: '可回收：-{n}t',
-    projectedBadge: '回收後：{next} / {limit}',
-    allLean: '目前工具預算精簡，未偵測到閒置可選模組。',
+      '對照 100 個工具上限檢查目前已開啟的可選模組，關掉暫時用不到的模組可讓助手更輕快。',
+    slotsUsageBadge: '目前啟用：{used} / {limit}',
+    reclaimBadge: '可釋放 {n} 個工具',
+    projectedBadge: '清理後：{next} / {limit}',
+    allLean: '配置相當精簡，未發現閒置的可選模組。',
     disableBtn: '關閉',
     reasons: {
-      remoteNotRunning: '已啟用，本機 Remote 閘道目前未執行',
-      toolboxOnDemand: '隨需工具箱模組已開啟',
-      specIdle: '目前無進行中 Spec 或任務',
-      verifyIdle: '尚無驗證門禁執行紀錄',
-      worktreeOnDemand: '平行 Worktree 工具處於待命開啟狀態',
-      memEmpty: '記憶圖譜目前為 0 筆紀錄',
-      turboIdle: '尚未產生輸出壓縮紀錄',
-      radarIdle: '目前 0 個活躍或未讀工作階段',
+      remoteNotRunning: '已開啟，本機遠端服務目前未啟動',
+      toolboxOnDemand: '隨需使用的輔助工具目前處於開啟狀態',
+      specIdle: '目前尚無進行中的規格或任務',
+      verifyIdle: '尚未執行過驗收檢查',
+      worktreeOnDemand: '多分支工作區工具目前處於待命狀態',
+      memEmpty: '尚未儲存任何專案記憶',
+      turboIdle: '尚未產生輸出精簡紀錄',
+      radarIdle: '目前沒有活躍工作階段',
     },
   },
   ja: {
-    title: 'ツール枠アイドル診断',
+    title: '未使用モジュールの整理',
     subtitle:
-      '有効な任意モジュールと稼働サマリーを読み取り専用で分析し、100 ツール上限に対する回収可能枠を算出します。',
+      '上限 100 ツールに対して有効な任意モジュールを確認します。使っていない機能をオフにすると軽快になります。',
     slotsUsageBadge: '使用中：{used} / {limit}',
-    reclaimBadge: '回収可能：-{n}t',
-    projectedBadge: '回収後：{next} / {limit}',
-    allLean: 'ツール予算は最適化済みです（アイドル状態の任意モジュールなし）。',
-    disableBtn: '無効化',
+    reclaimBadge: '{n} ツール削減可能',
+    projectedBadge: '整理後：{next} / {limit}',
+    allLean: '十分に整理されており、未使用の任意モジュールはありません。',
+    disableBtn: 'オフにする',
     reasons: {
-      remoteNotRunning: '有効ですがローカル Remote ゲートウェイは停止中です',
-      toolboxOnDemand: 'オンデマンドツールボックスが有効です',
-      specIdle: 'アクティブな Spec またはタスクがありません',
-      verifyIdle: '検証ゲートの実行履歴がまだありません',
-      worktreeOnDemand: '並列 Worktree ツールが待機状態で有効です',
-      memEmpty: 'Memory Graph の記憶件数が 0 件です',
-      turboIdle: '出力圧縮の実績がまだありません',
-      radarIdle: 'アクティブ／未読セッションが 0 件です',
+      remoteNotRunning: 'オンになっていますがローカルのリモートサービスが停止中です',
+      toolboxOnDemand: '必要なときだけ使う補助モジュールがオンです',
+      specIdle: '進行中の仕様やタスクがありません',
+      verifyIdle: '検証チェックの実行履歴がありません',
+      worktreeOnDemand: '並列 Worktree ツールが待機中です',
+      memEmpty: '保存されたプロジェクト記憶がまだありません',
+      turboIdle: '出力要約の実行履歴がまだありません',
+      radarIdle: '追跡中のアクティブなセッションがありません',
     },
   },
   ko: {
-    title: '도구 슬롯 유휴 진단',
+    title: '미사용 모듈 정리 제안',
     subtitle:
-      '활성화된 선택 모듈과 실시간 요약을 읽기 전용으로 점검해 100개 도구 예산 대비 회수 가능한 슬롯을 계산합니다.',
+      '최대 100개 도구 한도 기준으로 켜진 선택 모듈을 점검합니다. 당장 쓰지 않는 모듈을 끄면 더 가볍게 동작합니다.',
     slotsUsageBadge: '사용 중: {used} / {limit}',
-    reclaimBadge: '회수 가능: -{n}t',
-    projectedBadge: '회수 후: {next} / {limit}',
-    allLean: '도구 예산이 간결합니다. 유휴 선택 모듈이 없습니다.',
+    reclaimBadge: '도구 {n}개 절약 가능',
+    projectedBadge: '정리 후: {next} / {limit}',
+    allLean: '구성이 간결합니다. 쓰지 않는 선택 모듈이 없습니다.',
     disableBtn: '끄기',
     reasons: {
-      remoteNotRunning: '활성화되었으나 로컬 Remote 게이트웨이가 중지됨',
-      toolboxOnDemand: '온디맨드 도구함 모듈이 켜져 있음',
-      specIdle: '활성 Spec 또는 작업 없음',
-      verifyIdle: '검증 게이트 실행 기록 없음',
-      worktreeOnDemand: '병렬 Worktree 도구가 대기 상태로 켜져 있음',
-      memEmpty: 'Memory Graph 저장 기억 0건',
-      turboIdle: '출력 압축 기록 없음',
-      radarIdle: '활성 또는 읽지 않은 세션 0건',
+      remoteNotRunning: '켜져 있지만 로컬 원격 서비스가 중지 상태입니다',
+      toolboxOnDemand: '필요할 때만 쓰는 보조 모듈이 켜져 있습니다',
+      specIdle: '진행 중인 스펙이나 작업이 없습니다',
+      verifyIdle: '아직 실행된 검증 기록이 없습니다',
+      worktreeOnDemand: '병렬 Worktree 도구가 대기 중입니다',
+      memEmpty: '저장된 프로젝트 기억이 아직 없습니다',
+      turboIdle: '출력 요약 기록이 아직 없습니다',
+      radarIdle: '추적 중인 활성 세션이 없습니다',
     },
   },
   es: {
-    title: 'Asesor de ranuras inactivas',
+    title: 'Revisión de módulos sin uso',
     subtitle:
-      'Auditoría de solo lectura de módulos opcionales activos frente al presupuesto de 100 herramientas MCP para recuperar ranuras al instante.',
+      'Revisa los módulos opcionales activos frente al límite de 100 herramientas. Desactiva los que no uses para mantener todo ágil.',
     slotsUsageBadge: 'En uso: {used} / {limit}',
-    reclaimBadge: 'Recuperable: -{n}t',
-    projectedBadge: 'Tras recuperar: {next} / {limit}',
-    allLean: 'Presupuesto optimizado: no se detectaron módulos opcionales inactivos.',
+    reclaimBadge: 'Libera {n} herramientas',
+    projectedBadge: 'Tras limpiar: {next} / {limit}',
+    allLean: 'Todo está ligero: no hay módulos opcionales sin uso.',
     disableBtn: 'Desactivar',
     reasons: {
-      remoteNotRunning: 'Activado con la pasarela local Remote detenida',
-      toolboxOnDemand: 'Módulo de caja de herramientas bajo demanda activo',
-      specIdle: 'Sin Spec ni tareas activas registradas',
-      verifyIdle: 'Aún sin ejecuciones de verificación registradas',
-      worktreeOnDemand: 'Herramientas paralelas de Worktree en espera',
-      memEmpty: '0 memorias registradas en Memory Graph',
-      turboIdle: 'Aún sin compresiones de salida registradas',
-      radarIdle: '0 sesiones activas o sin leer',
+      remoteNotRunning: 'Activado, aunque el servicio remoto local está detenido',
+      toolboxOnDemand: 'Utilidad opcional activada en espera',
+      specIdle: 'Aún no hay planes ni tareas activas',
+      verifyIdle: 'Todavía no hay verificaciones ejecutadas',
+      worktreeOnDemand: 'Herramientas de worktree en espera',
+      memEmpty: 'Aún no hay memorias del proyecto guardadas',
+      turboIdle: 'Aún no se han resumido salidas',
+      radarIdle: 'Sin sesiones activas en seguimiento',
     },
   },
   fr: {
-    title: 'Conseiller de créneaux inactifs',
+    title: 'Modules inutilisés',
     subtitle:
-      'Audit en lecture seule des modules optionnels activés face au budget de 100 outils MCP pour libérer immédiatement des créneaux.',
-    slotsUsageBadge: 'Utilisés : {used} / {limit}',
-    reclaimBadge: 'Récupérable : -{n}t',
-    projectedBadge: 'Après libération : {next} / {limit}',
-    allLean: 'Budget sobre : aucun module optionnel inactif détecté.',
+      'Vérifie les modules optionnels actifs face à la limite de 100 outils. Désactivez ceux qui ne servent pas pour garder l’espace fluide.',
+    slotsUsageBadge: 'Actifs : {used} / {limit}',
+    reclaimBadge: '{n} outils libérables',
+    projectedBadge: 'Après tri : {next} / {limit}',
+    allLean: 'Configuration sobre : aucun module optionnel inutilisé.',
     disableBtn: 'Désactiver',
     reasons: {
-      remoteNotRunning: 'Activé alors que la passerelle locale Remote est arrêtée',
-      toolboxOnDemand: 'Module boîte à outils à la demande activé',
-      specIdle: 'Aucun Spec ou tâche actif suivi',
-      verifyIdle: 'Aucune exécution de vérification enregistrée',
-      worktreeOnDemand: 'Outils Worktree parallèles activés en veille',
-      memEmpty: '0 mémoire enregistrée dans Memory Graph',
-      turboIdle: 'Aucune compression de sortie enregistrée',
-      radarIdle: '0 session active ou non lue',
+      remoteNotRunning: 'Activé alors que le service distant local est arrêté',
+      toolboxOnDemand: 'Utilitaire optionnel activé en veille',
+      specIdle: 'Aucun plan ni tâche en cours',
+      verifyIdle: 'Aucune vérification lancée pour l’instant',
+      worktreeOnDemand: 'Outils Worktree en veille',
+      memEmpty: 'Aucune mémoire de projet enregistrée',
+      turboIdle: 'Aucune sortie condensée pour le moment',
+      radarIdle: 'Aucune session active suivie',
     },
   },
   de: {
-    title: 'Werkzeug-Slot-Leerlaufberater',
+    title: 'Ungenutzte Module prüfen',
     subtitle:
-      'Nur-Lese-Prüfung aktivierter optionaler Module gegen das 100-Tool-MCP-Budget zur sofortigen Freigabe ungenutzter Slots.',
-    slotsUsageBadge: 'Belegt: {used} / {limit}',
-    reclaimBadge: 'Freigebbar: -{n}t',
-    projectedBadge: 'Nach Freigabe: {next} / {limit}',
-    allLean: 'Budget ist schlank – keine inaktiven optionalen Module erkannt.',
-    disableBtn: 'Deaktivieren',
+      'Prüft aktivierte Zusatzmodule gegen das Limit von 100 Werkzeugen. Deaktiviere ungenutzte Module für ein schlankes Setup.',
+    slotsUsageBadge: 'Aktiv: {used} / {limit}',
+    reclaimBadge: '{n} Werkzeuge frei',
+    projectedBadge: 'Danach: {next} / {limit}',
+    allLean: 'Schlankes Setup – keine ungenutzten Zusatzmodule gefunden.',
+    disableBtn: 'Ausschalten',
     reasons: {
-      remoteNotRunning: 'Aktiviert, während das lokale Remote-Gateway gestoppt ist',
-      toolboxOnDemand: 'Bedarfs-Toolbox-Modul ist aktiviert',
-      specIdle: 'Kein aktiver Spec oder aktive Aufgaben erfasst',
-      verifyIdle: 'Noch keine Verifikationsläufe aufgezeichnet',
-      worktreeOnDemand: 'Parallele Worktree-Tools im Bereitschaftsmodus aktiv',
-      memEmpty: '0 Einträge im Memory Graph gespeichert',
-      turboIdle: 'Noch keine Ausgabekomprimierungen erfasst',
-      radarIdle: '0 aktive oder ungelesene Sitzungen erfasst',
+      remoteNotRunning: 'Aktiviert, während der lokale Remote-Dienst gestoppt ist',
+      toolboxOnDemand: 'Optionales Hilfsmodul ist im Bereitschaftsmodus aktiv',
+      specIdle: 'Noch kein aktiver Plan und keine offenen Aufgaben',
+      verifyIdle: 'Noch keine Prüfläufe ausgeführt',
+      worktreeOnDemand: 'Worktree-Werkzeuge stehen im Bereitschaftsmodus',
+      memEmpty: 'Noch keine Projekt-Erinnerungen gespeichert',
+      turboIdle: 'Noch keine Ausgaben gekürzt',
+      radarIdle: 'Keine aktiven Sitzungen erfasst',
     },
   },
 };
@@ -791,6 +792,18 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
     void loadDrawerForModule(modId);
   };
 
+  const handleSwitchToggle = async (modId: ModuleId, nextEnabled: boolean) => {
+    await onToggleModule(modId, nextEnabled);
+    if (nextEnabled) {
+      setExpandedModuleId(modId);
+      setDrawerError(null);
+      void loadDrawerForModule(modId);
+    } else if (expandedModuleId === modId) {
+      setExpandedModuleId(null);
+      setDrawerError(null);
+    }
+  };
+
   // S3 Strategy mutation handlers
   const updateGuardPolicy = async (patch: Record<string, unknown>) => {
     setDrawerSaving(true);
@@ -1068,10 +1081,31 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   const renderStrategyDrawer = (modId: ModuleId): React.ReactNode => {
     const meta = MODULE_CATALOG[modId];
     const modText = dict.modules[modId];
+    const isConfigurable = CONFIGURABLE_STRATEGY_MODULES.has(modId);
 
-    if (drawerLoading && CONFIGURABLE_STRATEGY_MODULES.has(modId)) {
+    const setupGuideBanner = (
+      <div className="nov-drawer-guide" role="note">
+        <span className="nov-drawer-guide-tag">{sh.justEnabledHint}</span>
+        <span className="nov-drawer-guide-text">{modText.setupHint}</span>
+      </div>
+    );
+
+    if (drawerLoading && isConfigurable) {
       return (
-        <div className="nov-drawer">
+        <div className="nov-drawer" aria-label={`${modText.name} ${sh.strategyTitle}`}>
+          <div className="nov-drawer-head">
+            <strong className="nov-drawer-title">
+              {sh.strategyTitle} · {modText.shortLabel}
+            </strong>
+            <button
+              type="button"
+              className="nov-open-btn"
+              onClick={() => onOpenModule(modId)}
+            >
+              {sh.openFullPanelBtn}
+            </button>
+          </div>
+          {setupGuideBanner}
           <span className="nov-muted">{dict.common.loading}</span>
         </div>
       );
@@ -1091,6 +1125,8 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             {sh.openFullPanelBtn}
           </button>
         </div>
+
+        {setupGuideBanner}
 
         {drawerError && <div className="nov-drawer-error">{drawerError}</div>}
 
@@ -1435,91 +1471,136 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           </div>
         )}
 
-        {modId === 'remote' && remoteData && (
-          <div className="nov-drawer-stack">
-            <div className="nov-card-tags">
-              <span className={`nov-badge ${remoteData.running ? 'is-network' : 'is-offline'}`}>
-                {remoteData.running ? dict.statusGatewayRunning : dict.common.disabled}
-              </span>
-              <span className="nov-badge">
-                {remoteData.host || '127.0.0.1'}:{remoteData.port ?? 0}
-              </span>
-              <span className="nov-badge">
-                PWA: {remoteData.status?.connectedClients ?? 0}
-              </span>
-              <span className="nov-badge">
-                IM: {(remoteData.channels ?? []).filter((c) => c.enabled).length}
-              </span>
-            </div>
+        {modId === 'remote' &&
+          remoteData &&
+          (() => {
+            const remoteHost = (remoteData.host || '127.0.0.1').trim().toLowerCase();
+            const hasPublicUrl = Boolean(remoteData.publicBaseUrl?.trim());
+            const remoteMode: 'local' | 'lan' | 'public' = hasPublicUrl
+              ? 'public'
+              : !remoteHost ||
+                  remoteHost === '127.0.0.1' ||
+                  remoteHost === 'localhost' ||
+                  remoteHost === '::1'
+                ? 'local'
+                : 'lan';
+            const remoteModeBadge =
+              remoteMode === 'public'
+                ? sh.remoteModePublicBadge
+                : remoteMode === 'lan'
+                  ? sh.remoteModeLanBadge
+                  : sh.remoteModeLocalBadge;
+            const enabledChannels = (remoteData.channels ?? []).filter((c) => c.enabled).length;
+            const needsInitialSetup = remoteMode === 'local' && enabledChannels === 0;
 
-            <div className="nov-drawer-grid">
-              <div className="nov-drawer-toggle-row">
-                <span>{sh.remoteApprovalGateLabel}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={Boolean(remoteData.status?.remoteApprovalEnabled)}
-                  className="nov-switch"
-                  disabled={drawerSaving}
-                  onClick={() =>
-                    void updateRemoteSettings({
-                      remoteApprovalEnabled: !remoteData.status?.remoteApprovalEnabled,
-                    })
-                  }
-                >
-                  <span className="nov-switch-thumb" />
-                </button>
-              </div>
-
-              <div className="nov-drawer-toggle-row">
-                <span>{sh.remoteStopAlertsLabel}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={Boolean(remoteData.status?.notifyOnStop)}
-                  className="nov-switch"
-                  disabled={drawerSaving}
-                  onClick={() =>
-                    void updateRemoteSettings({
-                      notifyOnStop: !remoteData.status?.notifyOnStop,
-                    })
-                  }
-                >
-                  <span className="nov-switch-thumb" />
-                </button>
-              </div>
-
-              <div className="nov-drawer-field">
-                <span>{sh.remoteGatewayPortLabel} (0–65535)</span>
-                <div className="nov-inline-input-row">
-                  <input
-                    type="number"
-                    className="nov-p-input"
-                    min={0}
-                    max={65535}
-                    value={remotePortDraft}
-                    disabled={drawerSaving}
-                    onChange={(e) => setRemotePortDraft(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="nov-p-btn"
-                    disabled={drawerSaving}
-                    onClick={() => {
-                      const parsed = Number(remotePortDraft);
-                      if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 65535) {
-                        void updateRemoteSettings({ port: parsed });
-                      }
-                    }}
+            return (
+              <div className="nov-drawer-stack">
+                <div className="nov-card-tags">
+                  <span className={`nov-badge ${remoteData.running ? 'is-network' : 'is-offline'}`}>
+                    {remoteData.running ? dict.statusGatewayRunning : dict.common.disabled}
+                  </span>
+                  <span
+                    className={`nov-badge ${
+                      remoteMode === 'public'
+                        ? 'is-network'
+                        : remoteMode === 'lan'
+                          ? 'is-accent'
+                          : ''
+                    }`}
                   >
-                    {dict.common.save}
-                  </button>
+                    {remoteModeBadge}
+                  </span>
+                  <span className="nov-badge">
+                    {remoteData.host || '127.0.0.1'}:{remoteData.port ?? 0}
+                  </span>
+                  <span className="nov-badge">
+                    PWA: {remoteData.status?.connectedClients ?? 0}
+                  </span>
+                  <span className="nov-badge">IM: {enabledChannels}</span>
                 </div>
+
+                {needsInitialSetup && (
+                  <div className="nov-remote-setup-callout" role="status">
+                    <span className="nov-remote-setup-text">{sh.remoteNeedsSetupHint}</span>
+                    <button
+                      type="button"
+                      className="nov-p-btn is-primary"
+                      onClick={() => onOpenModule('remote')}
+                    >
+                      {sh.remoteOpenGuideBtn}
+                    </button>
+                  </div>
+                )}
+
+                <div className="nov-drawer-grid">
+                  <div className="nov-drawer-toggle-row">
+                    <span>{sh.remoteApprovalGateLabel}</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(remoteData.status?.remoteApprovalEnabled)}
+                      className="nov-switch"
+                      disabled={drawerSaving}
+                      onClick={() =>
+                        void updateRemoteSettings({
+                          remoteApprovalEnabled: !remoteData.status?.remoteApprovalEnabled,
+                        })
+                      }
+                    >
+                      <span className="nov-switch-thumb" />
+                    </button>
+                  </div>
+
+                  <div className="nov-drawer-toggle-row">
+                    <span>{sh.remoteStopAlertsLabel}</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(remoteData.status?.notifyOnStop)}
+                      className="nov-switch"
+                      disabled={drawerSaving}
+                      onClick={() =>
+                        void updateRemoteSettings({
+                          notifyOnStop: !remoteData.status?.notifyOnStop,
+                        })
+                      }
+                    >
+                      <span className="nov-switch-thumb" />
+                    </button>
+                  </div>
+
+                  <div className="nov-drawer-field">
+                    <span>{sh.remoteGatewayPortLabel} (0–65535)</span>
+                    <div className="nov-inline-input-row">
+                      <input
+                        type="number"
+                        className="nov-p-input"
+                        min={0}
+                        max={65535}
+                        value={remotePortDraft}
+                        disabled={drawerSaving}
+                        onChange={(e) => setRemotePortDraft(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="nov-p-btn"
+                        disabled={drawerSaving}
+                        onClick={() => {
+                          const parsed = Number(remotePortDraft);
+                          if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 65535) {
+                            void updateRemoteSettings({ port: parsed });
+                          }
+                        }}
+                      >
+                        {dict.common.save}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div className="nov-muted">{dict.panels.remote.liveStreamHint}</div>
               </div>
-            </div>
-            <div className="nov-muted">{dict.panels.remote.liveStreamHint}</div>
-          </div>
-        )}
+            );
+          })()}
 
         {!CONFIGURABLE_STRATEGY_MODULES.has(modId) && (
           <div className="nov-drawer-stack">
@@ -1572,9 +1653,6 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
             <h2 className="nov-hero-title">{sh.title}</h2>
             <p className="nov-hero-sub">{sh.subtitle}</p>
           </div>
-          <span className="nov-metric-chip is-offline">
-            <strong>{dict.badgeZeroCdp}</strong>
-          </span>
         </div>
 
         {/* Live Search across S1-S4 */}
@@ -1771,7 +1849,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                           aria-label={t(sh.toggleModuleAria, { name: text.name })}
                           className="nov-switch"
                           disabled={isBusy}
-                          onClick={() => void onToggleModule(modId, !enabled)}
+                          onClick={() => void handleSwitchToggle(modId, !enabled)}
                         >
                           <span className="nov-switch-thumb" />
                         </button>
@@ -1926,7 +2004,9 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                         <div>
                           <div className="nov-card-tags">
                             <strong>{modText.name}</strong>
-                            <span className="nov-badge nov-mono">{item.toolCount}t</span>
+                            <span className="nov-badge">
+                              {t(dict.badgeToolsCount, { n: item.toolCount })}
+                            </span>
                           </div>
                           <div className="nov-muted">{v10.reasons[item.reasonKey]}</div>
                         </div>
@@ -1935,7 +2015,7 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                           className="nov-p-btn"
                           aria-label={`${v10.disableBtn} ${modText.name}`}
                           disabled={isItemBusy || busyKey !== null}
-                          onClick={() => void onToggleModule(item.moduleId, false)}
+                          onClick={() => void handleSwitchToggle(item.moduleId, false)}
                         >
                           {v10.disableBtn}
                         </button>

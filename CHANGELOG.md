@@ -2,6 +2,36 @@
 
 All notable changes to **agy-NOV** will be documented in this file.
 
+## [1.3.0] - 2026-11-29
+
+### Added
+- **3-Step Mobile Pairing Wizard & Zero-Dependency Offline QR Code SVG (`ui`, `remote`):**
+  - Added pure client-side ISO/IEC 18004 QR Code SVG component (`ui/src/components/QrCodeSvg.tsx`, expanding total UI components from 24 to **25**): Byte mode, ECC-L, Versions 1–10 covering up to 271 UTF-8 bytes, GF(256) Reed-Solomon error correction, 8-mask penalty optimization, 4-module white quiet zone, zero external dependencies, and zero network requests.
+  - Upgraded `RemotePanel.tsx` with a guided first-screen **3-Step Pairing Wizard**:
+    - **Step 1 (3-Way Connection Mode):** Choose Local Preview (`127.0.0.1`), Same Wi-Fi Mobile Direct Connect (one-click hot-switch to `0.0.0.0` with automatic LAN IP detection), or Away-From-Desk Tunnel (inline Tailscale & Cloudflare detection with saved public URL).
+    - **Step 2 (Offline QR & 6-Digit PIN):** Crisp offline SVG QR code paired with a large 6-digit pairing PIN.
+    - **Step 3 (7 IM Channels Guided Setup):** Step-by-step configuration guides covering Feishu, DingTalk, WeCom, Telegram, Slack, Discord, and Custom Webhook.
+- **Toggle-On Module Onboarding & Hub Setup Reminders (`ui`):**
+  - Upgraded `SettingsHub.tsx` so enabling any module automatically expands its onboarding drawer with a concise single-sentence `setupHint`, essential toggles, and direct launch controls.
+  - Added automatic setup reminder banners in `HubPanel.tsx` and the Remote settings drawer whenever the Remote gateway runs in loopback-only mode without enabled IM channels, linking directly to the 3-step pairing wizard.
+- **Backward-Compatible Dual-Star Feed Remote Setup Telemetry (`core`):**
+  - Extended `<dataDir>/feed-snapshot.json` (`src/core/feed.ts`, keeping `schemaVersion: 1` and updating `version` to `"1.3.0"`) with 4 optional read-only non-sensitive fields under `summary.remote`: `bindMode` (`'loopback' | 'lan' | 'public'`), `configuredChannels`, `enabledChannels`, and `setupState` (`'off' | 'needs_setup' | 'ready'`), enabling companion clients (`agy-Sag`) to reflect Remote setup progress while preserving zero disk IO when `remote` is disabled.
+- **Expanded Automated Regression Suite (`test`):**
+  - Added `test/v130-ux-qr-onboarding.test.ts` validating ISO/IEC 18004 offline QR encoding and SVG markup, 800-key × 8-locale symmetry and placeholder parity, Remote 3-step onboarding and Hub/Settings reminders, and `feed-snapshot.json` `summary.remote` read-only derivation & secret isolation, expanding total automated verification to **111 suites / 312 tests** passing green across the macOS / Windows / Linux 3-OS CI matrix.
+
+### Changed
+- **Full 8-Language Natural-Copy UI Rewrite (**800 Core Keys × 8 Locales** across **25 UI Components**):**
+  - Rewrote all 8 bundled UI locale dictionaries (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`) and Settings Hub inline dictionaries, replacing stiff engineering jargon and robotic phrasing with natural, restrained, everyday user-facing copy while preserving 100% key symmetry, all interpolation placeholders, and backward-compatible key names.
+- **Preserved 13-Module Architecture, 5 Presets & Strictly 47 Canonical Model Tools (+0 Inflation):** All 13 toggleable native modules (12 local offline + 1 opt-in `remote`), 5 presets (`minimal` 6 / `core` 12 / `power` 32 / `local-all` 43 / `full` 47), 6 official Lifecycle Hooks, 6 official Skills, 2 read-only specialist subagents, 4 `agy-nov://context/*` resources, 11 CLI commands, 18-asset + 4-check Marketplace `doctor`, and all **47 canonical model tool names** remain 100% backward-compatible from `v0.4` through `v1.3.0`.
+- **Measured `v1.3.0` Runtime Artifacts & Synchronized Documentation:**
+  - Measured minified `v1.3.0` artifacts: `dist/server.cjs` **`1,627.6 KB`** (`~1.59 MiB`), `dist/hook.cjs` **`232.3 KB`**, `dist/cli.cjs` **`211.7 KB`**, single-file 8-language UI `dist/ui/app.html` **`1,458.7 KB`** (`~1.42 MiB`, far below the 10 MiB cap, carrying **800 core dictionary keys × 8 locales** across all **25 UI components** including `QrCodeSvg` and the 8-language `ErrorBoundary`), `skills/agy-nov/SKILL.md` **`9.5 KB`**, `sidecars/audit-sidecar.mjs` **`6.2 KB`**, and `sidecars/README.md` **`4.2 KB`**.
+  - Synchronized `README.md`, all 7 localized `docs/i18n/README.*.md` files, `llms.txt`, `docs/llms-install.md`, `docs/ARCHITECTURE.md`, `docs/DUAL-STAR-CONTRACT.md`, and `skills/agy-nov/SKILL.md` to `v1.3.0` (`doctor` reporting `version=1.3.0`).
+
+### Security
+- **Zero-Network Offline QR Rendering & Zero-Credential Feed Telemetry (`ui`, `core`):**
+  - Verified `QrCodeSvg.tsx` encodes and renders ISO/IEC 18004 QR codes strictly inside client SVG markup with zero external dependencies, zero network requests, and zero URL attributes in SVG output.
+  - Verified `extractRemoteSummaryReadOnly` in `src/core/feed.ts` performs strictly zero disk reads on `modules/remote/` while `remote` stays OFF, enforces symlink refusal and `2 MiB` file limits when ON, and outputs only non-sensitive enums and integer counts (`bindMode`, `configuredChannels`, `enabledChannels`, `setupState`) with zero exposure of public URLs, webhook URLs, bot tokens, chat IDs, pairing PINs, or credentials — maintaining 100% Zero ASAR / Zero CDP boundaries, four-zero OFF-state isolation for `remote`, 10-key `plugin.json` hygiene, and **111 suites / 312 tests** green.
+
 ## [1.2.3] - 2026-11-28
 
 ### Added

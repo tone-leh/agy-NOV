@@ -347,6 +347,10 @@ export interface NovFeedSummary {
   remote?: {
     enabled?: boolean;
     running?: boolean;
+    bindMode?: 'loopback' | 'lan' | 'public';
+    configuredChannels?: number;
+    enabledChannels?: number;
+    setupState?: 'off' | 'needs_setup' | 'ready';
     connectedClients?: number;
     pendingApprovals?: number;
     [key: string]: unknown;
@@ -579,7 +583,7 @@ export class NovBridge {
       return;
     }
 
-    const app = new McpApp({ name: 'agy-NOV', version: '1.2.3' }, {});
+    const app = new McpApp({ name: 'agy-NOV', version: '1.3.0' }, {});
     this.app = app;
 
     app.ontoolinput = (params) => {
