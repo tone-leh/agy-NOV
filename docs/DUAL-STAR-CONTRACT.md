@@ -1,4 +1,4 @@
-# agy-NOV × agy-Sag 双星零端口文件契约（v1.3.0）
+# agy-NOV × agy-Sag 双星零端口文件契约（v1.3.1）
 
 本文档定义 `agy-NOV` 与 `agy-Sag` 之间的零重叠、零端口、纯文件原子协作契约，涵盖 `<NOV_DATA_DIR>` 跨客户端探测、配置真源 `config.json`、聚合只读快照 `feed-snapshot.json`、可选只读巡检快照 `health-sweep.json`、全部 `modules/<id>/` 标准落盘路径，以及 `agy-Sag` 联机接入核查要点。
 
@@ -13,7 +13,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph NOV["agy-NOV v1.3.0 (MCP Server + 6 Hooks + 11-Cmd CLI + Opt-In Sidecar)"]
+  subgraph NOV["agy-NOV v1.3.1 (MCP Server + 6 Hooks + 11-Cmd CLI + Opt-In Sidecar)"]
     S["src/server/index.ts\nstatSync 热同步 + 串行队列"]
     H["src/hooks/dispatcher.ts\nPreToolUse 拦截 + PostToolUse/Stop 刷新"]
     C["src/server/cli.ts\n配置变更同步刷新已有快照"]
@@ -122,14 +122,14 @@ flowchart LR
   3. `PostToolUse`（3 秒合并窗防写放大）与 `Stop` Hook 末尾 best-effort 刷新；
   4. `agy-nov` CLI `enable` / `disable` / `preset` / `locale` 写盘后刷新已存在的 `feed-snapshot.json`。
 
-### 4.2 完整嵌套 Schema（`schemaVersion: 1`，`version: "1.3.0"`）
+### 4.2 完整嵌套 Schema（`schemaVersion: 1`，`version: "1.3.1"`）
 
 > **重要**：全部模块摘要位于顶层 **`summary.*`** 嵌套对象内（消费端应先解包 `const s = snap.summary ?? snap;`）。
 
 ```json
 {
   "schemaVersion": 1,
-  "version": "1.3.0",
+  "version": "1.3.1",
   "generatedAt": "2026-11-29T12:00:00.000Z",
   "preset": "local-all",
   "locale": "zh-CN",
@@ -279,9 +279,9 @@ flowchart LR
 - `summary.mem`：
   - `staleCount` 统计顶层布尔 `stale === true || drifted === true`，或代码锚点 `driftStatus` 为 `'drifted'` 或 `'missing'` 的记忆条数（`CodeAnchor.driftStatus` 枚举为 `'fresh' | 'drifted' | 'missing' | 'untracked' | 'skipped'`）。
 
-- `summary.remote`（v1.2.2 判活加固 & v1.3.0 配置进度只读扩展，保持 `schemaVersion: 1` 向后兼容）：
+- `summary.remote`（v1.2.2 判活加固 & v1.3.1 配置进度只读扩展，保持 `schemaVersion: 1` 向后兼容）：
   - `running` 在从 `modules/remote/runtime.json` 推导时，会对记录的 `pid` 执行只读 `isPidAlive` 判活（宿主 5 秒 `SIGKILL` 强杀残留的陈旧 `runtime.json` 不再误报 `running: true`）。
-  - `v1.3.0` 新增 4 个可选、纯只读、非敏感字段（均由 `extractRemoteSummaryReadOnly` 派生，严守关闭态零 IO 与零凭证/URL/PIN 泄露红线）：
+  - `v1.3.1` 新增 4 个可选、纯只读、非敏感字段（均由 `extractRemoteSummaryReadOnly` 派生，严守关闭态零 IO 与零凭证/URL/PIN 泄露红线）：
 
   | 字段 | 类型 | 语义与推导规则 |
   | --- | --- | --- |
@@ -343,4 +343,4 @@ flowchart LR
 3. **Verify 状态放行 `'blocked'`**：校验白名单与胶囊/设置页展示必须覆盖 `'pass' | 'fail' | 'blocked' | 'idle'`。
 4. **降级回退顺序与语义一致**：读取 `modules/guard/{audit,snapshots}.json` 按最新时间戳（降序数组 `[0]`）取值；`spec.writeLockActive` 同时检查 `status === 'draft' && Boolean(enforcePlanBeforeWrite)`；`radar` 补读 `counts.awaiting_approval`；`mem` 按顶层 `stale === true || drifted === true` 及锚点 `driftStatus` 为 `'drifted'` / `'missing'` 统计 `staleCount`；降级文本补齐 `<private>` 剥离。
 5. **保持 `config.json` 字段完整**：写回 `<NOV_DATA_DIR>/config.json` 时保留 `startupView` 字段，并与 `agy-NOV` 一致遵循第 2 节 `<NOV_DATA_DIR>` 探测顺序（含 `PLUGIN_DATA` 及多客户端 `plugin_data` 路径）。
-6. **向后兼容消费 `summary.remote` 配置进度字段（v1.3.0+）**：读取 `s.remote?.bindMode`、`s.remote?.configuredChannels`、`s.remote?.enabledChannels` 与 `s.remote?.setupState` 时均按可选字段处理（遇到旧版快照缺失字段时安全回退到 `enabled`/`running`），不依赖任何 URL、PIN 或密钥字段。
+6. **向后兼容消费 `summary.remote` 配置进度字段（v1.3.1+）**：读取 `s.remote?.bindMode`、`s.remote?.configuredChannels`、`s.remote?.enabledChannels` 与 `s.remote?.setupState` 时均按可选字段处理（遇到旧版快照缺失字段时安全回退到 `enabled`/`running`），不依赖任何 URL、PIN 或密钥字段。

@@ -2,7 +2,7 @@
   <img src="../../assets/logo.svg" width="88" height="88" alt="agy-NOV Logo" />
   <h1>agy-NOV</h1>
   <p><strong>Google Antigravity 2.0 向け 100% ネイティブ・モジュラー型スーパーワークベンチ。</strong></p>
-  <p><em>1 つのプラグイン。4 層単方向依存の循環ゼロ設計および TypeScript AST レベルの Layer 2 モジュール横断ホワイトリスト保護を土台に、4+1 機能ドメインで 13 モジュールを統合します。<strong>モバイルリモート 3 ステップウィザード＆ゼロ依存オフライン QR コード（<code>QrCodeSvg</code>）</strong>（フロントエンド完結・外部依存ゼロの標準 QR SVG 生成器：ISO/IEC 18004 V1–V10、4-module 白色クワイエットゾーン、外部通信ゼロ；トップ画面でローカル限定／同一 Wi-Fi ワンクリック LAN スキャン／外出先トンネルの 3 択を切替でき、大きな 6 桁 PIN と Feishu／DingTalk／WeCom／Telegram／Slack／Discord／Webhook の 7 大通知チャネル設定手順を完備）、<strong>オン即ガイド＆ホーム未設定リマインダー</strong>（設定センターでいずれかのスイッチをオンにすると 13 モジュールの簡潔な使い方ドロワーを自動展開し、ワークフローハブではリモート機能がローカル未ペアリング状態の際にウィザードへ直行できるバーを自動表示）、<strong>全 8 言語 UI の平易・自然な全面刷新</strong>（AI 調表現や内部専門用語を一掃し、<strong>800 コア辞書キー × 8 言語</strong> 100% 対称で全 <strong>25 UI コンポーネント</strong>を網羅、<code>1,458.7 KB</code> / 約 <code>1.42 MiB</code>）、そして <strong>スナップショットへの非機密リモート設定状態拡張</strong>（<code>feed-snapshot.json</code> は <code>schemaVersion: 1</code> を維持したまま <code>summary.remote</code> に <code>bindMode</code>／<code>configuredChannels</code>／<code>enabledChannels</code>／<code>setupState</code> の 4 つの読み取り専用・非機密フィールドを追加し、シークレット・PIN・URL 漏えいゼロでコンパニオンアプリへ状態を連携）を実現。<code>v1.2.3</code> のプロセス間排他ファイルロック（<code>withFileLockSync</code> ＆ 8 並列ゼロ欠損）・プロトコル入口／Hook／CLI 強化・コアモジュール P0 境界防御・X-Ray プライバシー課金＆Studio <code>256 MiB</code> SQLite、Antigravity Desktop v2.36.0 全面互換、高頻度書き込みストーム根絶、白画面防止 <code>ErrorBoundary</code>、デフォルト OFF 巡回サイドカー（<code>sidecars/audit-sidecar.mjs</code>、<code>6.2 KB</code>）＆第 11 CLI コマンド <code>audit-once</code>、Layer 1 共有ループバック <code>ConversationService</code>（+0 モデルツール）、Antigravity Marketplace 掲載準拠（<code>plugin.json</code> 公式 10 キー＆<code>doctor</code> 18+4 診断）、Spec DAG コンパイラ、4 つの読み取り専用 MCP コンテキストリソース（<code>agy-nov://context/{review,mem,turbo,xray}</code>）、6 種類の公式フック、6 つのオンデマンド Skills（<code>9.5 KB</code> 主入口）、2 つの読み取り専用サブエージェント、Ops 3.0、Mem 3.0、MCP Apps <code>file</code> ビューア、Remote 2.5、macOS / Windows / Linux 全 3 OS ネイティブ互換を一体化。ゼロ ASAR・ゼロ CDP、<code>v0.4 → v1.3.0</code> を通じて 47 モデルツール増大ゼロ、無効時はトークン消費ゼロを貫きます。</em></p>
+  <p><em>1 つのプラグイン。4 層単方向依存の循環ゼロ設計および TypeScript AST レベルの Layer 2 モジュール横断ホワイトリスト保護を土台に、4+1 機能ドメインで 13 モジュールを統合します。<strong>モバイルリモート 3 ステップウィザード＆ゼロ依存オフライン QR コード（<code>QrCodeSvg</code>）</strong>（フロントエンド完結・外部依存ゼロの標準 QR SVG 生成器：ISO/IEC 18004 V1–V10、4-module 白色クワイエットゾーン、外部通信ゼロ；トップ画面でローカル限定／同一 Wi-Fi ワンクリック LAN スキャン／外出先トンネルの 3 択を切替でき、大きな 6 桁 PIN と Feishu／DingTalk／WeCom／Telegram／Slack／Discord／Webhook の 7 大通知チャネル設定手順を完備）、<strong>オン即ガイド＆ホーム未設定リマインダー</strong>（設定センターでいずれかのスイッチをオンにすると 13 モジュールの簡潔な使い方ドロワーを自動展開し、ワークフローハブではリモート機能がローカル未ペアリング状態の際にウィザードへ直行できるバーを自動表示）、<strong>全 8 言語 UI の平易・自然な全面刷新</strong>（AI 調表現や内部専門用語を一掃し、<strong>800 コア辞書キー × 8 言語</strong> 100% 対称で全 <strong>25 UI コンポーネント</strong>を網羅、<code>1,458.7 KB</code> / 約 <code>1.42 MiB</code>）、そして <strong>スナップショットへの非機密リモート設定状態拡張</strong>（<code>feed-snapshot.json</code> は <code>schemaVersion: 1</code> を維持したまま <code>summary.remote</code> に <code>bindMode</code>／<code>configuredChannels</code>／<code>enabledChannels</code>／<code>setupState</code> の 4 つの読み取り専用・非機密フィールドを追加し、シークレット・PIN・URL 漏えいゼロでコンパニオンアプリへ状態を連携）を実現。<code>v1.2.3</code> のプロセス間排他ファイルロック（<code>withFileLockSync</code> ＆ 8 並列ゼロ欠損）・プロトコル入口／Hook／CLI 強化・コアモジュール P0 境界防御・X-Ray プライバシー課金＆Studio <code>256 MiB</code> SQLite、Antigravity Desktop v2.36.0 全面互換、高頻度書き込みストーム根絶、白画面防止 <code>ErrorBoundary</code>、デフォルト OFF 巡回サイドカー（<code>sidecars/audit-sidecar.mjs</code>、<code>6.2 KB</code>）＆第 11 CLI コマンド <code>audit-once</code>、Layer 1 共有ループバック <code>ConversationService</code>（+0 モデルツール）、Antigravity Marketplace 掲載準拠（<code>plugin.json</code> 公式 10 キー＆<code>doctor</code> 18+4 診断）、Spec DAG コンパイラ、4 つの読み取り専用 MCP コンテキストリソース（<code>agy-nov://context/{review,mem,turbo,xray}</code>）、6 種類の公式フック、6 つのオンデマンド Skills（<code>9.5 KB</code> 主入口）、2 つの読み取り専用サブエージェント、Ops 3.0、Mem 3.0、MCP Apps <code>file</code> ビューア、Remote 2.5、macOS / Windows / Linux 全 3 OS ネイティブ互換を一体化。ゼロ ASAR・ゼロ CDP、<code>v0.4 → v1.3.1</code> を通じて 47 モデルツール増大ゼロ、無効時はトークン消費ゼロを貫きます。</em></p>
 
   <p>
     <a href="../../README.md">English</a> ·
@@ -18,7 +18,7 @@
   <p><sub>本書は英語の公式ドキュメント <a href="../../README.md">README.md</a> の日本語版です。コマンド・モジュール ID・設定仕様は英語版を正とします。</sub></p>
 
   <p>
-    <a href="https://github.com/tone-leh/agy-NOV/releases/tag/v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-0284c7?style=flat-square" alt="バージョン: v1.3.0" /></a>
+    <a href="https://github.com/tone-leh/agy-NOV/releases/tag/v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-0284c7?style=flat-square" alt="バージョン: v1.3.1" /></a>
     <a href="https://github.com/tone-leh/agy-NOV/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tone-leh/agy-NOV/ci.yml?branch=main&style=flat-square&label=CI" alt="CI ステータス" /></a>
     <a href="https://github.com/tone-leh/agy-NOV/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/Platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-475569?style=flat-square" alt="対応 OS: macOS · Windows · Linux" /></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-3b82f6?style=flat-square" alt="License: MIT" /></a>
@@ -29,15 +29,15 @@
 
   <br />
 
-  <p><strong>ライブワークベンチプレビュー（v1.3.0 · 4+1 ドメイン IA · Antigravity Desktop v2.36.0 全面互換）</strong></p>
-  <img src="../../assets/demo-preview.gif" alt="agy-NOV v1.3.0 ライブワークベンチプレビュー — モバイルリモート 3 ステップウィザード＆ゼロ依存オフライン QrCodeSvg、オン即ガイドドロワー＆ホーム未ペアリング案内バー、800 辞書キー × 8 言語 全 25 コンポーネントの平易な UI 刷新、feed-snapshot.json リモート非機密状態拡張、プロセス間排他ファイルロック withFileLockSync ＆ 8 並列ゼロ欠損、プロトコル入口・Hook・CLI 強化、Guard・Canvas・Remote・Worktree・Radar・Spec コア P0 境界防御、X-Ray プライバシー課金＆Studio 256 MiB 大規模 DB 対応、Antigravity Desktop v2.36.0 全面互換、高頻度書き込みストーム根絶、AST 級アーキテクチャ保護、デフォルト OFF 巡回サイドカー＆audit-once、Layer 1 ConversationService、Marketplace 18+4 doctor、4+1 IA、Spec DAG コンパイラ、4 読み取り専用 MCP リソース、6 公式 Hooks、6 公式 Skills ＆ 2 読み取り専用サブエージェント、11 コマンド CLI、macOS / Windows / Linux 3 OS 互換、Ops 3.0、Mem 3.0、One-Click Clean Fork、MCP Apps file ビューア、Remote 2.5" width="100%" />
+  <p><strong>ライブワークベンチプレビュー（v1.3.1 · 4+1 ドメイン IA · Antigravity Desktop v2.36.0 全面互換）</strong></p>
+  <img src="../../assets/demo-preview.gif" alt="agy-NOV v1.3.1 ライブワークベンチプレビュー — モバイルリモート 3 ステップウィザード＆ゼロ依存オフライン QrCodeSvg、オン即ガイドドロワー＆ホーム未ペアリング案内バー、800 辞書キー × 8 言語 全 25 コンポーネントの平易な UI 刷新、feed-snapshot.json リモート非機密状態拡張、プロセス間排他ファイルロック withFileLockSync ＆ 8 並列ゼロ欠損、プロトコル入口・Hook・CLI 強化、Guard・Canvas・Remote・Worktree・Radar・Spec コア P0 境界防御、X-Ray プライバシー課金＆Studio 256 MiB 大規模 DB 対応、Antigravity Desktop v2.36.0 全面互換、高頻度書き込みストーム根絶、AST 級アーキテクチャ保護、デフォルト OFF 巡回サイドカー＆audit-once、Layer 1 ConversationService、Marketplace 18+4 doctor、4+1 IA、Spec DAG コンパイラ、4 読み取り専用 MCP リソース、6 公式 Hooks、6 公式 Skills ＆ 2 読み取り専用サブエージェント、11 コマンド CLI、macOS / Windows / Linux 3 OS 互換、Ops 3.0、Mem 3.0、One-Click Clean Fork、MCP Apps file ビューア、Remote 2.5" width="100%" />
 
   <br />
 
   <p>
     <a href="#30-秒読み取り専用ファーストトライ">30 秒初体験</a> ·
     <a href="#なぜ-agy-nov-を選ぶのか">なぜ agy-NOV か</a> ·
-    <a href="#v130-の新機能とオンボーディング刷新">v1.3.0 新機能</a> ·
+    <a href="#v131-の新機能とオンボーディング刷新">v1.3.1 新機能</a> ·
     <a href="#10-秒で選べるプリセット構成">10 秒プリセット選択</a> ·
     <a href="#オンオフ自在の-13-モジュール">13 モジュール</a> ·
     <a href="#組み込み-8-言語プラグイン-ui-とゼロ-cdp-コンパニオンエコシステム">8 言語 UI とコンパニオン</a> ·
@@ -51,7 +51,7 @@
 </div>
 
 > [!NOTE]
-> **独立オープンソースプロジェクト：** `agy-NOV` (`v1.3.0`) は Google Antigravity 2.0（**Antigravity 2.35+ / 2.36+** および **Antigravity Desktop v2.36.0** 全面互換、**macOS / Windows / Linux** 全 3 OS 対応）向けに開発された独立した MIT ライセンスのコミュニティプラグインです。Google LLC との提携・後援・公式認定はありません。
+> **独立オープンソースプロジェクト：** `agy-NOV` (`v1.3.1`) は Google Antigravity 2.0（**Antigravity 2.35+ / 2.36+** および **Antigravity Desktop v2.36.0** 全面互換、**macOS / Windows / Linux** 全 3 OS 対応）向けに開発された独立した MIT ライセンスのコミュニティプラグインです。Google LLC との提携・後援・公式認定はありません。
 
 ---
 
@@ -83,19 +83,20 @@ agy-nov recommend --export-preset
 
 | 比較項目 | ❌ プラグイン乱立（12〜13 個の個別ツール） | ✅ agy-NOV スーパーワークベンチ |
 | :--- | :--- | :--- |
-| **常駐プロセス** | 12〜13 個の Node/Python バックグラウンドプロセスがメモリと起動時間を圧迫 | **常駐 MCP サーバー 1 本**（`dist/server.cjs`、`1,627.6 KB` / 約 `1.59 MiB`）が有効な全機能・**4 つの読み取り専用 MCP コンテキストリソース**・同期非 UI 初期化ゲート＆非ブロッキング `roots` 同期・障害分離・Server 3 秒終了ウォッチドッグ・Layer 1 ループバック `ConversationService`（4 MiB ストリーム遮断＆レスポンスボディ全経路解放）を提供し、定期監査はデフォルト OFF の単発サイドカー（`sidecars/audit-sidecar.mjs`、`6.2 KB`、モジュールトグル連動・30 秒タイムアウト・常駐デーモンゼロ）へ分離 |
-| **ターンごとのトークン税** | 使わない機能も含め 70 以上の静的ツール定義を毎ターン注入し 100 ツール枠を圧迫 | **動的 `tools/list`** — 無効化したモジュールは即座に登録解除（トークン・ツール枠消費 `0`）、`v0.4 → v1.3.0` を通じて **47 モデルツール**不変（+0 増大）、CLI 47 ツール暴発ガード・4 つのゼロ注入税リソース（`agy-nov://context/*`）・`9.5 KB` 軽量化 `skills/agy-nov/SKILL.md`・S4 **Tool-Slot Idle Advisor** を搭載 |
+| **常駐プロセス** | 12〜13 個の Node/Python バックグラウンドプロセスがメモリと起動時間を圧迫 | **常駐 MCP サーバー 1 本**（`dist/server.cjs`、`1,627.5 KB` / 約 `1.59 MiB`）が有効な全機能・**4 つの読み取り専用 MCP コンテキストリソース**・同期非 UI 初期化ゲート＆非ブロッキング `roots` 同期・障害分離・Server 3 秒終了ウォッチドッグ・Layer 1 ループバック `ConversationService`（4 MiB ストリーム遮断＆レスポンスボディ全経路解放）を提供し、定期監査はデフォルト OFF の単発サイドカー（`sidecars/audit-sidecar.mjs`、`6.2 KB`、モジュールトグル連動・30 秒タイムアウト・常駐デーモンゼロ）へ分離 |
+| **ターンごとのトークン税** | 使わない機能も含め 70 以上の静的ツール定義を毎ターン注入し 100 ツール枠を圧迫 | **動的 `tools/list`** — 無効化したモジュールは即座に登録解除（トークン・ツール枠消費 `0`）、`v0.4 → v1.3.1` を通じて **47 モデルツール**不変（+0 増大）、CLI 47 ツール暴発ガード・4 つのゼロ注入税リソース（`agy-nov://context/*`）・`9.5 KB` 軽量化 `skills/agy-nov/SKILL.md`・S4 **Tool-Slot Idle Advisor** を搭載 |
 | **ライフサイクルフックの競合** | `SessionStart` / `PreToolUse` / `PostToolUse` / `PreInvocation` / `PostInvocation` / `Stop` ごとに複数の個別フックが競合実行 | **統一フックディスパッチャー 1 本**（`dist/hook.cjs`、`232.3 KB`）が全 **6 種類の公式 Hook**（`withFileLockSync` プロセス間排他ロック、`PreToolUse` stdin 欠損・タイムアウト時の安全 `ask` 降格、`PreInvocation` 送信前機密ハード遮断、`PostToolUse` 3 秒統合ウィンドウ＆全 OFF 時 O(1) 短絡、4,096 UTF-8 バイト安全切り詰め＆`injectSteps` ≤ 24 KiB 順序保持切り詰め、`PostInvocation` ゼロトークン要約レシート、`Stop: continue` 公式プロトコル対応）を統合 |
 | **アップデート耐性と掲載適合性** | バイナリ `app.asar` パッチ・DOM フック・規格外マニフェストは更新や他 OS・審査で破損 | **100% 公式ネイティブプロトコル**（ゼロ ASAR・ゼロ CDP）＋ **Antigravity 2.35+ / 2.36+ ＆ Desktop v2.36.0 全面互換** ＋ **4 層単方向依存モジュラーアーキテクチャ＆ TypeScript AST レベル Layer 2 モジュール横断ホワイトリスト保護**（循環依存ゼロ、3 OS ネイティブ互換＆CI）＋ **Antigravity Marketplace 掲載準拠**（`plugin.json` 公式 10 キー、`doctor` 18 資産 + 4 適合診断） |
 | **情報設計と多言語 UX** | 散在する JSON 設定、雑多なタブ配列、英語混在の画面 | **4+1 ドメイン IA + ワークフローハブ（リモート未ペアリング案内バー付き）+ 4 階層統合設定センター（オン即ガイドドロワー付き）+ モバイルリモート 3 ステップウィザード＆オフライン QR + `⌘K` コマンドパレット** + **全 25 コンポーネント 100% 8 言語の平易な UI（800 コア辞書キー × 8 言語、`QrCodeSvg` ＆ `ErrorBoundary` 復旧カード完全翻訳・ブリッジタイムアウト＆`CanvasPanel 0×0` 保護・最大化サイドバー `>= 56px` 安全余白、`1,458.7 KB` / 約 `1.42 MiB`）** + **6 公式 Skills ＆ 2 読み取り専用サブエージェント** + **5 プリセット** + **11 コマンド CLI**（`211.7 KB`） |
 
 ---
 
-## v1.3.0 の新機能とオンボーディング刷新
+## v1.3.1 の新機能とオンボーディング刷新
 
-`v1.3.0`（`2026-11-29`）は 100% ネイティブ（ゼロ ASAR / ゼロ CDP）原則を貫きながら、**モバイルリモート 3 ステップウィザードとゼロ依存オフライン QR コード（`QrCodeSvg`）**、**オン即ガイドとホーム未設定リマインダー**、**全 8 言語 UI の平易・自然な全面刷新（800 キー × 8 言語 100% 対称）**、そして **`feed-snapshot.json` の非機密リモート設定状態拡張**を実装しました。`v0.4 → v1.3.0` を通じて **全 47 標準モデルツールは増大ゼロ（+0）**、macOS / Windows / Linux 3-OS CI マトリクスを含む自動検証は **111 テストスイート / 312 テスト（111 suites / 312 tests）全件合格**（8 言語 800 キー対称検証・オフライン QR エンコーダ＆リモート非機密スナップショット回帰テスト・8 並列 `dist/hook.cjs` 子プロセス負荷試験・4 層 AST 循環ゼロ保護を含む）、実測バンドルサイズは `dist/server.cjs` **`1,627.6 KB`**（約 `1.59 MiB`）、`dist/hook.cjs` **`232.3 KB`**、`dist/cli.cjs` **`211.7 KB`**、`dist/ui/app.html` **`1,458.7 KB`**（約 `1.42 MiB`）、`skills/agy-nov/SKILL.md` **`9.5 KB`**、`sidecars/audit-sidecar.mjs` **`6.2 KB`**、`sidecars/README.md` **`4.2 KB`** です：
+`v1.3.1`（`2026-11-29`）は 100% ネイティブ（ゼロ ASAR / ゼロ CDP）原則を貫きながら、**モバイルリモート 3 ステップウィザードとゼロ依存オフライン QR コード（`QrCodeSvg`）**、**オン即ガイドとホーム未設定リマインダー**、**全 8 言語 UI の平易・自然な全面刷新（800 キー × 8 言語 100% 対称）**、そして **`feed-snapshot.json` の非機密リモート設定状態拡張**を実装しました。`v0.4 → v1.3.1` を通じて **全 47 標準モデルツールは増大ゼロ（+0）**、macOS / Windows / Linux 3-OS CI マトリクスを含む自動検証は **111 テストスイート / 313 テスト（111 suites / 313 tests）全件合格**（8 言語 800 キー対称検証・オフライン QR エンコーダ＆リモート非機密スナップショット回帰テスト・8 並列 `dist/hook.cjs` 子プロセス負荷試験・4 層 AST 循環ゼロ保護を含む）、実測バンドルサイズは `dist/server.cjs` **`1,627.5 KB`**（約 `1.59 MiB`）、`dist/hook.cjs` **`232.3 KB`**、`dist/cli.cjs` **`211.7 KB`**、`dist/ui/app.html` **`1,458.7 KB`**（約 `1.42 MiB`）、`skills/agy-nov/SKILL.md` **`9.5 KB`**、`sidecars/audit-sidecar.mjs` **`6.2 KB`**、`sidecars/README.md` **`4.2 KB`** です：
 
 ### 1. モバイルリモート 3 ステップウィザード＆ゼロ依存オフライン QR コード（`QrCodeSvg`）
+- **メイン左サイドバー非占有の `aux_pane` 専用入口（v1.3.1）：** 左サイドバー上部に常駐していた `global` エントリーポイントを撤去し、プロジェクト一覧をすっきり保ちつつ二重サイドバーを解消。必要なときだけ会話右側の `+` メニューやチャットから呼び出せます。
 - **外部依存ゼロ・通信ゼロの標準 QR SVG コンポーネント：** 25 番目の UI コンポーネント `QrCodeSvg` を内蔵し、ISO/IEC 18004 V1–V10 規格準拠の QR エンコードと 4-module 白色クワイエットゾーンをフロントエンド単体でオフライン描画します（外部ネットワーク通信ゼロ）。
 - **3 択接続切替と 7 大通知チャネル手順ガイド：** 初期画面で「ローカル限定／同一 Wi-Fi ワンクリック LAN スキャン／外出先トンネル接続」の 3 モードを切り替えられ、大きく見やすい 6 桁 PIN と QR コードを表示。さらに Feishu・DingTalk・WeCom・Telegram・Slack・Discord・Webhook の 7 大通知チャネルについてステップごとの設定手順を備えています。
 
@@ -162,8 +163,8 @@ agy-nov recommend --export-preset
 
 ### 100% ネイティブ・スイッチボード設計思想
 
-1. **単一ネイティブランタイムと実測ビルドサイズ：** MCP サーバー 1 本（`dist/server.cjs`、実測 **`1,627.6 KB`** / 約 `1.59 MiB`、47 ツール＋4 読み取り専用リソース＋同期初期化ゲート＆非ブロッキング `roots`・障害分離＋3 秒終了ウォッチドッグ＋Layer 1 ループバック `ConversationService`）+ 全 **6 種類の公式 Hook**（`SessionStart`・`PreToolUse`・`PostToolUse`・`PreInvocation`・`PostInvocation`・`Stop`）を担うディスパッチャー 1 本（`dist/hook.cjs`、実測 **`232.3 KB`**、`withFileLockSync` 排他ロック＆安全 `ask` 降格）+ 自己完結型 100% 8 言語 UI 1 ファイル（`dist/ui/app.html`、実測 **`1,458.7 KB`** / 約 `1.42 MiB`、10 MiB 上限を大幅に下回り **800 コア辞書キー × 8 言語**で全 **25 UI コンポーネント**、ゼロ依存オフライン `QrCodeSvg`、オン即ガイドドロワーおよび `ErrorBoundary` 復旧カードを完全網羅、ブリッジタイムアウト＆`CanvasPanel 0×0` 保護内蔵）+ **11 コマンド**搭載 CLI（`dist/cli.cjs`、実測 **`211.7 KB`**、`doctor` が全 **18 項目**のコア資産と **4 項目**の Marketplace 適合性を検証）+ デフォルト OFF の読み取り専用巡回サイドカー（`sidecars/audit-sidecar.mjs` 実測 **`6.2 KB`**、ガイド `sidecars/README.md` **`4.2 KB`**、30 秒タイムアウト）+ **6 公式オンデマンド Skills**（エントリーポイント `skills/agy-nov/SKILL.md` は **`9.5 KB`** へ軽量化し `ops.large-instruction-file` 警告を解消）＆ **2 読み取り専用サブエージェント**。
-2. **無効時はトークン消費ゼロ：** 各モジュールはモデルツールを `RegisteredTool.enable()` / `.disable()` でラップし、`tools/list_changed` をリアルタイム通知します。モジュールをオフにするとスキーマ・対応コンテキストリソース・`spec → mem` アーカイブ経路が即座に停止し、S4 **Tool-Slot Idle Advisor** および CLI `io.modelcontextprotocol/ui` 47 ツール暴発ガードと合わせて 100 ツール上限を余裕を持って回避できます。`v0.4 → v1.3.0` を通じて全 **47 個の標準モデルツール名**は一切膨張せず完全互換を維持しています（Spec DAG コンパイラ UI・`app_xray_fork_via_service`・`app_radar_reconcile_conversations`・Clean Fork 集約・PR 証跡サマリー・`app_nov_file_viewer`・Mem 3.0 一括衛生操作・設定センター・ターン巻き戻し・Context Pack 操作はすべて App-only）。
+1. **単一ネイティブランタイムと実測ビルドサイズ：** MCP サーバー 1 本（`dist/server.cjs`、実測 **`1,627.5 KB`** / 約 `1.59 MiB`、47 ツール＋4 読み取り専用リソース＋同期初期化ゲート＆非ブロッキング `roots`・障害分離＋3 秒終了ウォッチドッグ＋Layer 1 ループバック `ConversationService`）+ 全 **6 種類の公式 Hook**（`SessionStart`・`PreToolUse`・`PostToolUse`・`PreInvocation`・`PostInvocation`・`Stop`）を担うディスパッチャー 1 本（`dist/hook.cjs`、実測 **`232.3 KB`**、`withFileLockSync` 排他ロック＆安全 `ask` 降格）+ 自己完結型 100% 8 言語 UI 1 ファイル（`dist/ui/app.html`、実測 **`1,458.7 KB`** / 約 `1.42 MiB`、10 MiB 上限を大幅に下回り **800 コア辞書キー × 8 言語**で全 **25 UI コンポーネント**、ゼロ依存オフライン `QrCodeSvg`、オン即ガイドドロワーおよび `ErrorBoundary` 復旧カードを完全網羅、ブリッジタイムアウト＆`CanvasPanel 0×0` 保護内蔵）+ **11 コマンド**搭載 CLI（`dist/cli.cjs`、実測 **`211.7 KB`**、`doctor` が全 **18 項目**のコア資産と **4 項目**の Marketplace 適合性を検証）+ デフォルト OFF の読み取り専用巡回サイドカー（`sidecars/audit-sidecar.mjs` 実測 **`6.2 KB`**、ガイド `sidecars/README.md` **`4.2 KB`**、30 秒タイムアウト）+ **6 公式オンデマンド Skills**（エントリーポイント `skills/agy-nov/SKILL.md` は **`9.5 KB`** へ軽量化し `ops.large-instruction-file` 警告を解消）＆ **2 読み取り専用サブエージェント**。
+2. **無効時はトークン消費ゼロ：** 各モジュールはモデルツールを `RegisteredTool.enable()` / `.disable()` でラップし、`tools/list_changed` をリアルタイム通知します。モジュールをオフにするとスキーマ・対応コンテキストリソース・`spec → mem` アーカイブ経路が即座に停止し、S4 **Tool-Slot Idle Advisor** および CLI `io.modelcontextprotocol/ui` 47 ツール暴発ガードと合わせて 100 ツール上限を余裕を持って回避できます。`v0.4 → v1.3.1` を通じて全 **47 個の標準モデルツール名**は一切膨張せず完全互換を維持しています（Spec DAG コンパイラ UI・`app_xray_fork_via_service`・`app_radar_reconcile_conversations`・Clean Fork 集約・PR 証跡サマリー・`app_nov_file_viewer`・Mem 3.0 一括衛生操作・設定センター・ターン巻き戻し・Context Pack 操作はすべて App-only）。
 3. **12 個のローカルオフラインモジュールを主軸に：** コア必須機能（`review`・`guard` 2.5・`xray`）、開発パイプライン（`spec` 2.0 ＋ DAG コンパイラ・`worktree`・`verify`・`turbo` 3.0・`mem` 3.0）、オンデマンド工具箱（`radar`・`studio`・`canvas`・`ops` 3.0）を 100% ローカル実行。外部通信ゼロ、ASAR 改変ゼロ、CDP フックゼロ。
 4. **厳格なオプトイン型リモートモジュール 1 つ（Remote 2.5）：** 隔離リモート接続ドメインの `remote`（モバイル PWA + 7 大通知チャネル Webhook）はデフォルト完全オフ。明示的に有効化するまで待ち受けポートゼロ、バックグラウンドポーリングゼロ、ディスク書き込みゼロ、外部ネットワーク通信ゼロを維持し、有効化時に 3 ステップ接続ウィザード、ゼロ依存オフライン `QrCodeSvg` LAN スキャン、大型 6 桁 PIN、読み取り専用ライブストリーム、構造化リスク承認カード（`HIGH`/`MED`/`LOW`）、および `tailscale` / `cloudflared` 安全トンネリング案内を提供します。
 
@@ -181,7 +182,7 @@ agy-nov recommend --export-preset
 | **`local-all`** | *フルローカルスタジオ* — Workspace Studio（OpenAPI 2.0/3.x パーサー＆ネイティブ `file` ビューア連携）・ビジュアルキャンバス・Mem 3.0（信頼度／TTL 衛生ガバナンス・`agy-nov://context/mem`・3 層メモリグラフ）を含む全ローカル機能 | 全 12 オフラインネイティブモジュール | **43** | 100% オフライン |
 | **`full`** | *離席コマンダー* — フルスタジオに加えオプトインの Remote 2.5 スマホ PWA ライブ閲覧＆構造化リスク IM 承認カードを追加 | 全 13 ネイティブモジュール（オプトイン `remote` 含む） | **47** | オプトイン通信 |
 
-<sub>*正確なモデルツール数 = 常駐エントリーツール `2` 個（`nov_open`、`nov_status`）+ 有効モジュールのツール数合計（`review` 2 + `guard` 4 + `xray` 4 + `turbo` 3 + `radar` 2 + `verify` 4 + `worktree` 4 + `spec` 4 + `studio` 4 + `canvas` 4 + `mem` 3 + `ops` 3 + `remote` 4 = 47；`v0.4 → v1.3.0` を通じて全 47 標準モデルツール名は不変、Spec DAG コンパイラ UI・`app_xray_fork_via_service`・`app_radar_reconcile_conversations`・`app_nov_file_viewer`・Clean Fork・PR 証跡サマリー・Mem 3.0 一括衛生・Tool-Slot Idle Advisor はすべて App-only、4 つのコンテキストリソース・6 Skills・2 サブエージェントはモデルツール枠消費 0）。</sub>
+<sub>*正確なモデルツール数 = 常駐エントリーツール `2` 個（`nov_open`、`nov_status`）+ 有効モジュールのツール数合計（`review` 2 + `guard` 4 + `xray` 4 + `turbo` 3 + `radar` 2 + `verify` 4 + `worktree` 4 + `spec` 4 + `studio` 4 + `canvas` 4 + `mem` 3 + `ops` 3 + `remote` 4 = 47；`v0.4 → v1.3.1` を通じて全 47 標準モデルツール名は不変、Spec DAG コンパイラ UI・`app_xray_fork_via_service`・`app_radar_reconcile_conversations`・`app_nov_file_viewer`・Clean Fork・PR 証跡サマリー・Mem 3.0 一括衛生・Tool-Slot Idle Advisor はすべて App-only、4 つのコンテキストリソース・6 Skills・2 サブエージェントはモデルツール枠消費 0）。</sub>
 
 ```bash
 # リポジトリを読み取り専用で診断し、--export-preset で .agy-nov.json を書き込みゼロプレビュー
@@ -227,7 +228,7 @@ node ~/.gemini/config/plugins/agy-nov/dist/cli.cjs preset power
 - **MCP Apps `file` ネイティブファイルビューア（`app_nov_file_viewer`）：** 公式 `com.google.antigravity/ui` `file` エントリーポイントを登録し、`.sqlite` / `.sqlite3` / `.db` / `.csv` / `.tsv` / `.svg` / `.openapi.yaml` / `.openapi.yml` をワークスペースから直接安全に閲覧可能（モデル非公開・ツール税ゼロ、`realpath` 境界・SVG サニタイズ、およびホスト `resources/read` 経由の `antigravity-file://` 安全プレビュー対応）。
 
 <details>
-<summary><strong>エージェントへの実践プロンプト例…（Tier 1 オフラインモジュール＆v1.3.0 機能 12 例）</strong></summary>
+<summary><strong>エージェントへの実践プロンプト例…（Tier 1 オフラインモジュール＆v1.3.1 機能 12 例）</strong></summary>
 
 - **Review:** *「agy-NOV Diff Review で対象の Worktree ブランチへ切り替え、アクティブな Spec 受け入れ条件を自動ロードして Stage 1 準拠確認と Stage 2 `file:line` コード品質注釈の 2 段階レビューを実行して。」*
 - **Guard 2.5:** *「ワークスペース内のシークレットをスキャンして `strict-gate` 権限モードへ切り替え、`PreInvocation` 送信前ローカル機密遮断が有効なのを確認して。リファクタ後にターン単位グループ化スナップショットの全体 Diff を確認し、必要なら一括 Rewind できるようにして。」*
@@ -258,7 +259,7 @@ node ~/.gemini/config/plugins/agy-nov/dist/cli.cjs preset power
 
 ### 全コンポーネント 100% 対応 8 言語プラグイン UI（全 25 コンポーネント網羅 · 再起動不要 · 白画面防止）
 
-`agy-NOV` `v1.3.0` は**全 25 UI コンポーネントの 100% 8 言語ローカライズ（800 コア辞書キー × 8 言語 100% 対称、AI 調表現や内部専門用語を一掃した平易な文言刷新、`ErrorBoundary` 復旧カードの完全翻訳、残存ハードコード英語ゼロ）**をプラグインバンドル本体に内蔵しています（`dist/ui/app.html` 約 `1.42 MiB`、実測 **`1,458.7 KB`** で 10 MiB 上限を大幅に下回り、MCP Apps ブリッジ接続・呼び出しタイムアウト・`CanvasPanel 0×0` 保護・`ResizeObserver` rAF＋`0×0` 無視・大型ビュー段階折りたたみ・非フォーカス時のポーリング＆SSE 一時停止・Antigravity Desktop v2.36.0 最大化サイドバー `>= 56px` 安全底余白を内蔵）。ゼロ依存オフライン `QrCodeSvg`、モバイルリモート 3 ステップウィザード、設定センターのオン即ガイドドロワー、ワークフローハブのリモート未ペアリング案内バー＆Clean Fork、4 階層統合設定センターと S4 **Tool-Slot Idle Advisor**、Spec DAG コンパイラプレビュー、Ops 3.0 `securityScore` 監査＆`migrationPreview` 重複削減プレビュー、Mem 3.0 衛生フィルタ＆一括 Verify/Refresh TTL/Prune、適応型ナビ＆`⌘K` パレット、Worktree `.worktreeinclude` プレビュー、Diff Review 2 段階レビュー、Verify PR 証跡サマリー、Radar Kanban 4 レーン、ネイティブ `file` ビューア、Turbo 3.0、Guard 2.5、Spec 2.0、Remote 2.5 まで全画面を 8 言語で統一し、8 言語ドキュメント（`docs/i18n/README.*.md`）と完全に連動します：
+`agy-NOV` `v1.3.1` は**全 25 UI コンポーネントの 100% 8 言語ローカライズ（800 コア辞書キー × 8 言語 100% 対称、AI 調表現や内部専門用語を一掃した平易な文言刷新、`ErrorBoundary` 復旧カードの完全翻訳、残存ハードコード英語ゼロ）**をプラグインバンドル本体に内蔵しています（`dist/ui/app.html` 約 `1.42 MiB`、実測 **`1,458.7 KB`** で 10 MiB 上限を大幅に下回り、MCP Apps ブリッジ接続・呼び出しタイムアウト・`CanvasPanel 0×0` 保護・`ResizeObserver` rAF＋`0×0` 無視・大型ビュー段階折りたたみ・非フォーカス時のポーリング＆SSE 一時停止・Antigravity Desktop v2.36.0 最大化サイドバー `>= 56px` 安全底余白を内蔵）。ゼロ依存オフライン `QrCodeSvg`、モバイルリモート 3 ステップウィザード、設定センターのオン即ガイドドロワー、ワークフローハブのリモート未ペアリング案内バー＆Clean Fork、4 階層統合設定センターと S4 **Tool-Slot Idle Advisor**、Spec DAG コンパイラプレビュー、Ops 3.0 `securityScore` 監査＆`migrationPreview` 重複削減プレビュー、Mem 3.0 衛生フィルタ＆一括 Verify/Refresh TTL/Prune、適応型ナビ＆`⌘K` パレット、Worktree `.worktreeinclude` プレビュー、Diff Review 2 段階レビュー、Verify PR 証跡サマリー、Radar Kanban 4 レーン、ネイティブ `file` ビューア、Turbo 3.0、Guard 2.5、Spec 2.0、Remote 2.5 まで全画面を 8 言語で統一し、8 言語ドキュメント（`docs/i18n/README.*.md`）と完全に連動します：
 
 - **トップバーのネイティブ言語スイッチャー：** ワークベンチ上部のドロップダウンまたは統合設定センターから任意の言語を選択すると、UI 表示と `<html lang>` がリロードなしで即座に切り替わります。
 - **BCP-47 ホスト言語の自動検出（`auto`）：** デフォルトの `auto` が Antigravity ホストのロケールに自動追従し、同梱 8 言語すべての明示切替にも対応：
@@ -295,7 +296,7 @@ agy plugin install https://github.com/tone-leh/agy-Sag
 
 > システム設計・巡回サイドカーガイド・コントリビューション規約・製品情報アーキテクチャ・デュアルスター連携契約：[`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) · [`sidecars/README.md`](../../sidecars/README.md) · [`CONTRIBUTING.md`](../../CONTRIBUTING.md) · [`docs/PRODUCT-IA.md`](../PRODUCT-IA.md) · [`docs/DUAL-STAR-CONTRACT.md`](../DUAL-STAR-CONTRACT.md)
 
-`v1.3.0` では厳格な **4 層単方向依存モジュラーアーキテクチャ**と **TypeScript AST レベルの Layer 2 モジュール横断ホワイトリスト保護**を土台に、外部依存・ネットワーク通信ゼロの標準 QR SVG コンポーネント `QrCodeSvg`（ISO/IEC 18004 V1–V10、4-module 白色クワイエットゾーン）、モバイルリモート 3 ステップウィザード＆7 大通知チャネル設定手順、設定センターのオン即ガイドドロワーとホーム未ペアリング案内バー、8 言語全 UI の平易な文言刷新（800 コア辞書キー × 8 言語・全 25 コンポーネント）、および `feed-snapshot.json`（`schemaVersion: 1`）の `summary.remote` 非機密状態拡張（`bindMode`・`configuredChannels`・`enabledChannels`・`setupState`）を追加しました。併せて `withFileLockSync` プロセス間排他ファイルロック・プロトコル入口／Hook／CLI 強化・コア P0 境界防御・X-Ray／Studio 強化をそのまま継承し、**111 suites / 312 tests**（3-OS CI マトリクス）の自動検証が 8 言語 800 キー対称性・オフライン QR・リモート非機密スナップショット・並列ロック安全性・循環依存ゼロを継続監視します。
+`v1.3.1` では厳格な **4 層単方向依存モジュラーアーキテクチャ**と **TypeScript AST レベルの Layer 2 モジュール横断ホワイトリスト保護**を土台に、外部依存・ネットワーク通信ゼロの標準 QR SVG コンポーネント `QrCodeSvg`（ISO/IEC 18004 V1–V10、4-module 白色クワイエットゾーン）、モバイルリモート 3 ステップウィザード＆7 大通知チャネル設定手順、設定センターのオン即ガイドドロワーとホーム未ペアリング案内バー、8 言語全 UI の平易な文言刷新（800 コア辞書キー × 8 言語・全 25 コンポーネント）、および `feed-snapshot.json`（`schemaVersion: 1`）の `summary.remote` 非機密状態拡張（`bindMode`・`configuredChannels`・`enabledChannels`・`setupState`）を追加しました。併せて `withFileLockSync` プロセス間排他ファイルロック・プロトコル入口／Hook／CLI 強化・コア P0 境界防御・X-Ray／Studio 強化をそのまま継承し、**111 suites / 313 tests**（3-OS CI マトリクス）の自動検証が 8 言語 800 キー対称性・オフライン QR・リモート非機密スナップショット・並列ロック安全性・循環依存ゼロを継続監視します。
 
 ```mermaid
 flowchart TB
@@ -304,8 +305,8 @@ flowchart TB
     Sag["任意の連携ツール · agy-Sag\nconfig.json アトミックホット同期 · feed-snapshot.json 意味ハッシュスキップ＆summary.remote 非機密状態参照"]
   end
 
-  subgraph L2["レイヤー 2 · agy-NOV v1.3.0 純ネイティブ実行コア・拡張・巡回サイドカー (4 層単方向依存 · AST ホワイトリスト保護)"]
-    MCP["単一 MCP サーバー (dist/server.cjs · 1,627.6 KB / ~1.59 MiB)\n動的 tools/list: 6 / 12 / 32 / 43 / 47 (+0 増大) · 切断保護＆同期初期化/非ブロッキング roots · 障害分離 · 3 秒終了ウォッチドッグ · 4 リソース · ループバック ConversationService (4 MiB 遮断+ボディ解放)"]
+  subgraph L2["レイヤー 2 · agy-NOV v1.3.1 純ネイティブ実行コア・拡張・巡回サイドカー (4 層単方向依存 · AST ホワイトリスト保護)"]
+    MCP["単一 MCP サーバー (dist/server.cjs · 1,627.5 KB / ~1.59 MiB)\n動的 tools/list: 6 / 12 / 32 / 43 / 47 (+0 増大) · 切断保護＆同期初期化/非ブロッキング roots · 障害分離 · 3 秒終了ウォッチドッグ · 4 リソース · ループバック ConversationService (4 MiB 遮断+ボディ解放)"]
     Hook["統一フックディスパッチャー (dist/hook.cjs · 232.3 KB)\n6 種類の公式 Hook · withFileLockSync 排他ロック · PreToolUse 異常時 ask 降格 · EPIPE＆realpathSync.native · 4,096 UTF-8 切り詰め · PostToolUse 3 秒統合＆O(1) 短絡 · PreInvocation 遮断 · Stop: continue"]
     UI["単一ファイル 8 言語白画面防止 UI (dist/ui/app.html)\n4+1 IA · リモート 3 ステップウィザード+オフライン QrCodeSvg · オン即ガイドドロワー · 全コンポーネント ErrorBoundary · 56px 底余白 · 800 キー × 8 言語 · 25 部品 · ~1.42 MiB (1,458.7 KB)"]
     Ext["公式オンデマンド拡張 (モデルツール枠消費ゼロ · ~/.gemini > ~/.agents/skills 二重探索＆重複排除)\n6 Skills: agy-nov (SKILL.md 9.5 KB), /nov-spec, /nov-workflow, /nov-debug, /nov-review, /nov-handoff\n2 読み取り専用サブエージェント: nov-blind-reviewer, nov-security-auditor"]
@@ -357,7 +358,7 @@ flowchart TB
 - **`PreInvocation` 送信前ローカル機密ハード遮断 ＆ `PostInvocation` ゼロトークン要約レシート：** `guard` 有効時、`PreInvocation` は高信頼度の秘密鍵・API Key（ネスト静的機密含む）をクラウド送信前にローカル検知して `terminationBehavior: "terminate"` で即座に遮断（平文エコーゼロ）。第 6 Hook `PostInvocation` は `systemMessage: ""`・書き込みゼロ・対象 3 モジュール無効時 O(1) 短絡を厳守します。
 - **4 つのゼロ注入税読み取り専用 MCP リソース＆Spec DAG コンパイラの安全性：** `agy-nov://context/{review,mem,turbo,xray}` は対応モジュールの ON/OFF に連動し、シンボリックリンク拒否・線形マスク・上限 **`<= 32 KiB`**・書き込みゼロを強制。`compile-spec` と UI プレビューは Kahn で循環・未知依存を事前拒否し安全な Python リテラルを生成します。
 - **Ops 3.0 静的監査・Mem 3.0 衛生／TTL・`statusline`・`.worktreeinclude`・`--export-preset`：** `ops_audit_workspace` は `securityScore`（0〜100、シークレットエコーゼロ・誤検知ゼロ）を算出；Mem 3.0 `Stop` 自動抽出は既定 `tentative` + `14` 日 TTL・一括 Prune は二重確認必須；`statusline` は Antigravity 2.35+ / 2.36+ stdin JSON / NDJSON を `<= 256 KiB`・`120ms` タイムアウト・書き込みゼロで解析；`recommend --export-preset` は明示 `--confirm` 時のみアトミック出力し `remote` を除外；`.worktreeinclude` は `.env`・秘密鍵・シンボリックリンクを `skippedSensitive` に遮断します。
-- **MCP Apps `file` ビューア・6 Skills / 2 読み取り専用サブエージェント・Auto-RTK・Guard 2.5・Remote 2.5：** `app_nov_file_viewer` はモデル非公開・`realpath` 境界・SVG サニタイズを実施；`nov-blind-reviewer` と `nov-security-auditor` は読み取り専用ツール（`read_file`）に限定；Auto-RTK は既定 OFF・`Guard` > `Spec` > `Remote` > `Turbo`・`shell: false` を厳守；Remote 2.5 は同一オリジン PIN DoS 防御・SSE 上限＆ハートビート・ゼロ `innerHTML`・OFF 時 4 ゼロ隔離を徹底。実測ビルドサイズは `dist/server.cjs 1,627.6 KB`（~1.59 MiB）/ `dist/hook.cjs 232.3 KB` / `dist/cli.cjs 211.7 KB` / `dist/ui/app.html 1,458.7 KB`（~1.42 MiB、10 MiB 上限を大幅に下回ります）/ `skills/agy-nov/SKILL.md 9.5 KB` / `sidecars/audit-sidecar.mjs 6.2 KB` / `sidecars/README.md 4.2 KB`。
+- **MCP Apps `file` ビューア・6 Skills / 2 読み取り専用サブエージェント・Auto-RTK・Guard 2.5・Remote 2.5：** `app_nov_file_viewer` はモデル非公開・`realpath` 境界・SVG サニタイズを実施；`nov-blind-reviewer` と `nov-security-auditor` は読み取り専用ツール（`read_file`）に限定；Auto-RTK は既定 OFF・`Guard` > `Spec` > `Remote` > `Turbo`・`shell: false` を厳守；Remote 2.5 は同一オリジン PIN DoS 防御・SSE 上限＆ハートビート・ゼロ `innerHTML`・OFF 時 4 ゼロ隔離を徹底。実測ビルドサイズは `dist/server.cjs 1,627.5 KB`（~1.59 MiB）/ `dist/hook.cjs 232.3 KB` / `dist/cli.cjs 211.7 KB` / `dist/ui/app.html 1,458.7 KB`（~1.42 MiB、10 MiB 上限を大幅に下回ります）/ `skills/agy-nov/SKILL.md 9.5 KB` / `sidecars/audit-sidecar.mjs 6.2 KB` / `sidecars/README.md 4.2 KB`。
 
 </details>
 
@@ -488,7 +489,7 @@ AI コーディングアシスタントおよび検索パイプライン向け�
 
 ```bash
 npm run typecheck
-npm test                                                      # 111 テストスイート / 312 テスト (111 suites / 312 tests)
+npm test                                                      # 111 テストスイート / 313 テスト (111 suites / 313 tests)
 node dist/cli.cjs status
 node dist/cli.cjs statusline --json
 node dist/cli.cjs statusline --segments=brand,model,context,quota,verify,guard

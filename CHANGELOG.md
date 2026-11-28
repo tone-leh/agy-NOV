@@ -2,6 +2,14 @@
 
 All notable changes to **agy-NOV** will be documented in this file.
 
+## [1.3.1] - 2026-11-29
+
+### Changed
+- **Uncluttered Left Sidebar (`aux_pane`-Only Entrypoint, `server`, `test`):**
+  - Removed the persistent `{ type: 'global', title: 'agy-NOV' }` entrypoint from `nov_open` in `src/server/index.ts`, keeping `{ type: 'aux_pane', title: 'agy-NOV' }` (conversation right side-pane `+` menu and on-demand chat invocation). `agy-NOV` now keeps Antigravity's main left sidebar completely clean, eliminates nested double sidebars, and guarantees full conversation capabilities (`sendMessage`, `updateModelContext`, `toggle-aux-pane`) whenever opened.
+  - Updated MCP UI resource title/description to plain `agy-NOV Workbench` wording and added a protocol-level regression test in `test/v130-ux-qr-onboarding.test.ts` verifying `nov_open` registers strictly on `aux_pane` (**111 suites / 313 tests**).
+  - Measured minified `v1.3.1` artifacts: `dist/server.cjs` **`1,627.5 KB`** (`~1.59 MiB`), `dist/hook.cjs` **`232.3 KB`**, `dist/cli.cjs` **`211.7 KB`**, `dist/ui/app.html` **`1,458.7 KB`** (`~1.42 MiB`, **800 core dictionary keys × 8 locales** across **25 UI components**), `skills/agy-nov/SKILL.md` **`9.5 KB`**, `sidecars/audit-sidecar.mjs` **`6.2 KB`**.
+
 ## [1.3.0] - 2026-11-29
 
 ### Added

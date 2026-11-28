@@ -2,7 +2,7 @@
   <img src="../../assets/logo.svg" width="88" height="88" alt="agy-NOV Logo" />
   <h1>agy-NOV</h1>
   <p><strong>面向 Google Antigravity 2.0 的 100% 原生模組化超級工作台。</strong></p>
-  <p><em>單一外掛，基於 4 層單向依賴零循環架構與 TypeScript AST 級 Layer 2 跨模組白名單守衛，透過 4+1 功能域整合 13 大可開關原生能力：全面交付 <strong>手機遠端 3 步精靈與零相依離線 QR Code（<code>QrCodeSvg</code>）</strong>（純前端零相依 ISO/IEC 18004 V1–V10 標準 QR SVG 生成器，含 4-module 白色安靜區與零網路請求；首屏 3 選 1 切換僅本機／同 Wi-Fi 一鍵區域網掃碼／外出穿透存取，搭配大號 6 位 PIN 碼與飛書／釘釘／企業微信／Telegram／Slack／Discord／Webhook 7 大訊息管道逐步設定指引）、<strong>開啟即引導與首頁未設定提醒</strong>（設定中心開啟任一開關即自動展開 13 模組上手指引抽屜，總覽頁於遠端服務處於本機未配對狀態時自動顯示一鍵直達精靈提示條）、<strong>8 語種全介面去除 AI 腔與內部術語直白重寫</strong>（<strong>800 核心詞典鍵 × 8 語種</strong> 100% 對稱覆蓋全部 <strong>25 個 UI 元件</strong>，<code>1,458.7 KB</code> / 約 <code>1.42 MiB</code>）以及 <strong>快照非敏感遠端設定狀態擴充</strong>（<code>feed-snapshot.json</code> 維持 <code>schemaVersion: 1</code>，於 <code>summary.remote</code> 增量提供 <code>bindMode</code>／<code>configuredChannels</code>／<code>enabledChannels</code>／<code>setupState</code> 四個唯讀非敏感欄位，零密鑰／PIN／URL 洩漏）；完整承接 <code>v1.2.3</code> 跨行程獨佔檔案鎖（<code>withFileLockSync</code> 與 8 並發零遺失）、協定入口／Hook／CLI 加固與核心 P0 邊界防線、X-Ray 隱私計費與 Studio <code>256 MiB</code> SQLite、Antigravity Desktop v2.36.0 全面相容、高頻寫盤風暴根治、防白屏 <code>ErrorBoundary</code>、預設關閉的唯讀定時巡檢 Sidecar（<code>sidecars/audit-sidecar.mjs</code>，<code>6.2 KB</code>）與第 11 條 CLI 指令 <code>audit-once</code>、Layer 1 迴環 <code>ConversationService</code>（+0 模型工具）、Marketplace 18+4 項 <code>doctor</code>、Spec DAG 編排編譯器、4 個唯讀 MCP 上下文資源（<code>agy-nov://context/{review,mem,turbo,xray}</code>）、6 類官方 Hooks、6 個按需 Skills（<code>9.5 KB</code> 主入口）、2 個唯讀子代理、Ops 3.0、Mem 3.0、MCP Apps <code>file</code> 檢視器、Remote 2.5 與 macOS / Windows / Linux 全三端原生相容。零 ASAR、零 CDP，跨 <code>v0.4 → v1.3.0</code> 嚴守 47 個規範模型工具零膨脹，關閉模組即零 Token 消耗。</em></p>
+  <p><em>單一外掛，基於 4 層單向依賴零循環架構與 TypeScript AST 級 Layer 2 跨模組白名單守衛，透過 4+1 功能域整合 13 大可開關原生能力：全面交付 <strong>手機遠端 3 步精靈與零相依離線 QR Code（<code>QrCodeSvg</code>）</strong>（純前端零相依 ISO/IEC 18004 V1–V10 標準 QR SVG 生成器，含 4-module 白色安靜區與零網路請求；首屏 3 選 1 切換僅本機／同 Wi-Fi 一鍵區域網掃碼／外出穿透存取，搭配大號 6 位 PIN 碼與飛書／釘釘／企業微信／Telegram／Slack／Discord／Webhook 7 大訊息管道逐步設定指引）、<strong>開啟即引導與首頁未設定提醒</strong>（設定中心開啟任一開關即自動展開 13 模組上手指引抽屜，總覽頁於遠端服務處於本機未配對狀態時自動顯示一鍵直達精靈提示條）、<strong>8 語種全介面去除 AI 腔與內部術語直白重寫</strong>（<strong>800 核心詞典鍵 × 8 語種</strong> 100% 對稱覆蓋全部 <strong>25 個 UI 元件</strong>，<code>1,458.7 KB</code> / 約 <code>1.42 MiB</code>）以及 <strong>快照非敏感遠端設定狀態擴充</strong>（<code>feed-snapshot.json</code> 維持 <code>schemaVersion: 1</code>，於 <code>summary.remote</code> 增量提供 <code>bindMode</code>／<code>configuredChannels</code>／<code>enabledChannels</code>／<code>setupState</code> 四個唯讀非敏感欄位，零密鑰／PIN／URL 洩漏）；完整承接 <code>v1.2.3</code> 跨行程獨佔檔案鎖（<code>withFileLockSync</code> 與 8 並發零遺失）、協定入口／Hook／CLI 加固與核心 P0 邊界防線、X-Ray 隱私計費與 Studio <code>256 MiB</code> SQLite、Antigravity Desktop v2.36.0 全面相容、高頻寫盤風暴根治、防白屏 <code>ErrorBoundary</code>、預設關閉的唯讀定時巡檢 Sidecar（<code>sidecars/audit-sidecar.mjs</code>，<code>6.2 KB</code>）與第 11 條 CLI 指令 <code>audit-once</code>、Layer 1 迴環 <code>ConversationService</code>（+0 模型工具）、Marketplace 18+4 項 <code>doctor</code>、Spec DAG 編排編譯器、4 個唯讀 MCP 上下文資源（<code>agy-nov://context/{review,mem,turbo,xray}</code>）、6 類官方 Hooks、6 個按需 Skills（<code>9.5 KB</code> 主入口）、2 個唯讀子代理、Ops 3.0、Mem 3.0、MCP Apps <code>file</code> 檢視器、Remote 2.5 與 macOS / Windows / Linux 全三端原生相容。零 ASAR、零 CDP，跨 <code>v0.4 → v1.3.1</code> 嚴守 47 個規範模型工具零膨脹，關閉模組即零 Token 消耗。</em></p>
 
   <p>
     <a href="../../README.md">English</a> ·
@@ -18,7 +18,7 @@
   <p><sub>本文為英文主文件 <a href="../../README.md">README.md</a> 的繁體中文譯本；指令、模組 ID 與設定規格以英文原版為準。</sub></p>
 
   <p>
-    <a href="https://github.com/tone-leh/agy-NOV/releases/tag/v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-0284c7?style=flat-square" alt="版本: v1.3.0" /></a>
+    <a href="https://github.com/tone-leh/agy-NOV/releases/tag/v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-0284c7?style=flat-square" alt="版本: v1.3.1" /></a>
     <a href="https://github.com/tone-leh/agy-NOV/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tone-leh/agy-NOV/ci.yml?branch=main&style=flat-square&label=CI" alt="CI 狀態" /></a>
     <a href="https://github.com/tone-leh/agy-NOV/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/Platform-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-475569?style=flat-square" alt="平台: macOS · Windows · Linux" /></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-3b82f6?style=flat-square" alt="License: MIT" /></a>
@@ -29,15 +29,15 @@
 
   <br />
 
-  <p><strong>實機工作台預覽（v1.3.0 · 4+1 功能域 IA · 全面相容 Antigravity Desktop v2.36.0）</strong></p>
-  <img src="../../assets/demo-preview.gif" alt="agy-NOV v1.3.0 實機工作台預覽 —— 手機遠端 3 步精靈與零相依離線 QrCodeSvg、開啟即引導抽屜與首頁未配對提示條、800 詞典鍵 × 8 語種 25 元件直白易懂介面、feed-snapshot.json 遠端非敏感狀態擴充、跨行程獨佔檔案鎖 withFileLockSync 與 8 並發零遺失、協議入口 Hook 與 CLI 加固、Guard/Canvas/Remote/Worktree/Radar/Spec 核心 P0 邊界加固、X-Ray 隱私計費與 Studio 256 MiB 大庫支援、Antigravity Desktop v2.36.0 全面相容、高頻寫盤風暴根治、AST 級架構守衛、預設關閉的唯讀巡檢 Sidecar 與 audit-once、Layer 1 ConversationService 迴環跨會話協同、Marketplace 18+4 項 doctor、4+1 IA、Spec DAG 原生編排編譯器、4 個唯讀 MCP 上下文資源、6 類官方 Hooks、6 個官方 Skills 與 2 個唯讀子代理、11 指令 CLI、macOS / Windows / Linux 全三端原生相容、Ops 3.0、Mem 3.0、One-Click Clean Fork、MCP Apps file 檔案檢視器與 Remote 2.5" width="100%" />
+  <p><strong>實機工作台預覽（v1.3.1 · 4+1 功能域 IA · 全面相容 Antigravity Desktop v2.36.0）</strong></p>
+  <img src="../../assets/demo-preview.gif" alt="agy-NOV v1.3.1 實機工作台預覽 —— 手機遠端 3 步精靈與零相依離線 QrCodeSvg、開啟即引導抽屜與首頁未配對提示條、800 詞典鍵 × 8 語種 25 元件直白易懂介面、feed-snapshot.json 遠端非敏感狀態擴充、跨行程獨佔檔案鎖 withFileLockSync 與 8 並發零遺失、協議入口 Hook 與 CLI 加固、Guard/Canvas/Remote/Worktree/Radar/Spec 核心 P0 邊界加固、X-Ray 隱私計費與 Studio 256 MiB 大庫支援、Antigravity Desktop v2.36.0 全面相容、高頻寫盤風暴根治、AST 級架構守衛、預設關閉的唯讀巡檢 Sidecar 與 audit-once、Layer 1 ConversationService 迴環跨會話協同、Marketplace 18+4 項 doctor、4+1 IA、Spec DAG 原生編排編譯器、4 個唯讀 MCP 上下文資源、6 類官方 Hooks、6 個官方 Skills 與 2 個唯讀子代理、11 指令 CLI、macOS / Windows / Linux 全三端原生相容、Ops 3.0、Mem 3.0、One-Click Clean Fork、MCP Apps file 檔案檢視器與 Remote 2.5" width="100%" />
 
   <br />
 
   <p>
     <a href="#30-秒零寫入初體驗">30 秒初體驗</a> ·
     <a href="#為什麼選擇-agy-nov">為什麼選擇 agy-NOV</a> ·
-    <a href="#v130-新特性與上手體驗升級">v1.3.0 亮點</a> ·
+    <a href="#v131-新特性與上手體驗升級">v1.3.1 亮點</a> ·
     <a href="#10-秒選定你的工作台預設">10 秒選預設</a> ·
     <a href="#13-大可按需啟停的核心能力">13 大模組</a> ·
     <a href="#內建-8-語種外掛-ui-與零-cdp-雙倉生態">8 語種 UI 與雙倉生態</a> ·
@@ -51,7 +51,7 @@
 </div>
 
 > [!NOTE]
-> **獨立開源專案聲明：** `agy-NOV` (`v1.3.0`) 是面向 Google Antigravity 2.0（全面相容 **Antigravity 2.35+ / 2.36+** 與 **Antigravity Desktop v2.36.0**，涵蓋 **macOS / Windows / Linux** 全三端）打造的獨立 MIT 授權社群外掛，與 Google LLC 無隸屬、贊助或背書關係。
+> **獨立開源專案聲明：** `agy-NOV` (`v1.3.1`) 是面向 Google Antigravity 2.0（全面相容 **Antigravity 2.35+ / 2.36+** 與 **Antigravity Desktop v2.36.0**，涵蓋 **macOS / Windows / Linux** 全三端）打造的獨立 MIT 授權社群外掛，與 Google LLC 無隸屬、贊助或背書關係。
 
 ---
 
@@ -83,19 +83,20 @@ agy-nov recommend --export-preset
 
 | 比較維度 | ❌ 外掛堆疊（12–13 個獨立工具） | ✅ agy-NOV 超級工作台 |
 | :--- | :--- | :--- |
-| **常駐處理程序** | 12–13 個背景 Node/Python 處理程序爭搶記憶體與啟動時間 | **1 個常駐 MCP 伺服器**（`dist/server.cjs`，`1,627.6 KB` / 約 `1.59 MiB`）統一承載全部已啟用能力、**4 個唯讀 MCP 上下文資源**、同步非 UI 初始化門禁、非阻塞 `roots` 同步與模組故障隔離、Server 3s 退出 watchdog 與 Layer 1 迴環 `ConversationService`（4 MiB 流式中斷與回應體全路徑釋放），搭配預設關閉的單次唯讀巡檢 Sidecar（`sidecars/audit-sidecar.mjs`，`6.2 KB`，按模組開關門控、30s 超時、零常駐守護程序） |
-| **單輪 Token 稅** | 無論是否用到，每輪對話都會注入 70+ 靜態工具 Schema 並擠壓 100 工具預算 | **動態 `tools/list`** —— 關閉模組立即註銷工具（`0` Token 與工具預算佔用），跨 `v0.4 → v1.3.0` 嚴格維持 **47 個模型工具**零膨脹（+0 膨脹），具備 CLI 47 工具防爆門控、4 個零注入稅唯讀資源（`agy-nov://context/*`）、精簡至 `9.5 KB` 的 `skills/agy-nov/SKILL.md` 與 S4 **Tool-Slot Idle Advisor** |
+| **常駐處理程序** | 12–13 個背景 Node/Python 處理程序爭搶記憶體與啟動時間 | **1 個常駐 MCP 伺服器**（`dist/server.cjs`，`1,627.5 KB` / 約 `1.59 MiB`）統一承載全部已啟用能力、**4 個唯讀 MCP 上下文資源**、同步非 UI 初始化門禁、非阻塞 `roots` 同步與模組故障隔離、Server 3s 退出 watchdog 與 Layer 1 迴環 `ConversationService`（4 MiB 流式中斷與回應體全路徑釋放），搭配預設關閉的單次唯讀巡檢 Sidecar（`sidecars/audit-sidecar.mjs`，`6.2 KB`，按模組開關門控、30s 超時、零常駐守護程序） |
+| **單輪 Token 稅** | 無論是否用到，每輪對話都會注入 70+ 靜態工具 Schema 並擠壓 100 工具預算 | **動態 `tools/list`** —— 關閉模組立即註銷工具（`0` Token 與工具預算佔用），跨 `v0.4 → v1.3.1` 嚴格維持 **47 個模型工具**零膨脹（+0 膨脹），具備 CLI 47 工具防爆門控、4 個零注入稅唯讀資源（`agy-nov://context/*`）、精簡至 `9.5 KB` 的 `skills/agy-nov/SKILL.md` 與 S4 **Tool-Slot Idle Advisor** |
 | **生命週期 Hook 風暴** | 每次 `SessionStart` / `PreToolUse` / `PostToolUse` / `PreInvocation` / `PostInvocation` / `Stop` 觸發多個衍生 Hook 競態執行 | **1 個統一 Hook 分發器**（`dist/hook.cjs`，`232.3 KB`）覆蓋全部 **6 類官方 Hook**（含 `withFileLockSync` 跨行程獨佔檔案鎖保護並發讀寫、`PreToolUse` stdin 截斷／超時安全降級 `ask`、`PreInvocation` 入站密鑰雲端前硬攔截、`PostInvocation` 零 Token 輪次彙整回執、`PostToolUse` 3s 合併窗與全關 O(1) 短路、4,096 UTF-8 位元組安全截斷與 `injectSteps` ≤ 24 KiB 保序截斷，以及 `Stop: continue` 官方協定） |
 | **升級抗碎性與上架合規** | 二進位 `app.asar` 修補、DOM 注入與不合規清單在更新、跨平台或上架審核時易失效 | **100% 官方原生協定**（零 ASAR、零 CDP）+ **全面相容 Antigravity 2.35+ / 2.36+ 與 Desktop v2.36.0** + **4 層單向依賴模組化架構與 TypeScript AST 級 Layer 2 跨模組白名單守衛**（零循環依賴、macOS / Windows / Linux 全三端原生相容與 3-OS CI 矩陣）+ **Antigravity Marketplace 上架合規對齊**（`plugin.json` 10 官方鍵、`doctor` 18 資產 + 4 項上架健檢） |
 | **資訊架構與多語體驗** | 分散的 JSON 設定、擁擠的扁平分頁、風格割裂且中英混排的面板 | **4+1 功能域 IA + 工作流總覽 Hub（含遠端未配對直達提醒）+ 四級統一設定中心（開啟即展開上手指引）+ 手機遠端 3 步精靈與離線 QR Code + `⌘K` 指令面板**，搭配 **100% 全元件 8 語種直白介面（800 詞典鍵 × 8 語種涵蓋全部 25 個 UI 元件，含 `QrCodeSvg` 與 `ErrorBoundary` 恢復卡，`1,458.7 KB` / 約 `1.42 MiB`，具備側欄 `>= 56px` 安全底距與橋接超時／`CanvasPanel 0×0` 保護）**、**6 個官方按需 Skills + 2 個唯讀專職子代理**、**5 檔一鍵預設**與 **11 指令零相依 CLI**（`211.7 KB`） |
 
 ---
 
-## v1.3.0 新特性與上手體驗升級
+## v1.3.1 新特性與上手體驗升級
 
-`v1.3.0`（`2026-11-29`）在 100% 原生零 ASAR / 零 CDP 紅線內聚焦**手機遠端 3 步精靈與零相依離線 QR Code（`QrCodeSvg`）**、**開啟即引導與首頁未設定提醒**、**8 語種全介面直白重寫（800 鍵 × 8 語種 100% 對稱）**，以及**快照非敏感遠端設定狀態擴充** —— 跨 `v0.4 → v1.3.0` 嚴格維持 **47 個規範模型工具零膨脹（+0 新增）**，自動化驗證覆蓋 macOS / Windows / Linux 3-OS CI 矩陣並達 **111 個測試套件 / 312 項測試（111 suites / 312 tests）全綠通過**（含 8 語種 800 鍵對稱測試、離線 QR 編碼器與遠端快照非敏感狀態回歸測試、8 並發 `dist/hook.cjs` 子行程壓測與 4 層 AST 零循環守衛；實測打包體積：`dist/server.cjs` **`1,627.6 KB`** / 約 `1.59 MiB`、`dist/hook.cjs` **`232.3 KB`**、`dist/cli.cjs` **`211.7 KB`**、`dist/ui/app.html` **`1,458.7 KB`** / 約 `1.42 MiB`、`skills/agy-nov/SKILL.md` **`9.5 KB`**、`sidecars/audit-sidecar.mjs` **`6.2 KB`**、`sidecars/README.md` **`4.2 KB`**）：
+`v1.3.1`（`2026-11-29`）在 100% 原生零 ASAR / 零 CDP 紅線內聚焦**手機遠端 3 步精靈與零相依離線 QR Code（`QrCodeSvg`）**、**開啟即引導與首頁未設定提醒**、**8 語種全介面直白重寫（800 鍵 × 8 語種 100% 對稱）**，以及**快照非敏感遠端設定狀態擴充** —— 跨 `v0.4 → v1.3.1` 嚴格維持 **47 個規範模型工具零膨脹（+0 新增）**，自動化驗證覆蓋 macOS / Windows / Linux 3-OS CI 矩陣並達 **111 個測試套件 / 313 項測試（111 suites / 313 tests）全綠通過**（含 8 語種 800 鍵對稱測試、離線 QR 編碼器與遠端快照非敏感狀態回歸測試、8 並發 `dist/hook.cjs` 子行程壓測與 4 層 AST 零循環守衛；實測打包體積：`dist/server.cjs` **`1,627.5 KB`** / 約 `1.59 MiB`、`dist/hook.cjs` **`232.3 KB`**、`dist/cli.cjs` **`211.7 KB`**、`dist/ui/app.html` **`1,458.7 KB`** / 約 `1.42 MiB`、`skills/agy-nov/SKILL.md` **`9.5 KB`**、`sidecars/audit-sidecar.mjs` **`6.2 KB`**、`sidecars/README.md` **`4.2 KB`**）：
 
 ### 1. 手機遠端 3 步精靈與零相依離線 QR Code（`QrCodeSvg`）
+- **清爽右側輔助欄入口（僅保留 `aux_pane`，v1.3.1）：** 移除佔用主畫面左側欄頂部的 `global` 常駐入口，保持專案列表整潔並消除雙側邊欄巢狀；需要時從對話右側 `+` 欄或聊天指令隨開即用。
 - **純前端零相依標準 QR SVG 生成器：** 新增第 25 個 UI 元件 `QrCodeSvg`，於本機實作 ISO/IEC 18004 V1–V10 標準 QR 編碼與 4-module 白色安靜區繪製，全程離線零網路請求，無須載入任何外部 QR 服務。
 - **3 步配對與 7 大訊息管道逐步指引：** 首屏提供「僅本機／同一 Wi-Fi 一鍵區域網掃碼／外出穿透存取」3 選 1 模式切換，直接顯示大號 6 位 PIN 碼與即時掃碼圖，並附帶飛書、釘釘、企業微信、Telegram、Slack、Discord、Webhook 7 大訊息管道的手把手設定步驟。
 
@@ -162,8 +163,8 @@ agy-nov recommend --export-preset
 
 ### 100% 原生控制面板理念
 
-1. **單一原生執行期與精實產物：** 1 個 MCP 伺服器（`dist/server.cjs`，實測 **`1,627.6 KB`** / 約 `1.59 MiB`，承載 47 工具、4 個唯讀資源、同步初始化門禁與非阻塞 `roots`、模組故障隔離、3s 退出 watchdog 與 Layer 1 迴環 `ConversationService`）+ 1 個覆蓋全部 **6 類官方 Hook**（`SessionStart`、`PreToolUse`、`PostToolUse`、`PreInvocation`、`PostInvocation`、`Stop`）的統一分發器（`dist/hook.cjs`，實測 **`232.3 KB`**，整合 `withFileLockSync` 跨行程獨佔鎖與安全降級 `ask`）+ 1 份自包含全元件 8 語種 UI（`dist/ui/app.html`，實測 **`1,458.7 KB`** / 約 `1.42 MiB`，遠低於 10 MiB 資源上限，**800 核心詞典鍵 × 8 語種**完整涵蓋全部 **25 個 UI 元件**，含零相依離線 `QrCodeSvg`、開啟即引導抽屜與 `ErrorBoundary` 恢復卡，內建橋接超時與 `CanvasPanel 0×0` 保護）+ 1 個含 **11 條指令**的零相依 CLI（`dist/cli.cjs`，實測 **`211.7 KB`**，`doctor` 核驗全部 **18 項**核心資產與 **4 項** Marketplace 上架健檢）+ 1 個預設關閉的唯讀定時巡檢 Sidecar（`sidecars/audit-sidecar.mjs`，實測 **`6.2 KB`**，指南 `sidecars/README.md` **`4.2 KB`**，30s 超時保護）+ **6 個官方按需 Skills**（主入口 `skills/agy-nov/SKILL.md` 精簡至 **`9.5 KB`**，消除 `ops.large-instruction-file` 告警）與 **2 個唯讀專職子代理**。
-2. **關閉即零 Token 稅：** 每個模組透過 `RegisteredTool.enable()` / `.disable()` 管理模型工具並即時推送 `tools/list_changed`。關閉模組後，對應工具 Schema、唯讀上下文資源與 `spec → mem` 歸檔門控同步生效，結合 S4 **Tool-Slot Idle Advisor** 與 CLI `io.modelcontextprotocol/ui` 47 工具防爆門控輕鬆避開 100 工具硬上限；跨 `v0.4 → v1.3.0` 全數 **47 個規範模型工具名**嚴格維持零膨脹、完全相容（Spec DAG 編譯預覽、Clean Fork 直創會話 `app_xray_fork_via_service`、Radar 跨會話對帳 `app_radar_reconcile_conversations`、Hub、設定中心、PR 證據摘要、`app_nov_file_viewer`、Mem 3.0 批次衛生治理、Turn Rewind 與 Context Pack 動作全數歸屬 App-only，不佔任何模型工具槽位）。
+1. **單一原生執行期與精實產物：** 1 個 MCP 伺服器（`dist/server.cjs`，實測 **`1,627.5 KB`** / 約 `1.59 MiB`，承載 47 工具、4 個唯讀資源、同步初始化門禁與非阻塞 `roots`、模組故障隔離、3s 退出 watchdog 與 Layer 1 迴環 `ConversationService`）+ 1 個覆蓋全部 **6 類官方 Hook**（`SessionStart`、`PreToolUse`、`PostToolUse`、`PreInvocation`、`PostInvocation`、`Stop`）的統一分發器（`dist/hook.cjs`，實測 **`232.3 KB`**，整合 `withFileLockSync` 跨行程獨佔鎖與安全降級 `ask`）+ 1 份自包含全元件 8 語種 UI（`dist/ui/app.html`，實測 **`1,458.7 KB`** / 約 `1.42 MiB`，遠低於 10 MiB 資源上限，**800 核心詞典鍵 × 8 語種**完整涵蓋全部 **25 個 UI 元件**，含零相依離線 `QrCodeSvg`、開啟即引導抽屜與 `ErrorBoundary` 恢復卡，內建橋接超時與 `CanvasPanel 0×0` 保護）+ 1 個含 **11 條指令**的零相依 CLI（`dist/cli.cjs`，實測 **`211.7 KB`**，`doctor` 核驗全部 **18 項**核心資產與 **4 項** Marketplace 上架健檢）+ 1 個預設關閉的唯讀定時巡檢 Sidecar（`sidecars/audit-sidecar.mjs`，實測 **`6.2 KB`**，指南 `sidecars/README.md` **`4.2 KB`**，30s 超時保護）+ **6 個官方按需 Skills**（主入口 `skills/agy-nov/SKILL.md` 精簡至 **`9.5 KB`**，消除 `ops.large-instruction-file` 告警）與 **2 個唯讀專職子代理**。
+2. **關閉即零 Token 稅：** 每個模組透過 `RegisteredTool.enable()` / `.disable()` 管理模型工具並即時推送 `tools/list_changed`。關閉模組後，對應工具 Schema、唯讀上下文資源與 `spec → mem` 歸檔門控同步生效，結合 S4 **Tool-Slot Idle Advisor** 與 CLI `io.modelcontextprotocol/ui` 47 工具防爆門控輕鬆避開 100 工具硬上限；跨 `v0.4 → v1.3.1` 全數 **47 個規範模型工具名**嚴格維持零膨脹、完全相容（Spec DAG 編譯預覽、Clean Fork 直創會話 `app_xray_fork_via_service`、Radar 跨會話對帳 `app_radar_reconcile_conversations`、Hub、設定中心、PR 證據摘要、`app_nov_file_viewer`、Mem 3.0 批次衛生治理、Turn Rewind 與 Context Pack 動作全數歸屬 App-only，不佔任何模型工具槽位）。
 3. **12 個本機離線模組優先：** 核心護航（`review`、`guard` 2.5、`xray`）、工程閉環（`spec` 2.0 + DAG 編譯器、`worktree`、`verify`、`turbo` 3.0、`mem` 3.0）與按需工具箱（`radar`、`studio`、`canvas`、`ops` 3.0）100% 在本機執行，零對外網路請求、零 ASAR 修改、零 CDP 掛鉤。
 4. **1 個嚴格按需啟用的遠端模組（Remote 2.5）：** 歸屬於隔離外連域的 `remote`（行動端 PWA + 7 大訊息管道 Webhook）預設徹底關閉 —— 未明確啟用前零埠監聽、零背景輪詢、零磁碟寫入、零對外網路請求；啟用後提供 3 步手機遠端精靈、零相依離線 `QrCodeSvg` 區域網掃碼、大號 6 位 PIN 碼、手機 PWA 唯讀脫敏實況步驟流、結構化風險核准卡（`HIGH`/`MED`/`LOW`）與 `tailscale` / `cloudflared` 安全穿透指令引導（絕不自動啟動公網通道）。
 
@@ -181,7 +182,7 @@ agy-nov recommend --export-preset
 | **`local-all`** | *全量離線工作室* —— 啟用含 Workspace Studio（支援 OpenAPI 2.0/3.x 與原生 `file` 檢視器聯動）、視覺化畫布與 Mem 3.0（信賴度／TTL 記憶衛生治理、`agy-nov://context/mem` 與三層揭露圖譜）在內的全部本機能力 | 全部 12 個離線原生模組 | **43** | 100% 離線 |
 | **`full`** | *離桌指揮官* —— 完整工作台加按需啟用的 Remote 2.5 手機 PWA 唯讀實況流與結構化風險 IM 核准卡 | 全部 13 個原生模組（含按需 `remote`） | **47** | 按需聯網 |
 
-<sub>*精確模型工具數 = `2` 個常駐入口工具（`nov_open`、`nov_status`）+ 已啟用模組的工具數總和（`review` 2 + `guard` 4 + `xray` 4 + `turbo` 3 + `radar` 2 + `verify` 4 + `worktree` 4 + `spec` 4 + `studio` 4 + `canvas` 4 + `mem` 3 + `ops` 3 + `remote` 4 = 47；跨 `v0.4 → v1.3.0` 全數 47 個規範模型工具名零膨脹完全不變，Spec DAG 編譯器預覽、`app_xray_fork_via_service`、`app_radar_reconcile_conversations`、`app_nov_file_viewer`、Clean Fork、PR 證據摘要、Mem 3.0 批次衛生與 S4 Tool-Slot Idle Advisor 皆為 App-only，4 個 MCP 上下文資源、6 個官方按需 Skills 與 2 個唯讀子代理佔用 0 模型工具槽位）。</sub>
+<sub>*精確模型工具數 = `2` 個常駐入口工具（`nov_open`、`nov_status`）+ 已啟用模組的工具數總和（`review` 2 + `guard` 4 + `xray` 4 + `turbo` 3 + `radar` 2 + `verify` 4 + `worktree` 4 + `spec` 4 + `studio` 4 + `canvas` 4 + `mem` 3 + `ops` 3 + `remote` 4 = 47；跨 `v0.4 → v1.3.1` 全數 47 個規範模型工具名零膨脹完全不變，Spec DAG 編譯器預覽、`app_xray_fork_via_service`、`app_radar_reconcile_conversations`、`app_nov_file_viewer`、Clean Fork、PR 證據摘要、Mem 3.0 批次衛生與 S4 Tool-Slot Idle Advisor 皆為 App-only，4 個 MCP 上下文資源、6 個官方按需 Skills 與 2 個唯讀子代理佔用 0 模型工具槽位）。</sub>
 
 ```bash
 # 唯讀掃描專案並以 --export-preset 零磁碟寫入預覽 .agy-nov.json 團隊預設
@@ -227,7 +228,7 @@ node ~/.gemini/config/plugins/agy-nov/dist/cli.cjs preset power
 - **MCP Apps `file` 原生檔案檢視器（`app_nov_file_viewer`）：** 註冊官方 `com.google.antigravity/ui` `file` 入口，點擊工作區 `.sqlite` / `.sqlite3` / `.db` / `.csv` / `.tsv` / `.svg` / `.openapi.yaml` / `.openapi.yml` 即可原生檢視；對模型完全隱藏（零工具稅），內建 `realpath` 邊界、SVG 安全清洗，並支援透過宿主 `resources/read` 安全預覽 `antigravity-file://` 資源（附唯讀降級兜底）。
 
 <details>
-<summary><strong>試著這樣對你的 Agent 提問……（第一層離線模組與 v1.3.0 能力 12 條實戰提示詞）</strong></summary>
+<summary><strong>試著這樣對你的 Agent 提問……（第一層離線模組與 v1.3.1 能力 12 條實戰提示詞）</strong></summary>
 
 - **Review：** *「在 agy-NOV Diff Review 中切換至我的功能 Worktree 分支，自動載入活躍 Spec 驗收清單，執行 Stage 1 合規檢核與 Stage 2 `file:line` 程式碼品質批註，再配合 `-w` 檢視行級風險預標註。」*
 - **Guard 2.5：** *「掃描工作區密鑰並切換至 `strict-gate` 權限模式；確認 `PreInvocation` 入站密鑰硬攔截處於開啟狀態，重構驗證模組後先在 Guard 2.5 檢視本輪分組快照的整輪 Diff，必要時一鍵整組 Rewind 還原。」*
@@ -258,7 +259,7 @@ node ~/.gemini/config/plugins/agy-nov/dist/cli.cjs preset power
 
 ### 100% 全元件 8 語種外掛 UI（覆蓋全部 25 元件 · 零重啟 · 防白屏）
 
-`agy-NOV` `v1.3.0` 在外掛套件內實現 **100% 全元件 8 語種直白易懂介面（800 核心詞典鍵 × 8 語種 100% 對稱，去除 AI 腔與內部術語，全面在地化 `ErrorBoundary` 恢復卡片並清零殘留硬編碼英文）** —— 完整涵蓋全部 **25 個 UI 元件**（包含純前端零相依離線標準 QR Code 元件 `QrCodeSvg`、手機遠端 3 步精靈、設定中心開啟即展開的 13 模組上手指引抽屜、工作流總覽 Hub 遠端未配對直達提醒與 Clean Fork、四級統一設定中心與 S4 **Tool-Slot Idle Advisor**、Spec 2.0 與 DAG 原生編排編譯預覽、Ops 3.0 `securityScore` 安全健檢與 `migrationPreview` 去重預覽、Mem 3.0 衛生篩選與批次 Verify/Refresh TTL/Prune、寬窄雙態導覽與 `⌘K` 指令面板、Worktree `.worktreeinclude` 預覽、Diff Review 雙階段審閱、Verify PR 交付證據摘要、Radar Kanban 4 泳道、原生 `file` 檔案檢視器、Turbo 3.0、Guard 2.5 與 Remote 2.5，單檔 `dist/ui/app.html` 約 `1.42 MiB`，實測 **`1,458.7 KB`**，遠低於 10 MiB 限制，內建 MCP Apps 橋接連線／呼叫超時、`CanvasPanel 0×0` 防護、`ResizeObserver` rAF + `0×0` 忽略、大視圖漸進摺疊、失焦暫停輪詢／SSE 與 Antigravity Desktop v2.36.0 最大化側欄 `>= 56px` 安全底距），與 8 語種文件（`docs/i18n/README.*.md`）完整對齊：
+`agy-NOV` `v1.3.1` 在外掛套件內實現 **100% 全元件 8 語種直白易懂介面（800 核心詞典鍵 × 8 語種 100% 對稱，去除 AI 腔與內部術語，全面在地化 `ErrorBoundary` 恢復卡片並清零殘留硬編碼英文）** —— 完整涵蓋全部 **25 個 UI 元件**（包含純前端零相依離線標準 QR Code 元件 `QrCodeSvg`、手機遠端 3 步精靈、設定中心開啟即展開的 13 模組上手指引抽屜、工作流總覽 Hub 遠端未配對直達提醒與 Clean Fork、四級統一設定中心與 S4 **Tool-Slot Idle Advisor**、Spec 2.0 與 DAG 原生編排編譯預覽、Ops 3.0 `securityScore` 安全健檢與 `migrationPreview` 去重預覽、Mem 3.0 衛生篩選與批次 Verify/Refresh TTL/Prune、寬窄雙態導覽與 `⌘K` 指令面板、Worktree `.worktreeinclude` 預覽、Diff Review 雙階段審閱、Verify PR 交付證據摘要、Radar Kanban 4 泳道、原生 `file` 檔案檢視器、Turbo 3.0、Guard 2.5 與 Remote 2.5，單檔 `dist/ui/app.html` 約 `1.42 MiB`，實測 **`1,458.7 KB`**，遠低於 10 MiB 限制，內建 MCP Apps 橋接連線／呼叫超時、`CanvasPanel 0×0` 防護、`ResizeObserver` rAF + `0×0` 忽略、大視圖漸進摺疊、失焦暫停輪詢／SSE 與 Antigravity Desktop v2.36.0 最大化側欄 `>= 56px` 安全底距），與 8 語種文件（`docs/i18n/README.*.md`）完整對齊：
 
 - **頂欄原生語言切換器：** 於工作台頂部下拉選單或統一設定中心直接切換任意語言，介面文案與 `<html lang>` 即時更新，無需重新載入。
 - **自動 BCP-47 宿主語言偵測（`auto`）：** 預設採用 `auto` 自動跟隨 Antigravity 宿主語系，同時支援手動指定全部 8 種內建語言：
@@ -295,7 +296,7 @@ agy plugin install https://github.com/tone-leh/agy-Sag
 
 > 完整系統架構、巡檢 Sidecar 指南、貢獻規範、資訊架構與雙星純檔案契約文件：[`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) · [`sidecars/README.md`](../../sidecars/README.md) · [`CONTRIBUTING.md`](../../CONTRIBUTING.md) · [`docs/PRODUCT-IA.md`](../PRODUCT-IA.md) · [`docs/DUAL-STAR-CONTRACT.md`](../DUAL-STAR-CONTRACT.md)
 
-`v1.3.0` 在既有 **4 層單向依賴模組化架構**與 **TypeScript AST 級 Layer 2 跨模組白名單守衛**之上，新增純前端零相依標準 QR SVG 元件 `QrCodeSvg`（ISO/IEC 18004 V1–V10，4-module 白色安靜區、零網路請求）、手機遠端 3 步精靈與 7 大訊息管道逐步設定、設定中心開啟即引導抽屜與首頁遠端未配對直達提醒、8 語種全介面去 AI 腔直白重寫（800 核心詞典鍵 × 8 語種覆蓋全部 25 個 UI 元件），以及 `feed-snapshot.json`（`schemaVersion: 1`）的 `summary.remote` 非敏感唯讀狀態擴充（`bindMode`、`configuredChannels`、`enabledChannels`、`setupState`）；同時完整延續 `withFileLockSync` 跨行程獨佔檔案鎖、協定入口／Hook／CLI 加固、核心模組 P0 邊界防護與 X-Ray／Studio 大庫升級。全倉自動化回歸驗證達 **111 suites / 312 tests**（3-OS CI 矩陣，含 8 語種 800 鍵對稱測試、離線 QR 與遠端快照非敏感狀態測試、8 並發鎖壓測與 4 層 AST 零循環守衛）。
+`v1.3.1` 在既有 **4 層單向依賴模組化架構**與 **TypeScript AST 級 Layer 2 跨模組白名單守衛**之上，新增純前端零相依標準 QR SVG 元件 `QrCodeSvg`（ISO/IEC 18004 V1–V10，4-module 白色安靜區、零網路請求）、手機遠端 3 步精靈與 7 大訊息管道逐步設定、設定中心開啟即引導抽屜與首頁遠端未配對直達提醒、8 語種全介面去 AI 腔直白重寫（800 核心詞典鍵 × 8 語種覆蓋全部 25 個 UI 元件），以及 `feed-snapshot.json`（`schemaVersion: 1`）的 `summary.remote` 非敏感唯讀狀態擴充（`bindMode`、`configuredChannels`、`enabledChannels`、`setupState`）；同時完整延續 `withFileLockSync` 跨行程獨佔檔案鎖、協定入口／Hook／CLI 加固、核心模組 P0 邊界防護與 X-Ray／Studio 大庫升級。全倉自動化回歸驗證達 **111 suites / 313 tests**（3-OS CI 矩陣，含 8 語種 800 鍵對稱測試、離線 QR 與遠端快照非敏感狀態測試、8 並發鎖壓測與 4 層 AST 零循環守衛）。
 
 ```mermaid
 flowchart TB
@@ -304,8 +305,8 @@ flowchart TB
     Sag["可選配套伴侶 · agy-Sag\nconfig.json 原子熱同步 · feed-snapshot.json 語意雜湊跳過與 summary.remote 非敏感狀態消費"]
   end
 
-  subgraph L2["第二層 · agy-NOV v1.3.0 純原生執行期、按需擴展與唯讀 Sidecar (4 層單向依賴 · AST 白名單守衛)"]
-    MCP["單一 MCP 伺服器 (dist/server.cjs · 1,627.6 KB / ~1.59 MiB)\n動態 tools/list: 6 / 12 / 32 / 43 / 47 (+0 膨脹) · 斷連保護與同步初始化/非阻塞 roots · 模組故障隔離 · 3s 退出 watchdog · 4 個唯讀資源 · 迴環 ConversationService (4 MiB 流式中斷+釋放回應體)"]
+  subgraph L2["第二層 · agy-NOV v1.3.1 純原生執行期、按需擴展與唯讀 Sidecar (4 層單向依賴 · AST 白名單守衛)"]
+    MCP["單一 MCP 伺服器 (dist/server.cjs · 1,627.5 KB / ~1.59 MiB)\n動態 tools/list: 6 / 12 / 32 / 43 / 47 (+0 膨脹) · 斷連保護與同步初始化/非阻塞 roots · 模組故障隔離 · 3s 退出 watchdog · 4 個唯讀資源 · 迴環 ConversationService (4 MiB 流式中斷+釋放回應體)"]
     Hook["統一 Hook 分發器 (dist/hook.cjs · 232.3 KB)\n6 類官方 Hook · withFileLockSync 跨行程獨佔鎖 · PreToolUse 異常降級 ask · EPIPE 與 realpathSync.native · 4,096 UTF-8 截斷 · PostToolUse 3s 合併與 O(1) 短路 · PreInvocation 硬攔截 · Stop: continue"]
     UI["單檔 8 語種直白防白屏 UI (dist/ui/app.html)\n4+1 IA · 手機遠端 3 步精靈+離線 QrCodeSvg · 開啟即引導抽屜 · 全元件 ErrorBoundary · 橋接超時與 CanvasPanel 0×0 保護 · 56px 底距 · 800 鍵 × 8 語種 · 25 元件 · ~1.42 MiB (1,458.7 KB)"]
     Ext["原生按需擴展 (零模型工具槽位佔用 · ~/.gemini > ~/.agents/skills 雙目錄去重)\n6 Skills: agy-nov (SKILL.md 9.5 KB), /nov-spec, /nov-workflow, /nov-debug, /nov-review, /nov-handoff\n2 唯讀子代理: nov-blind-reviewer, nov-security-auditor"]
@@ -357,7 +358,7 @@ flowchart TB
 - **`PreInvocation` 入站私鑰／API Key 雲端前硬攔截與 `PostInvocation` 零 Token 彙整：** `PreInvocation` 在 `guard` 啟用時於提示詞發往雲端前偵測高信賴度憑證（含巢狀靜態密鑰）並以 `terminationBehavior: "terminate"` 強制中斷（零明文回顯），正常情況下維持 `systemMessage: ""` 輸出零 Token 視覺回執；第 6 類 Hook `PostInvocation` 嚴守 `systemMessage: ""` 與唯讀零寫盤，於 `guard`/`turbo`/`verify` 全關時 O(1) 短路。
 - **4 個零注入稅唯讀 MCP 上下文資源與 Spec DAG 編譯器護欄：** `agy-nov://context/{review,mem,turbo,xray}` 受模組開關即時管控、拒絕符號連結、線性脫敏並強制 `<= 32 KiB` 上限且全程零寫盤；`compile-spec` 與 UI 編譯預覽先經 Kahn 攔截依賴循環與未知任務並安全轉義 Python 字串。
 - **Ops 3.0 靜態安全健檢、Mem 3.0 衛生／TTL 治理、`.worktreeinclude` 與 `--export-preset` 防線：** `ops_audit_workspace` 唯讀掃描 Prompt Injection、過度寬鬆放行、高危 Hook 與明文憑證（`securityScore` 0–100，零密鑰回顯、零合規誤報）；Mem 3.0 `Stop` 自動擷取預設 `tentative` + `14` 天 TTL，批次 Prune 強制行內二次確認；`statusline` 有界解析 Antigravity 2.35+ / 2.36+ stdin JSON／NDJSON（`<= 256 KiB`、`120ms` 超時、零寫盤）；`recommend --export-preset` 僅顯式 `--confirm` 才原子落盤且永不寫入 `remote`；`.worktreeinclude` 嚴拒 `.env`、私鑰、符號連結與越界路徑。
-- **MCP Apps `file` 檢視器、6 Skills / 2 唯讀子代理、Auto-RTK、Guard 2.5 與 Remote 2.5：** `app_nov_file_viewer` 對模型隱藏並強制 `realpath` 邊界與 SVG 清洗；`nov-blind-reviewer` 與 `nov-security-auditor` 嚴限唯讀工具（`read_file`）；Auto-RTK 預設關閉且遵循 `Guard` > `Spec` > `Remote` > `Turbo` 與 `shell: false`；Remote 2.5 嚴守零 `innerHTML`、同源防 PIN 鎖定 DoS、SSE 連線上限／心跳與關閉態四零隔離。實測打包體積：`dist/server.cjs 1,627.6 KB`（~1.59 MiB）/ `dist/hook.cjs 232.3 KB` / `dist/cli.cjs 211.7 KB` / `dist/ui/app.html 1,458.7 KB`（~1.42 MiB，遠低於 10 MiB 上限）/ `skills/agy-nov/SKILL.md 9.5 KB` / `sidecars/audit-sidecar.mjs 6.2 KB` / `sidecars/README.md 4.2 KB`。
+- **MCP Apps `file` 檢視器、6 Skills / 2 唯讀子代理、Auto-RTK、Guard 2.5 與 Remote 2.5：** `app_nov_file_viewer` 對模型隱藏並強制 `realpath` 邊界與 SVG 清洗；`nov-blind-reviewer` 與 `nov-security-auditor` 嚴限唯讀工具（`read_file`）；Auto-RTK 預設關閉且遵循 `Guard` > `Spec` > `Remote` > `Turbo` 與 `shell: false`；Remote 2.5 嚴守零 `innerHTML`、同源防 PIN 鎖定 DoS、SSE 連線上限／心跳與關閉態四零隔離。實測打包體積：`dist/server.cjs 1,627.5 KB`（~1.59 MiB）/ `dist/hook.cjs 232.3 KB` / `dist/cli.cjs 211.7 KB` / `dist/ui/app.html 1,458.7 KB`（~1.42 MiB，遠低於 10 MiB 上限）/ `skills/agy-nov/SKILL.md 9.5 KB` / `sidecars/audit-sidecar.mjs 6.2 KB` / `sidecars/README.md 4.2 KB`。
 
 </details>
 
@@ -488,7 +489,7 @@ agy-nov audit-once [--workspace=<dir>] [--data-dir=<dir>] [--json] [--write-repo
 
 ```bash
 npm run typecheck
-npm test                                                      # 111 個測試套件 / 312 項測試 (111 suites / 312 tests)
+npm test                                                      # 111 個測試套件 / 313 項測試 (111 suites / 313 tests)
 node dist/cli.cjs status
 node dist/cli.cjs statusline --json
 node dist/cli.cjs statusline --segments=brand,model,context,quota,verify,guard

@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { applyPresetConfig, getModuleDataDir, setModuleEnabled } from '../src/core/config.js';
@@ -11,6 +13,7 @@ import {
   extractRemoteSummaryReadOnly,
   FEED_SNAPSHOT_VERSION,
 } from '../src/core/feed.js';
+import { createNovServer } from '../src/server/index.js';
 import { QrCodeSvg, encodeQrMatrix } from '../ui/src/components/QrCodeSvg.js';
 import { DICTIONARIES, EN_DICT, UI_LOCALE_IDS } from '../ui/src/i18n/index.js';
 
@@ -244,5 +247,44 @@ describe('v1.3.0 8-Locale 800-Key Human Copy & Onboarding UI Guards', () => {
       'utf8',
     );
     assert.ok(hubSrc.includes("setupState === 'needs_setup'"), 'HubPanel must surface remote setup banner when needs_setup');
+  });
+
+  it('registers nov_open strictly on aux_pane (never occupying the main left sidebar via global entrypoint)', async () => {
+    await withTempDir('agy-nov-v131-entrypoints-', async (tmpDir) => {
+      const dataDir = path.join(tmpDir, 'data');
+      const ws = path.join(tmpDir, 'ws');
+      fs.mkdirSync(ws, { recursive: true });
+      const nov = createNovServer({ dataDir, workspaceRoot: ws, demoMode: false });
+      const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+      const client = new Client(
+        { name: 'ui-host-client', version: '1.0.0' },
+        {
+          capabilities: {
+            extensions: {
+              'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] },
+            },
+          } as Record<string, unknown>,
+        },
+      );
+
+      await nov.server.connect(serverTransport);
+      await client.connect(clientTransport);
+      try {
+        const listed = await client.listTools();
+        const novOpen = listed.tools.find((t) => t.name === 'nov_open');
+        assert.ok(novOpen, 'nov_open tool must be registered');
+        const uiMeta = (novOpen as unknown as {
+          _meta?: { 'com.google.antigravity/ui'?: { entrypoints?: Array<{ type: string; title?: string }> } };
+        })._meta?.['com.google.antigravity/ui'];
+        assert.deepEqual(
+          uiMeta?.entrypoints,
+          [{ type: 'aux_pane', title: 'agy-NOV' }],
+          'nov_open must keep aux_pane only and omit global so it never occupies the top of the main left sidebar',
+        );
+      } finally {
+        await nov.dispose();
+        await client.close().catch(() => undefined);
+      }
+    });
   });
 });

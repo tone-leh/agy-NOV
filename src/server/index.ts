@@ -64,7 +64,7 @@ import { NOV_CONTEXT_RESOURCE_URIS, registerNovContextResources } from './contex
 
 export { NOV_CONTEXT_RESOURCE_URIS };
 export const UI_RESOURCE_URI = 'ui://agy-nov/app.html';
-export const NOV_VERSION = '1.3.0';
+export const NOV_VERSION = '1.3.1';
 
 const MCP_APPS_UI_EXTENSION_ID = 'io.modelcontextprotocol/ui';
 
@@ -105,10 +105,7 @@ function resolveLocalRootFileUri(uri: string): string | null {
 const UI_ENTRYPOINT_META = {
   ui: { resourceUri: UI_RESOURCE_URI },
   'com.google.antigravity/ui': {
-    entrypoints: [
-      { type: 'aux_pane', title: 'agy-NOV' },
-      { type: 'global', title: 'agy-NOV' },
-    ],
+    entrypoints: [{ type: 'aux_pane', title: 'agy-NOV' }],
   },
 };
 
@@ -233,8 +230,8 @@ export function createNovServer(rawOpts: Partial<NovRuntimeOptions> = {}): NovSe
     'agy-nov-ui',
     UI_RESOURCE_URI,
     {
-      title: 'agy-NOV Modular Super-Workbench',
-      description: 'Unified 8-language modular side-pane and global MCP App UI for agy-NOV',
+      title: 'agy-NOV Workbench',
+      description: 'Unified 8-language side-pane MCP App UI for agy-NOV',
       mimeType: 'text/html;profile=mcp-app',
     },
     async () => {

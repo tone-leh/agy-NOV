@@ -583,7 +583,7 @@ export class NovBridge {
       return;
     }
 
-    const app = new McpApp({ name: 'agy-NOV', version: '1.3.0' }, {});
+    const app = new McpApp({ name: 'agy-NOV', version: '1.3.1' }, {});
     this.app = app;
 
     app.ontoolinput = (params) => {
