@@ -173,6 +173,17 @@ export interface VerifyPanelI18n {
   prSummaryHint: string;
   exitCodeLabel: string;
   timeoutBadge: string;
+  guideTitle: string;
+  guideStep1Title: string;
+  guideStep1Desc: string;
+  guideStep2Title: string;
+  guideStep2Desc: string;
+  guideStep3Title: string;
+  guideStep3Desc: string;
+  oneClickDetectEnableBtn: string;
+  guideNoActiveBadge: string;
+  commandsEmptyHint: string;
+  oneClickAppliedToast: string;
 }
 
 export interface WorktreePanelI18n {
@@ -196,6 +207,23 @@ export interface WorktreePanelI18n {
   emptyWorktrees: string;
   diffTitle: string;
   aheadBehind: string;
+  applyIncludeLabel: string;
+  includePreviewTitle: string;
+  includeEligibleBadge: string;
+  includeBlockedBadge: string;
+  includeSkippedBadge: string;
+  includeBlockedLabel: string;
+  includeSkippedLabel: string;
+  includeResultNote: string;
+  includeResultBlockedSuffix: string;
+  guideTitle: string;
+  guideStep1Title: string;
+  guideStep1Desc: string;
+  guideStep2Title: string;
+  guideStep2Desc: string;
+  guideStep3Title: string;
+  guideStep3Desc: string;
+  quickBranchLabel: string;
 }
 
 export interface SpecPanelI18n {
@@ -225,6 +253,19 @@ export interface SpecPanelI18n {
   createSpecBtn: string;
   emptySpecs: string;
   acceptanceTitle: string;
+  guideTitle: string;
+  guideStep1Title: string;
+  guideStep1Desc: string;
+  guideStep2Title: string;
+  guideStep2Desc: string;
+  guideStep3Title: string;
+  guideStep3Desc: string;
+  askAiDraftBtn: string;
+  aiDraftPromptText: string;
+  starterTemplatesLabel: string;
+  starterFeatureBtn: string;
+  starterChangeBtn: string;
+  starterAppliedToast: string;
 }
 
 export interface StudioPanelI18n {
@@ -273,6 +314,15 @@ export interface StudioPanelI18n {
   hostSqlitePagesLabel: string;
   hostSqliteDetected: string;
   hostBinaryGeneric: string;
+  guideTitle: string;
+  guideStep1Desc: string;
+  guideStep2Desc: string;
+  guideStep3Desc: string;
+  emptySourcesHint: string;
+  switchToHttpBtn: string;
+  dataIdleHint: string;
+  docsIdleHint: string;
+  httpIdleHint: string;
 }
 
 export interface CanvasPanelI18n {
@@ -390,6 +440,17 @@ export interface MemPanelI18n {
   toastOpenAnchorFallback: string;
   toastInjected: string;
   toastCopiedTitle: string;
+  guideTitle: string;
+  guideStep1Title: string;
+  guideStep1Desc: string;
+  guideStep2Title: string;
+  guideStep2Desc: string;
+  guideStep3Title: string;
+  guideStep3Desc: string;
+  starterTemplatesLabel: string;
+  starterRuleBtn: string;
+  starterDecisionBtn: string;
+  starterPitfallBtn: string;
 }
 
 export interface RemotePanelI18n {
@@ -548,6 +609,9 @@ export interface HubI18n {
   cleanForkPackLabel: string;
   worktreeSummary: string;
   worktreeDirtySummary: string;
+  verifyNeedsSetup: string;
+  specNeedsSetup: string;
+  memNeedsSetup: string;
 }
 
 export interface SettingsHubI18n {
@@ -597,6 +661,13 @@ export interface SettingsHubI18n {
   remoteModeLocalBadge: string;
   remoteModeLanBadge: string;
   remoteModePublicBadge: string;
+  verifyEnabledCountBadge: string;
+  verifyNeedsSetupHint: string;
+  verifyOpenGuideBtn: string;
+  specNeedsSetupHint: string;
+  specCopyPromptBtn: string;
+  memNeedsSetupHint: string;
+  worktreeDrawerHint: string;
 }
 
 export interface UiDictionary {

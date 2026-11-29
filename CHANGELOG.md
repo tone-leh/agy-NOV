@@ -2,6 +2,27 @@
 
 All notable changes to **agy-NOV** will be documented in this file.
 
+## [1.3.2] - 2026-11-29
+
+### Added
+- **5-Module First-Open 3-Step Onboarding Guides & Localized Worktree Copy (`ui`, `i18n`):**
+  - Added 3-step onboarding cards and action helpers matching `RemotePanel`'s onboarding bar across `VerifyPanel` (one-click stack detect & enable helper `mergeDetectedVerifyCommands`, latest-draft ref guard, signature-only activation, and non-colliding ID allocation via `makeSafeCommandId`), `SpecTaskDagView` & `SpecCreateModal` (one-click `/nov-spec` AI prompt dispatch + two-step `resolveSpecStarterAction` confirmation protecting non-empty drafts), `WorktreePanel` (3-step guide + quick branch prefix chips `feat/` / `fix/` / `refactor/`), `MemPanel` (empty-state 3-step card + 3 localized starter templates hiding empty filter clutter), and `StudioPanel` (3-step guide, empty-sources HTTP switcher callout, and idle hints on Data / Docs / HTTP tabs).
+  - Replaced all remaining hardcoded English strings in `WorktreePanel.tsx` (`.worktreeinclude` labels, preview badges, and toast notes) with symmetric translations across all 8 bundled UI locales (**871 core keys × 8 locales** across **25 UI components**, zero engineering jargon).
+  - Enhanced `SettingsHub.tsx` drawers (`verify` active command counter + detect shortcut when 0 enabled, `spec` 0-plan prompt copy with `execCommand('copy')` fallback vs. unselected-plan hint, `mem` & `worktree` drawer callouts) and `HubPanel.tsx` status badges (`verifyNeedsSetup`, `specNeedsSetup`, and enabled-gated `memNeedsSetup`).
+- **Dual-Star 13-Module `setupState` Contract Deepening (`core`, `bridge`, `docs`):**
+  - Extended `src/core/feed.ts` (`FEED_SNAPSHOT_VERSION = "1.3.2"`, keeping `schemaVersion: 1` & `<= 64 KiB` cap) so all 13 `summary.<moduleId>` entries emit read-only zero-credential `setupState: 'off' | 'needs_setup' | 'ready'`:
+    - `verify` adds `enabledCommandsCount` (deriving `'needs_setup'` while 0 executable commands are enabled);
+    - `spec` adds `specsCount` (deriving `'needs_setup'` while 0 specs exist);
+    - `mem` derives `'needs_setup'` while `totalMemories === 0`;
+    - `turbo` exposes read-only `autoRtk` when enabled (strictly zero disk IO and `autoRtk: false` when OFF);
+    - `review`, `guard`, `xray`, `radar`, `worktree`, `studio`, `canvas`, and `ops` return `{ enabled, ...setupState: enabled ? 'ready' : 'off' }` with zero extra disk scanning.
+  - Updated `test/v130-ux-qr-onboarding.test.ts`, `test/nov-integration.test.ts`, and added `test/v132-module-onboarding-feed.test.ts` covering all 13 `setupState` transitions, zero-write missing-`dataDir` checks with full modules enabled, live MCP checks, and behavioral tests for `mergeDetectedVerifyCommands` and `resolveSpecStarterAction` (**113 suites / 319 tests** green).
+
+### Changed
+- **Plain-Language Metadata & Bundle Measurements (`package.json`, `plugin.json`, `docs`):**
+  - Replaced remaining marketing/jargon phrasing in `package.json`, `plugin.json`, CLI help text, `llms.txt`, `docs/llms-install.md`, `skills/agy-nov/SKILL.md`, and all 8 localized READMEs with plain product language.
+  - Measured minified `v1.3.2` bundles: `dist/server.cjs` **`1,629.0 KB`** (`~1.59 MiB`), `dist/hook.cjs` **`233.2 KB`**, `dist/cli.cjs` **`212.6 KB`**, `dist/ui/app.html` **`1,519.3 KB`** (`~1.48 MiB`, **871 core dictionary keys × 8 locales** across **25 UI components**), `skills/agy-nov/SKILL.md` **`9.5 KB`**, `sidecars/audit-sidecar.mjs` **`6.2 KB`**, `sidecars/README.md` **`4.2 KB`**.
+
 ## [1.3.1] - 2026-11-29
 
 ### Changed

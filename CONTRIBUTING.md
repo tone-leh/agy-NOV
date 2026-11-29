@@ -1,6 +1,6 @@
 # Contributing to agy-NOV
 
-Thank you for helping build **agy-NOV** — the 100% native modular super-workbench for Google Antigravity 2.0 (macOS / Windows / Linux).
+Thank you for helping build **agy-NOV** — the 100% native modular workbench for Google Antigravity 2.0 (macOS / Windows / Linux).
 
 Before opening a pull request, please review [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) so your changes fit cleanly into the 4-layer architecture.
 

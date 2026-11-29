@@ -186,11 +186,11 @@ describe('v1.3.0 Feed Snapshot Remote Setup State & Secret Isolation', () => {
   });
 });
 
-describe('v1.3.0 8-Locale 800-Key Human Copy & Onboarding UI Guards', () => {
-  it('maintains 800 symmetric keys across all 8 locales with matching placeholders and zero banned AI jargon', () => {
+describe('v1.3.0 8-Locale Human Copy & Onboarding UI Guards', () => {
+  it('maintains symmetric keys across all 8 locales with matching placeholders and zero banned AI jargon', () => {
     const enLeaves = collectLeafKeys(EN_DICT);
     const enKeys = Object.keys(enLeaves).sort();
-    assert.equal(enKeys.length, 800, `Expected exactly 800 core i18n keys, got ${enKeys.length}`);
+    assert.equal(enKeys.length, 871, `Expected exactly 871 core i18n keys, got ${enKeys.length}`);
 
     for (const locale of UI_LOCALE_IDS) {
       const leaves = collectLeafKeys(DICTIONARIES[locale]);

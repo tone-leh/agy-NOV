@@ -508,6 +508,21 @@ export const EN_DICT: UiDictionary = {
         'Sensitive paths and tokens are already hidden—ready to paste into a PR or chat.',
       exitCodeLabel: 'exit {code}',
       timeoutBadge: 'TIMEOUT',
+      guideTitle: '3-Step Completion Check Setup',
+      guideStep1Title: 'Detect project commands',
+      guideStep1Desc:
+        'Scan this project for test, typecheck, or build commands, or add your own command below.',
+      guideStep2Title: 'Check before AI stops',
+      guideStep2Desc:
+        'After file edits, enabled checks run automatically before AI wraps up and send failures back to fix.',
+      guideStep3Title: 'Save sanitized records',
+      guideStep3Desc:
+        'Every run stores trimmed output in Check History and builds a clean PR summary ready to share.',
+      oneClickDetectEnableBtn: 'Detect & Enable Suggested Commands',
+      guideNoActiveBadge: 'No Active Checks Yet',
+      commandsEmptyHint:
+        'No check commands enabled yet. Use auto-detect above or add a command below and save.',
+      oneClickAppliedToast: 'Enabled and saved {n} suggested check command(s).',
     },
     worktree: {
       title: 'Parallel Branches',
@@ -532,6 +547,26 @@ export const EN_DICT: UiDictionary = {
       emptyWorktrees: 'No Git branch folders found for this project.',
       diffTitle: 'Branch Diff Summary',
       aheadBehind: '+{ahead} ahead / -{behind} behind',
+      applyIncludeLabel: 'Copy .worktreeinclude allowlisted files (secrets blocked)',
+      includePreviewTitle: '.worktreeinclude Preview',
+      includeEligibleBadge: '{n} eligible',
+      includeBlockedBadge: '{n} sensitive blocked',
+      includeSkippedBadge: '{n} invalid skipped',
+      includeBlockedLabel: 'Blocked (safety check):',
+      includeSkippedLabel: 'Skipped (invalid):',
+      includeResultNote: '.worktreeinclude: copied {copied} file(s)',
+      includeResultBlockedSuffix: ', blocked {blocked} sensitive path(s)',
+      guideTitle: '3-Step Parallel Branches',
+      guideStep1Title: 'Name a branch & create folder',
+      guideStep1Desc:
+        'Enter a branch name like feat/login above to create an isolated folder under .agy-worktrees/.',
+      guideStep2Title: 'Work in parallel safely',
+      guideStep2Desc:
+        'Edit or run multiple chats in separate folders without conflicts; .env and keys stay blocked automatically.',
+      guideStep3Title: 'Review, check & clean up',
+      guideStep3Desc:
+        'Compare branch diffs below, jump directly to Review or Auto Checks, and remove the folder once merged.',
+      quickBranchLabel: 'Quick prefix:',
     },
     spec: {
       title: 'Plan Before Coding',
@@ -561,6 +596,23 @@ export const EN_DICT: UiDictionary = {
       createSpecBtn: 'Create Plan',
       emptySpecs: 'No plans yet. Create a plan to list tasks and keep code safe until approved.',
       acceptanceTitle: 'Acceptance Criteria',
+      guideTitle: '3-Step Plan Before Coding',
+      guideStep1Title: 'Draft a plan (AI or manual)',
+      guideStep1Desc:
+        'Write down the goal, acceptance checks, and ordered tasks before editing project code.',
+      guideStep2Title: 'Code locked until approved',
+      guideStep2Desc:
+        'While a plan stays in Draft, workspace writes stay blocked until you click Approve Plan.',
+      guideStep3Title: 'Track tasks & save notes',
+      guideStep3Desc:
+        'Work through ready tasks in order and optionally save final decisions into Project Notes.',
+      askAiDraftBtn: 'Ask AI to Draft with /nov-spec',
+      aiDraftPromptText:
+        'Please use /nov-spec to draft a plan and task checklist for this request first, and wait for my approval before modifying files.',
+      starterTemplatesLabel: 'Quick starter templates:',
+      starterFeatureBtn: 'Fill: New Feature',
+      starterChangeBtn: 'Fill: Existing Code Change',
+      starterAppliedToast: 'Starter template filled—adjust title and scope before saving.',
     },
     studio: {
       title: 'Local Data & APIs',
@@ -610,6 +662,22 @@ export const EN_DICT: UiDictionary = {
       hostSqlitePagesLabel: 'Database Pages',
       hostSqliteDetected: 'SQLite 3 Database (SQLite format 3)',
       hostBinaryGeneric: 'Binary file (read-only header details)',
+      guideTitle: '3-Step Data & API Guide',
+      guideStep1Desc:
+        'Discovered databases, tables, documents, and OpenAPI files appear above—click any chip to preview.',
+      guideStep2Desc:
+        'Enter any relative project path below to inspect SQLite, CSV, JSON, Office, or PDF read-only.',
+      guideStep3Desc:
+        'Switch to Local HTTP to load routes from OpenAPI or send safe test requests to 127.0.0.1.',
+      emptySourcesHint:
+        'No matching files found automatically—enter a project path below or switch to Local HTTP to test localhost APIs.',
+      switchToHttpBtn: 'Open Local HTTP Tester →',
+      dataIdleHint:
+        'Click a discovered file above or enter a relative path (supports read-only SQLite queries, CSV, and JSON).',
+      docsIdleHint:
+        'Pick a document above or enter a relative path to preview DOCX, XLSX, PDF, or Markdown line slices.',
+      httpIdleHint:
+        'Pick an OpenAPI file above to load endpoints, or enter any http://127.0.0.1 URL below to send a request.',
     },
     canvas: {
       title: 'Visual Canvas',
@@ -728,6 +796,20 @@ export const EN_DICT: UiDictionary = {
       toastOpenAnchorFallback: 'Copied linked file path: {file}',
       toastInjected: 'Added "{title}" to current chat',
       toastCopiedTitle: 'Copied "{title}" to clipboard',
+      guideTitle: '3-Step Project Notes',
+      guideStep1Title: 'Save your first project rule',
+      guideStep1Desc:
+        'Store conventions, key technical choices, or pitfalls, and optionally anchor them to source files.',
+      guideStep2Title: 'Auto-captured after sessions',
+      guideStep2Desc:
+        'Sessions can capture follow-up notes too; wrap sensitive snippets in <private>...</private> to skip saving.',
+      guideStep3Title: 'Recalled & flagged on change',
+      guideStep3Desc:
+        'New chats load a compact summary automatically, and linked file edits highlight notes for review.',
+      starterTemplatesLabel: 'Try a starter template:',
+      starterRuleBtn: 'Coding Rule',
+      starterDecisionBtn: 'Architecture Choice',
+      starterPitfallBtn: 'Common Pitfall',
     },
     remote: {
       title: 'Phone Remote & Alerts',
@@ -914,6 +996,9 @@ export const EN_DICT: UiDictionary = {
     cleanForkPackLabel: 'Fresh session summary',
     worktreeSummary: '{count} branch folders',
     worktreeDirtySummary: '{count} branch folders ({dirty} with edits)',
+    verifyNeedsSetup: 'Needs Checks',
+    specNeedsSetup: 'No Plan Yet',
+    memNeedsSetup: 'No Notes Yet',
   },
   settingsHub: {
     title: 'Settings',
@@ -965,5 +1050,16 @@ export const EN_DICT: UiDictionary = {
     remoteModeLocalBadge: 'Local Only',
     remoteModeLanBadge: 'Same Wi-Fi',
     remoteModePublicBadge: 'Public Tunnel',
+    verifyEnabledCountBadge: '{n} active check(s)',
+    verifyNeedsSetupHint:
+      'Completion Checks is on, with zero active commands. Open the panel to detect project commands in one click.',
+    verifyOpenGuideBtn: 'Detect Check Commands →',
+    specNeedsSetupHint:
+      'Plan Before Coding is on, with no plans yet. Create a plan in the panel or copy a prompt for AI to draft one.',
+    specCopyPromptBtn: 'Copy /nov-spec Prompt',
+    memNeedsSetupHint:
+      'Project Notes is on, with no saved notes yet. Open the panel to save your first project rule or pitfall.',
+    worktreeDrawerHint:
+      'Open the panel to create an isolated branch folder, preview diffs, and clean up safely when merged.',
   },
 };

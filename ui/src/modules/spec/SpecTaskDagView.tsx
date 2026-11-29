@@ -43,6 +43,8 @@ export interface SpecTaskDagViewProps {
   onSetWorkflowPreviewTab: (tab: 'workflow' | 'swarm') => void;
   onToggleWorkflowIncludeCompleted: (next: boolean) => Promise<void>;
   onCopyCompiledWorkflow: () => Promise<void>;
+  canSendMessage?: boolean;
+  onAskAiDraft?: () => Promise<void>;
 }
 
 export const SpecTaskDagView: React.FC<SpecTaskDagViewProps> = ({
@@ -70,18 +72,58 @@ export const SpecTaskDagView: React.FC<SpecTaskDagViewProps> = ({
   onSetWorkflowPreviewTab,
   onToggleWorkflowIncludeCompleted,
   onCopyCompiledWorkflow,
+  canSendMessage,
+  onAskAiDraft,
 }) => {
   const { dict } = useNovI18n();
   const sDict = dict.panels.spec;
 
   if (specs.length === 0) {
     return (
-      <section className="nov-p-card">
+      <section className="nov-onboard-card">
+        <div className="nov-p-row">
+          <h3 className="nov-onboard-title">{sDict.guideTitle}</h3>
+          <span className="nov-badge is-offline">{sDict.writeLockOff}</span>
+        </div>
         <p style={SPEC_STYLES.mutedParagraph}>{sDict.emptySpecs}</p>
-        <div>
+        <div className="nov-onboard-steps">
+          <div className="nov-onboard-step">
+            <div className="nov-onboard-step-head">
+              <span className="nov-onboard-num">1</span>
+              <span className="nov-onboard-step-title">{sDict.guideStep1Title}</span>
+            </div>
+            <p className="nov-onboard-step-desc">{sDict.guideStep1Desc}</p>
+          </div>
+          <div className="nov-onboard-step">
+            <div className="nov-onboard-step-head">
+              <span className="nov-onboard-num">2</span>
+              <span className="nov-onboard-step-title">{sDict.guideStep2Title}</span>
+            </div>
+            <p className="nov-onboard-step-desc">{sDict.guideStep2Desc}</p>
+          </div>
+          <div className="nov-onboard-step">
+            <div className="nov-onboard-step-head">
+              <span className="nov-onboard-num">3</span>
+              <span className="nov-onboard-step-title">{sDict.guideStep3Title}</span>
+            </div>
+            <p className="nov-onboard-step-desc">{sDict.guideStep3Desc}</p>
+          </div>
+        </div>
+        <div className="nov-onboard-actions">
+          {onAskAiDraft && (
+            <button
+              type="button"
+              className="nov-p-btn is-primary"
+              disabled={isBusy}
+              onClick={() => void onAskAiDraft()}
+            >
+              {canSendMessage ? sDict.askAiDraftBtn : `${dict.common.copyPrompt} (/nov-spec)`}
+            </button>
+          )}
           <button
             type="button"
-            className="nov-p-btn is-primary"
+            className="nov-p-btn"
+            disabled={isBusy}
             onClick={onOpenCreate}
           >
             + {actions.tabCreateDelta}

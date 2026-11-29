@@ -64,7 +64,7 @@ import { NOV_CONTEXT_RESOURCE_URIS, registerNovContextResources } from './contex
 
 export { NOV_CONTEXT_RESOURCE_URIS };
 export const UI_RESOURCE_URI = 'ui://agy-nov/app.html';
-export const NOV_VERSION = '1.3.1';
+export const NOV_VERSION = '1.3.2';
 
 const MCP_APPS_UI_EXTENSION_ID = 'io.modelcontextprotocol/ui';
 
@@ -252,7 +252,7 @@ export function createNovServer(rawOpts: Partial<NovRuntimeOptions> = {}): NovSe
     },
   );
 
-  // Register zero-injection-tax read-only on-demand MCP context resources (+0 model tools)
+  // Register on-demand read-only MCP context resources (+0 model tools)
   registerNovContextResources(server, options, async () => {
     await syncConfigFromDiskIfChanged();
     return currentConfig;

@@ -1839,3 +1839,120 @@ body,
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Reusable 3-Step First-Time Onboarding Card & Setup Callouts across Modules */
+.nov-onboard-card {
+  background: var(--nov-bg-1);
+  border: 1px solid var(--nov-border);
+  border-left: 3px solid var(--nov-accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nov-onboard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nov-onboard-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nov-text-0);
+}
+
+.nov-onboard-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 8px;
+}
+
+.nov-onboard-step {
+  background: var(--nov-bg-0);
+  border: 1px solid var(--nov-border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nov-onboard-step-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nov-onboard-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--nov-accent-soft);
+  color: var(--nov-accent);
+  border: 1px solid color-mix(in srgb, var(--nov-accent) 45%, var(--nov-border));
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: var(--nov-font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nov-onboard-step-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nov-text-0);
+}
+
+.nov-onboard-step-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--nov-text-1);
+}
+
+.nov-onboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nov-setup-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--nov-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--nov-accent) 40%, var(--nov-border));
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+
+.nov-setup-callout.is-warn {
+  background: var(--nov-warn-soft);
+  border-color: color-mix(in srgb, var(--nov-warn) 45%, var(--nov-border));
+}
+
+.nov-setup-callout-text {
+  flex: 1 1 200px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--nov-text-0);
+  min-width: 0;
+}
+
+.nov-setup-callout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

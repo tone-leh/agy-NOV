@@ -1,4 +1,4 @@
-# agy-NOV × agy-Sag 双星零端口文件契约（v1.3.1）
+# agy-NOV × agy-Sag 双星零端口文件契约（v1.3.2）
 
 本文档定义 `agy-NOV` 与 `agy-Sag` 之间的零重叠、零端口、纯文件原子协作契约，涵盖 `<NOV_DATA_DIR>` 跨客户端探测、配置真源 `config.json`、聚合只读快照 `feed-snapshot.json`、可选只读巡检快照 `health-sweep.json`、全部 `modules/<id>/` 标准落盘路径，以及 `agy-Sag` 联机接入核查要点。
 
@@ -13,7 +13,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph NOV["agy-NOV v1.3.1 (MCP Server + 6 Hooks + 11-Cmd CLI + Opt-In Sidecar)"]
+  subgraph NOV["agy-NOV v1.3.2 (MCP Server + 6 Hooks + 11-Cmd CLI + Opt-In Sidecar)"]
     S["src/server/index.ts\nstatSync 热同步 + 串行队列"]
     H["src/hooks/dispatcher.ts\nPreToolUse 拦截 + PostToolUse/Stop 刷新"]
     C["src/server/cli.ts\n配置变更同步刷新已有快照"]
@@ -122,14 +122,14 @@ flowchart LR
   3. `PostToolUse`（3 秒合并窗防写放大）与 `Stop` Hook 末尾 best-effort 刷新；
   4. `agy-nov` CLI `enable` / `disable` / `preset` / `locale` 写盘后刷新已存在的 `feed-snapshot.json`。
 
-### 4.2 完整嵌套 Schema（`schemaVersion: 1`，`version: "1.3.1"`）
+### 4.2 完整嵌套 Schema（`schemaVersion: 1`，`version: "1.3.2"`）
 
 > **重要**：全部模块摘要位于顶层 **`summary.*`** 嵌套对象内（消费端应先解包 `const s = snap.summary ?? snap;`）。
 
 ```json
 {
   "schemaVersion": 1,
-  "version": "1.3.1",
+  "version": "1.3.2",
   "generatedAt": "2026-11-29T12:00:00.000Z",
   "preset": "local-all",
   "locale": "zh-CN",
@@ -168,6 +168,10 @@ flowchart LR
     }
   },
   "summary": {
+    "review": {
+      "enabled": true,
+      "setupState": "ready"
+    },
     "guard": {
       "enabled": true,
       "blockedCount": 1,
@@ -176,6 +180,7 @@ flowchart LR
       "permissionMode": "strict-gate",
       "snapshotCount": 3,
       "latestSnapshotId": "snap_20261128_003",
+      "setupState": "ready",
       "lastEvent": {
         "decision": "force_ask",
         "toolName": "write_file",
@@ -191,34 +196,59 @@ flowchart LR
       "writeLockActive": true,
       "doneTasks": 1,
       "totalTasks": 3,
-      "readyTasks": 1
+      "readyTasks": 1,
+      "specsCount": 1,
+      "setupState": "ready"
     },
     "verify": {
       "enabled": true,
       "enforceOnStop": true,
       "lastStatus": "blocked",
-      "dirtyFilesCount": 2
+      "dirtyFilesCount": 2,
+      "enabledCommandsCount": 2,
+      "setupState": "ready"
+    },
+    "worktree": {
+      "enabled": true,
+      "setupState": "ready"
     },
     "mem": {
       "enabled": true,
       "totalMemories": 8,
-      "staleCount": 1
+      "staleCount": 1,
+      "setupState": "ready"
     },
     "radar": {
       "enabled": true,
       "runningCount": 2,
       "awaitingCount": 1,
       "stalledCount": 0,
-      "unreadCount": 1
+      "unreadCount": 1,
+      "setupState": "ready"
     },
     "xray": {
       "enabled": true,
       "activeModel": "gemini-2.5-pro",
       "peakContextTokens": 48200,
-      "estimatedCostUsd": 0.28
+      "estimatedCostUsd": 0.28,
+      "setupState": "ready"
     },
     "turbo": {
-      "enabled": true
+      "enabled": true,
+      "autoRtk": false,
+      "setupState": "ready"
+    },
+    "studio": {
+      "enabled": true,
+      "setupState": "ready"
+    },
+    "canvas": {
+      "enabled": true,
+      "setupState": "ready"
+    },
+    "ops": {
+      "enabled": true,
+      "setupState": "ready"
     },
     "remote": {
       "enabled": false,
@@ -263,8 +293,15 @@ flowchart LR
 }
 ```
 
-### 4.3 关键字段语义与排序约定（v1.2.1+ 固化）
+### 4.3 关键字段语义与排序约定（v1.2.1+ 固化 & v1.3.2 扩展）
 
+- `summary.<moduleId>.setupState`（v1.3.2 起全 13 模块统一提供，保持 `schemaVersion: 1` 向后兼容）：
+  - 取值统一为 `'off' | 'needs_setup' | 'ready'`：
+    - `review`、`guard`、`xray`、`radar`、`worktree`、`studio`、`canvas`、`ops`：关闭时 `'off'`，开启即 `'ready'`（不额外触发重型全仓扫描或常驻写盘）；
+    - `verify`：统计 `policy.commands` 中 `enabled !== false && executable.trim().length > 0` 的命令数输出 `enabledCommandsCount`；开启且 `enabledCommandsCount === 0` 时为 `'needs_setup'`，启用至少 1 条后转为 `'ready'`；
+    - `spec`：统计 `modules/spec/state.json` 已保存方案数输出 `specsCount`；开启且 `specsCount === 0` 时为 `'needs_setup'`，存在至少 1 个方案时转为 `'ready'`；
+    - `mem`：开启且 `totalMemories === 0` 时为 `'needs_setup'`，存在至少 1 条记忆后转为 `'ready'`；
+    - `turbo`：关闭态保持零 I/O（`autoRtk: false`、`setupState: 'off'`）；开启态只读读取 `modules/turbo/prefs.json` 输出 `autoRtk: boolean` 与 `setupState: 'ready'`。
 - `summary.guard`：
   - `blockedCount`：最近 200 条审计记录中 `decision` 为 `deny` 或 `blocked` 的次数；
   - `askCount`：`decision` 为 `ask` 或 `force_ask` 的总次数；`forceAskCount` 单独统计 `force_ask` 次数；
@@ -273,15 +310,14 @@ flowchart LR
   - `lastEvent`：始终使用规范字段名 `{ decision, toolName, reason, timestamp }`（对应 `modules/guard/audit.json` 的最新条目 `[0]`，其中原始文件原因字段为 `summary`）；
   - `GUARD_BLOCKED` 告警文案始终引用最近一条真实 `deny`/`blocked` 事件的拦截原因，不会被后续 `force_ask`/`ask` 覆盖。
 - `summary.verify`：
-  - `lastStatus` 枚举为 `'pass' | 'fail' | 'blocked' | 'idle'`，按 `evidence` 数组中最大有效 `timestamp ?? createdAt` 选取最新记录（`state.json` 中最新记录默认位于 `[0]`）。
+  - `lastStatus` 枚举为 `'pass' | 'fail' | 'blocked' | 'idle'`，按 `evidence` 数组中最大有效 `timestamp ?? createdAt` 选取最新记录（`state.json` 中最新记录默认位于 `[0]`）；`enabledCommandsCount` 统计当前已启用且可执行名非空的检查命令数。
 - `summary.spec`：
-  - `writeLockActive` 为 `status === 'draft' && enforcePlanBeforeWrite === true`（仅草稿态且启用写前计划锁时生效）。
+  - `writeLockActive` 为 `status === 'draft' && enforcePlanBeforeWrite === true`（仅草稿态且启用写前计划锁时生效）；`specsCount` 返回当前已保存方案数量。
 - `summary.mem`：
   - `staleCount` 统计顶层布尔 `stale === true || drifted === true`，或代码锚点 `driftStatus` 为 `'drifted'` 或 `'missing'` 的记忆条数（`CodeAnchor.driftStatus` 枚举为 `'fresh' | 'drifted' | 'missing' | 'untracked' | 'skipped'`）。
-
-- `summary.remote`（v1.2.2 判活加固 & v1.3.1 配置进度只读扩展，保持 `schemaVersion: 1` 向后兼容）：
+- `summary.remote`（v1.2.2 判活加固 & v1.3.0+ 配置进度只读扩展，保持 `schemaVersion: 1` 向后兼容）：
   - `running` 在从 `modules/remote/runtime.json` 推导时，会对记录的 `pid` 执行只读 `isPidAlive` 判活（宿主 5 秒 `SIGKILL` 强杀残留的陈旧 `runtime.json` 不再误报 `running: true`）。
-  - `v1.3.1` 新增 4 个可选、纯只读、非敏感字段（均由 `extractRemoteSummaryReadOnly` 派生，严守关闭态零 IO 与零凭证/URL/PIN 泄露红线）：
+  - `v1.3.0+` 提供 4 个可选、纯只读、非敏感字段（均由 `extractRemoteSummaryReadOnly` 派生，严守关闭态零 IO 与零凭证/URL/PIN 泄露红线）：
 
   | 字段 | 类型 | 语义与推导规则 |
   | --- | --- | --- |
@@ -343,4 +379,5 @@ flowchart LR
 3. **Verify 状态放行 `'blocked'`**：校验白名单与胶囊/设置页展示必须覆盖 `'pass' | 'fail' | 'blocked' | 'idle'`。
 4. **降级回退顺序与语义一致**：读取 `modules/guard/{audit,snapshots}.json` 按最新时间戳（降序数组 `[0]`）取值；`spec.writeLockActive` 同时检查 `status === 'draft' && Boolean(enforcePlanBeforeWrite)`；`radar` 补读 `counts.awaiting_approval`；`mem` 按顶层 `stale === true || drifted === true` 及锚点 `driftStatus` 为 `'drifted'` / `'missing'` 统计 `staleCount`；降级文本补齐 `<private>` 剥离。
 5. **保持 `config.json` 字段完整**：写回 `<NOV_DATA_DIR>/config.json` 时保留 `startupView` 字段，并与 `agy-NOV` 一致遵循第 2 节 `<NOV_DATA_DIR>` 探测顺序（含 `PLUGIN_DATA` 及多客户端 `plugin_data` 路径）。
-6. **向后兼容消费 `summary.remote` 配置进度字段（v1.3.1+）**：读取 `s.remote?.bindMode`、`s.remote?.configuredChannels`、`s.remote?.enabledChannels` 与 `s.remote?.setupState` 时均按可选字段处理（遇到旧版快照缺失字段时安全回退到 `enabled`/`running`），不依赖任何 URL、PIN 或密钥字段。
+6. **向后兼容消费 `summary.remote` 配置进度字段（v1.3.0+）**：读取 `s.remote?.bindMode`、`s.remote?.configuredChannels`、`s.remote?.enabledChannels` 与 `s.remote?.setupState` 时均按可选字段处理（遇到旧版快照缺失字段时安全回退到 `enabled`/`running`），不依赖任何 URL、PIN 或密钥字段。
+7. **统一消费全 13 模块 `setupState` 与关键计数（v1.3.2+）**：读取 `s.<moduleId>?.setupState`（`'off' | 'needs_setup' | 'ready'`）、`s.verify?.enabledCommandsCount`、`s.spec?.specsCount` 与 `s.turbo?.autoRtk`，在 `agy-Sag` 独立设置页内直接呈现一致的待引导提示，缺失旧字段时安全回退至 `enabled` 状态，无需额外打开各模块子文件。

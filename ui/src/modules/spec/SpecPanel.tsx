@@ -506,6 +506,66 @@ export const SpecPanel: React.FC<NovModulePanelProps> = ({
     }
   };
 
+  const handleAskAiDraft = useCallback(async () => {
+    if (busyAction) return;
+    setBusyAction('ask-ai');
+    try {
+      const delivery = await bridge.sendMessage(sDict.aiDraftPromptText);
+      if (delivery === 'sent') {
+        onNotify?.(dict.common.toastPromptSent);
+      } else if (delivery === 'context') {
+        onNotify?.(dict.common.toastPromptContext);
+      } else {
+        onNotify?.(dict.common.toastPromptCopied);
+      }
+    } catch (err) {
+      onNotify?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyAction(null);
+    }
+  }, [bridge, busyAction, dict.common, onNotify, sDict.aiDraftPromptText]);
+
+  const handleApplyStarter = useCallback(
+    (kind: 'feature' | 'change') => {
+      setDraftPlanMarkdown('');
+      setDraftDeltas([]);
+      setDeltaSeq(1);
+      if (kind === 'change') {
+        setDraftMode('delta');
+        setDraftTitle(`${actions.modeDeltaTitle}: `);
+        setDraftGoal(actions.modeDeltaDesc);
+        setDraftAcceptance(`- ${sDict.acceptanceTitle}`);
+        setDraftTasks([
+          { id: 'task-1', title: `1. ${actions.deltaSectionTitle}`, dependsOn: [] },
+          { id: 'task-2', title: `2. ${dict.modules.verify.shortLabel}`, dependsOn: ['task-1'] },
+        ]);
+      } else {
+        setDraftMode('full');
+        setDraftTitle(`${actions.modeFullTitle}: `);
+        setDraftGoal(actions.modeFullDesc);
+        setDraftAcceptance(`- ${sDict.acceptanceTitle}`);
+        setDraftTasks([
+          { id: 'task-1', title: `1. ${actions.modeFullBadge}`, dependsOn: [] },
+          { id: 'task-2', title: `2. ${dict.modules.verify.shortLabel}`, dependsOn: ['task-1'] },
+        ]);
+      }
+      setTaskSeq(3);
+      onNotify?.(sDict.starterAppliedToast);
+    },
+    [
+      actions.deltaSectionTitle,
+      actions.modeDeltaDesc,
+      actions.modeDeltaTitle,
+      actions.modeFullBadge,
+      actions.modeFullDesc,
+      actions.modeFullTitle,
+      dict.modules.verify.shortLabel,
+      onNotify,
+      sDict.acceptanceTitle,
+      sDict.starterAppliedToast,
+    ],
+  );
+
   const handleCompileWorkflow = useCallback(
     async (includeCompletedOverride?: boolean) => {
       if (!activeSpec || busyAction) return;
@@ -877,6 +937,8 @@ export const SpecPanel: React.FC<NovModulePanelProps> = ({
           onSetWorkflowPreviewTab={setWorkflowPreviewTab}
           onToggleWorkflowIncludeCompleted={handleToggleWorkflowIncludeCompleted}
           onCopyCompiledWorkflow={handleCopyCompiledWorkflow}
+          canSendMessage={canSendMessage}
+          onAskAiDraft={handleAskAiDraft}
         />
       )}
 
@@ -956,6 +1018,7 @@ export const SpecPanel: React.FC<NovModulePanelProps> = ({
           onUpdateDraftTaskTitle={handleUpdateDraftTaskTitle}
           onToggleDraftDep={handleToggleDraftDep}
           onCreateSpec={handleCreateSpec}
+          onApplyStarter={handleApplyStarter}
         />
       )}
     </div>

@@ -983,7 +983,86 @@ export const MemPanel: React.FC<NovModulePanelProps> = ({
 
           {tab === 'cards' && (
             <div className="mem-stack">
-              <div className="mem-hygiene-bar" role="region" aria-label={memDict.hygieneRegionLabel}>
+              {memories.length === 0 ? (
+                <div className="nov-onboard-card">
+                  <div className="nov-p-row">
+                    <h3 className="nov-onboard-title">{memDict.guideTitle}</h3>
+                  </div>
+                  <p className="mem-muted" style={{ margin: 0 }}>{memDict.emptyMemories}</p>
+                  <div className="nov-onboard-steps">
+                    <div className="nov-onboard-step">
+                      <div className="nov-onboard-step-head">
+                        <span className="nov-onboard-num">1</span>
+                        <span className="nov-onboard-step-title">{memDict.guideStep1Title}</span>
+                      </div>
+                      <p className="nov-onboard-step-desc">{memDict.guideStep1Desc}</p>
+                    </div>
+                    <div className="nov-onboard-step">
+                      <div className="nov-onboard-step-head">
+                        <span className="nov-onboard-num">2</span>
+                        <span className="nov-onboard-step-title">{memDict.guideStep2Title}</span>
+                      </div>
+                      <p className="nov-onboard-step-desc">{memDict.guideStep2Desc}</p>
+                    </div>
+                    <div className="nov-onboard-step">
+                      <div className="nov-onboard-step-head">
+                        <span className="nov-onboard-num">3</span>
+                        <span className="nov-onboard-step-title">{memDict.guideStep3Title}</span>
+                      </div>
+                      <p className="nov-onboard-step-desc">{memDict.guideStep3Desc}</p>
+                    </div>
+                  </div>
+                  <div className="nov-onboard-actions">
+                    <span style={{ fontSize: '12px', color: 'var(--nov-text-1)', fontWeight: 600 }}>
+                      {memDict.starterTemplatesLabel}
+                    </span>
+                    <button
+                      type="button"
+                      className="nov-p-btn is-primary"
+                      onClick={() => {
+                        setNewKind('convention');
+                        setNewTitle(`${memDict.starterRuleBtn}: `);
+                        setNewContent('');
+                        setNewTags('convention');
+                        setNewPinned(true);
+                        setTab('add');
+                      }}
+                    >
+                      {memDict.starterRuleBtn}
+                    </button>
+                    <button
+                      type="button"
+                      className="nov-p-btn"
+                      onClick={() => {
+                        setNewKind('decision');
+                        setNewTitle(`${memDict.starterDecisionBtn}: `);
+                        setNewContent('');
+                        setNewTags('architecture, decision');
+                        setNewPinned(true);
+                        setTab('add');
+                      }}
+                    >
+                      {memDict.starterDecisionBtn}
+                    </button>
+                    <button
+                      type="button"
+                      className="nov-p-btn"
+                      onClick={() => {
+                        setNewKind('pitfall');
+                        setNewTitle(`${memDict.starterPitfallBtn}: `);
+                        setNewContent('');
+                        setNewTags('pitfall');
+                        setNewPinned(true);
+                        setTab('add');
+                      }}
+                    >
+                      {memDict.starterPitfallBtn}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="mem-hygiene-bar" role="region" aria-label={memDict.hygieneRegionLabel}>
                 <div className="mem-hygiene-pills" role="group" aria-label={memDict.hygieneFilterLabel}>
                   <button
                     type="button"
@@ -1470,6 +1549,8 @@ export const MemPanel: React.FC<NovModulePanelProps> = ({
                     );
                   })
                 ))}
+                </>
+              )}
             </div>
           )}
 

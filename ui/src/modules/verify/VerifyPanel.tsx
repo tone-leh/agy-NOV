@@ -245,6 +245,51 @@ function makeSafeCommandId(label: string, existingIds: Set<string>): string {
   return candidate;
 }
 
+/**
+ * Pure merge helper for one-click Verify command detection: activates disabled
+ * commands only when their executable+args signature matches a recommendation,
+ * and allocates a unique ID if a same-ID command has been customized.
+ */
+export function mergeDetectedVerifyCommands(
+  existingCommands: readonly EditableCommand[],
+  recommendations: readonly DetectedVerifyRecommendation[],
+): { mergedCommands: EditableCommand[]; activatedExisting: number; newlyAdded: number } {
+  const recSigs = new Set(recommendations.map((rec) => commandSignature(rec.executable, rec.args)));
+  let activatedExisting = 0;
+  const mergedCommands = existingCommands.map((c) => {
+    const sig = commandSignature(c.executable, splitArgsText(c.argsText));
+    if (!c.enabled && recSigs.has(sig)) {
+      activatedExisting += 1;
+      return { ...c, enabled: true };
+    }
+    return c;
+  });
+
+  const existingIds = new Set(mergedCommands.map((c) => c.id));
+  const existingSigs = new Set(
+    mergedCommands.map((c) => commandSignature(c.executable, splitArgsText(c.argsText))),
+  );
+  let newlyAdded = 0;
+  for (const rec of recommendations) {
+    const sig = commandSignature(rec.executable, rec.args);
+    if (existingSigs.has(sig)) continue;
+    const safeId = makeSafeCommandId(rec.id || rec.executable, existingIds);
+    existingIds.add(safeId);
+    existingSigs.add(sig);
+    newlyAdded += 1;
+    mergedCommands.push({
+      id: safeId,
+      label: rec.label,
+      executable: rec.executable,
+      argsText: joinArgs(rec.args),
+      timeoutMs: rec.timeoutMs,
+      enabled: true,
+    });
+  }
+
+  return { mergedCommands, activatedExisting, newlyAdded };
+}
+
 function formatTime(iso: string | undefined): string {
   if (!iso) return '';
   try {
@@ -295,6 +340,8 @@ export const VerifyPanel: React.FC<NovModulePanelProps> = ({
   const [tab, setTab] = useState<'gate' | 'evidence'>('gate');
   const [state, setState] = useState<VerifyStateView | null>(null);
   const [draft, setDraft] = useState<PolicyDraft | null>(null);
+  const draftRef = useRef<PolicyDraft | null>(null);
+  draftRef.current = draft;
   const [policyDirty, setPolicyDirty] = useState(false);
   const policyDirtyRef = useRef(false);
   policyDirtyRef.current = policyDirty;
@@ -597,6 +644,42 @@ export const VerifyPanel: React.FC<NovModulePanelProps> = ({
     onNotify?.(`${vDict.applyDetectedBtn} (+${toAdd.length})`);
   };
 
+  const handleDetectAndEnableAll = async () => {
+    if (!draftRef.current || busyAction) return;
+    setBusyAction('detect');
+    try {
+      const res = await bridge.callTool<DetectedStackResult>('app_verify_detect_commands', {});
+      const stacks = Array.isArray(res?.detectedStacks) ? res.detectedStacks : [];
+      const recommendations = Array.isArray(res?.recommendations) ? res.recommendations : [];
+      setDetectedResult({ detectedStacks: stacks, recommendations });
+
+      const latestDraft = draftRef.current;
+      if (!latestDraft || recommendations.length === 0) {
+        onNotify?.(vDict.noDetectedCommands);
+        return;
+      }
+
+      const { mergedCommands, activatedExisting, newlyAdded } = mergeDetectedVerifyCommands(
+        latestDraft.commands,
+        recommendations,
+      );
+
+      const appliedCount = newlyAdded + activatedExisting;
+      if (appliedCount === 0) {
+        onNotify?.(vDict.noDetectedCommands);
+        return;
+      }
+
+      const nextDraft: PolicyDraft = { ...latestDraft, commands: mergedCommands };
+      await persistPolicy(nextDraft);
+      onNotify?.(t(vDict.oneClickAppliedToast, { n: appliedCount }));
+    } catch (err) {
+      onNotify?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   const allDirtyFiles = useMemo(() => {
     const set = new Set<string>();
     const sessions = Array.isArray(state?.sessions) ? state.sessions : [];
@@ -614,6 +697,9 @@ export const VerifyPanel: React.FC<NovModulePanelProps> = ({
     : [];
   const stats = state?.stats ?? { totalRuns: 0, passedRuns: 0, failedRuns: 0, blockedStops: 0 };
   const isBusy = busyAction !== null;
+  const hasEnabledCommand = Boolean(
+    draft?.commands.some((c) => c.enabled && c.executable.trim().length > 0),
+  );
 
   return (
     <div className="nov-p-page">
@@ -767,6 +853,48 @@ export const VerifyPanel: React.FC<NovModulePanelProps> = ({
           </button>
         </div>
       </section>
+
+      {draft && !hasEnabledCommand && (
+        <section className="nov-onboard-card">
+          <div className="nov-p-row">
+            <h3 className="nov-onboard-title">{vDict.guideTitle}</h3>
+            <span className="nov-badge is-network">{vDict.guideNoActiveBadge}</span>
+          </div>
+          <div className="nov-onboard-steps">
+            <div className="nov-onboard-step">
+              <div className="nov-onboard-step-head">
+                <span className="nov-onboard-num">1</span>
+                <span className="nov-onboard-step-title">{vDict.guideStep1Title}</span>
+              </div>
+              <p className="nov-onboard-step-desc">{vDict.guideStep1Desc}</p>
+            </div>
+            <div className="nov-onboard-step">
+              <div className="nov-onboard-step-head">
+                <span className="nov-onboard-num">2</span>
+                <span className="nov-onboard-step-title">{vDict.guideStep2Title}</span>
+              </div>
+              <p className="nov-onboard-step-desc">{vDict.guideStep2Desc}</p>
+            </div>
+            <div className="nov-onboard-step">
+              <div className="nov-onboard-step-head">
+                <span className="nov-onboard-num">3</span>
+                <span className="nov-onboard-step-title">{vDict.guideStep3Title}</span>
+              </div>
+              <p className="nov-onboard-step-desc">{vDict.guideStep3Desc}</p>
+            </div>
+          </div>
+          <div className="nov-onboard-actions">
+            <button
+              type="button"
+              className="nov-p-btn is-primary"
+              disabled={isBusy}
+              onClick={() => void handleDetectAndEnableAll()}
+            >
+              {busyAction === 'detect' ? dict.common.loading : vDict.oneClickDetectEnableBtn}
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="nov-p-card">
         <div className="nov-p-row" style={{ flexWrap: 'wrap', gap: '8px' }}>
@@ -1034,7 +1162,7 @@ export const VerifyPanel: React.FC<NovModulePanelProps> = ({
             </div>
 
             {draft.commands.length === 0 ? (
-              <p style={{ margin: 0, color: 'var(--nov-text-2)' }}>{dict.common.empty}</p>
+              <p style={{ margin: 0, color: 'var(--nov-text-2)' }}>{vDict.commandsEmptyHint}</p>
             ) : (
               <div className="nov-p-list">
                 {draft.commands.map((cmd) => {

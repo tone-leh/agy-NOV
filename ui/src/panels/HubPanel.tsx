@@ -192,14 +192,19 @@ export const HubPanel: React.FC<HubPanelProps> = ({
       if (!sp) return <span className="nov-flow-meta">{dict.statusActive}</span>;
       const done = typeof sp.doneTasks === 'number' ? sp.doneTasks : 0;
       const total = typeof sp.totalTasks === 'number' ? sp.totalTasks : 0;
+      const specsCount = typeof sp.specsCount === 'number' ? sp.specsCount : sp.activeSpecId ? 1 : 0;
       return (
         <div className="nov-flow-telemetry">
           {sp.writeLockActive && (
             <span className="nov-badge is-network">{dict.hub.writeLockBadge}</span>
           )}
-          <span className="nov-flow-meta">
-            {total > 0 ? `${done}/${total}` : sp.status ? String(sp.status) : dict.statusActive}
-          </span>
+          {sp.setupState === 'needs_setup' || specsCount === 0 ? (
+            <span className="nov-badge is-network">{dict.hub.specNeedsSetup}</span>
+          ) : (
+            <span className="nov-flow-meta">
+              {total > 0 ? `${done}/${total}` : sp.status ? String(sp.status) : dict.statusActive}
+            </span>
+          )}
         </div>
       );
     }
@@ -220,10 +225,13 @@ export const HubPanel: React.FC<HubPanelProps> = ({
         rawStatus === 'fail' ||
         rawStatus === 'failed' ||
         rawStatus === 'blocked';
+      const needsSetup = vf.setupState === 'needs_setup' || vf.enabledCommandsCount === 0;
       const dirtyCount = typeof vf.dirtyFilesCount === 'number' ? vf.dirtyFilesCount : 0;
       return (
         <div className="nov-flow-telemetry">
-          {passed ? (
+          {needsSetup ? (
+            <span className="nov-badge is-network">{dict.hub.verifyNeedsSetup}</span>
+          ) : passed ? (
             <span className="nov-badge is-offline">{dict.hub.verifyPass}</span>
           ) : failed ? (
             <span className="nov-badge is-danger">{dict.hub.verifyFail}</span>
@@ -529,6 +537,11 @@ export const HubPanel: React.FC<HubPanelProps> = ({
               >
                 <span>{dict.modules.mem.shortLabel}:</span>
                 <strong>{memTotal}</strong>
+                {effectiveSnapshot.config.modules.mem &&
+                  (summary.mem?.setupState === 'needs_setup' ||
+                    (!summary.mem?.setupState && memTotal === 0)) && (
+                    <span className="nov-badge">{dict.hub.memNeedsSetup}</span>
+                  )}
                 {memStale > 0 && (
                   <span className="nov-badge is-network">
                     {dict.hub.staleMemBadge} {memStale}

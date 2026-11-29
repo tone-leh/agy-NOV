@@ -259,7 +259,16 @@ export interface NovFeedPaths {
   feedPath?: string;
 }
 
+export type NovModuleSetupState = 'off' | 'needs_setup' | 'ready';
+
+export interface NovFeedSimpleSummary {
+  enabled?: boolean;
+  setupState?: NovModuleSetupState;
+  [key: string]: unknown;
+}
+
 export interface NovFeedSummary {
+  review?: NovFeedSimpleSummary;
   guard?: {
     enabled?: boolean;
     blockedCount?: number;
@@ -272,6 +281,7 @@ export interface NovFeedSummary {
       reason: string;
       timestamp: string;
     };
+    setupState?: NovModuleSetupState;
     [key: string]: unknown;
   };
   spec?: {
@@ -284,6 +294,8 @@ export interface NovFeedSummary {
     doneTasks?: number;
     readyTasks?: number;
     totalSpecs?: number;
+    specsCount?: number;
+    setupState?: NovModuleSetupState;
     [key: string]: unknown;
   };
   verify?: {
@@ -297,8 +309,13 @@ export interface NovFeedSummary {
     blockedStops?: number;
     totalRuns?: number;
     dirtyFilesCount?: number;
+    enabledCommandsCount?: number;
+    setupState?: NovModuleSetupState;
     [key: string]: unknown;
   };
+  worktree?: NovFeedSimpleSummary;
+  studio?: NovFeedSimpleSummary;
+  canvas?: NovFeedSimpleSummary;
   mem?: {
     enabled?: boolean;
     totalMemories?: number;
@@ -307,8 +324,10 @@ export interface NovFeedSummary {
     pinned?: number;
     stale?: number;
     drifted?: number;
+    setupState?: NovModuleSetupState;
     [key: string]: unknown;
   };
+  ops?: NovFeedSimpleSummary;
   radar?: {
     enabled?: boolean;
     runningCount?: number;
@@ -322,6 +341,7 @@ export interface NovFeedSummary {
     stalled?: number;
     unread?: number;
     orphanSubagents?: number;
+    setupState?: NovModuleSetupState;
     [key: string]: unknown;
   };
   xray?: {
@@ -334,14 +354,17 @@ export interface NovFeedSummary {
     cacheHitRate?: number;
     estCostUsd?: number;
     todayCostUsd?: number;
+    setupState?: NovModuleSetupState;
     [key: string]: unknown;
   };
   turbo?: {
     enabled?: boolean;
+    autoRtk?: boolean;
     savedTokens?: number;
     totalSavedTokens?: number;
     avgCompressionRatio?: number;
     compactionCount?: number;
+    setupState?: NovModuleSetupState;
     [key: string]: unknown;
   };
   remote?: {
@@ -350,7 +373,7 @@ export interface NovFeedSummary {
     bindMode?: 'loopback' | 'lan' | 'public';
     configuredChannels?: number;
     enabledChannels?: number;
-    setupState?: 'off' | 'needs_setup' | 'ready';
+    setupState?: NovModuleSetupState;
     connectedClients?: number;
     pendingApprovals?: number;
     [key: string]: unknown;
@@ -583,7 +606,7 @@ export class NovBridge {
       return;
     }
 
-    const app = new McpApp({ name: 'agy-NOV', version: '1.3.1' }, {});
+    const app = new McpApp({ name: 'agy-NOV', version: '1.3.2' }, {});
     this.app = app;
 
     app.ontoolinput = (params) => {

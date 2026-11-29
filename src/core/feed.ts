@@ -24,11 +24,13 @@ import {
 } from './fs-safe.js';
 import { isPidAlive } from './process-safe.js';
 
-export const FEED_SNAPSHOT_VERSION = '1.3.1' as const;
+export const FEED_SNAPSHOT_VERSION = '1.3.2' as const;
 export const FEED_SNAPSHOT_FILENAME = 'feed-snapshot.json' as const;
 export const MAX_FEED_SNAPSHOT_BYTES = 64 * 1024;
 export const MAX_FEED_ALERTS = 6;
 const MAX_SOURCE_FILE_BYTES = 2 * 1024 * 1024;
+
+export type NovModuleSetupState = 'off' | 'needs_setup' | 'ready';
 
 export interface NovFeedPaths {
   configFile: 'config.json';
@@ -76,6 +78,7 @@ export interface NovFeedGuardSummary {
   snapshotCount?: number;
   latestSnapshotId?: string | null;
   lastEvent?: NovFeedGuardLastEvent;
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedSpecSummary {
@@ -87,6 +90,8 @@ export interface NovFeedSpecSummary {
   doneTasks: number;
   totalTasks: number;
   readyTasks: number;
+  specsCount?: number;
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedVerifySummary {
@@ -94,12 +99,15 @@ export interface NovFeedVerifySummary {
   enforceOnStop: boolean;
   lastStatus?: 'pass' | 'fail' | 'blocked' | 'idle';
   dirtyFilesCount: number;
+  enabledCommandsCount?: number;
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedMemSummary {
   enabled: boolean;
   totalMemories: number;
   staleCount: number;
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedRadarSummary {
@@ -108,6 +116,7 @@ export interface NovFeedRadarSummary {
   awaitingCount: number;
   stalledCount: number;
   unreadCount: number;
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedXraySummary {
@@ -115,10 +124,18 @@ export interface NovFeedXraySummary {
   activeModel: string | null;
   peakContextTokens: number;
   estimatedCostUsd: number;
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedTurboSummary {
   enabled: boolean;
+  autoRtk?: boolean;
+  setupState?: NovModuleSetupState;
+}
+
+export interface NovFeedSimpleSummary {
+  enabled: boolean;
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedRemoteSummary {
@@ -127,17 +144,22 @@ export interface NovFeedRemoteSummary {
   bindMode?: 'loopback' | 'lan' | 'public';
   configuredChannels?: number;
   enabledChannels?: number;
-  setupState?: 'off' | 'needs_setup' | 'ready';
+  setupState?: NovModuleSetupState;
 }
 
 export interface NovFeedSummary {
+  review: NovFeedSimpleSummary;
   guard: NovFeedGuardSummary;
-  spec: NovFeedSpecSummary;
-  verify: NovFeedVerifySummary;
-  mem: NovFeedMemSummary;
-  radar: NovFeedRadarSummary;
   xray: NovFeedXraySummary;
   turbo: NovFeedTurboSummary;
+  radar: NovFeedRadarSummary;
+  verify: NovFeedVerifySummary;
+  worktree: NovFeedSimpleSummary;
+  spec: NovFeedSpecSummary;
+  studio: NovFeedSimpleSummary;
+  canvas: NovFeedSimpleSummary;
+  mem: NovFeedMemSummary;
+  ops: NovFeedSimpleSummary;
   remote: NovFeedRemoteSummary;
 }
 
@@ -280,6 +302,7 @@ function extractGuardSummary(rootDataDir: string, enabled: boolean): ExtractedGu
         forceAskCount: 0,
         snapshotCount: 0,
         latestSnapshotId: null,
+        setupState: 'off',
       },
     };
   }
@@ -382,6 +405,7 @@ function extractGuardSummary(rootDataDir: string, enabled: boolean): ExtractedGu
       snapshotCount: snapshotsArr.length,
       latestSnapshotId,
       ...(lastEvent ? { lastEvent } : {}),
+      setupState: 'ready',
     },
     ...(lastDeniedReason ? { lastDeniedReason } : {}),
   };
@@ -398,6 +422,8 @@ function extractSpecSummary(rootDataDir: string, enabled: boolean): NovFeedSpecS
       doneTasks: 0,
       totalTasks: 0,
       readyTasks: 0,
+      specsCount: 0,
+      setupState: 'off',
     };
   }
   const state = asRecord(readSafeModuleJson(rootDataDir, 'spec', 'state.json'));
@@ -405,23 +431,31 @@ function extractSpecSummary(rootDataDir: string, enabled: boolean): NovFeedSpecS
     ? state.activeSpecId.trim()
     : null;
 
+  let specsCount = 0;
   let activeDoc: Record<string, unknown> | null = null;
-  if (activeId && Array.isArray(state?.specs)) {
-    for (const item of state.specs) {
-      const rec = asRecord(item);
-      if (rec && rec.id === activeId) {
-        activeDoc = rec;
-        break;
+  if (Array.isArray(state?.specs)) {
+    specsCount = state.specs.length;
+    if (activeId) {
+      for (const item of state.specs) {
+        const rec = asRecord(item);
+        if (rec && rec.id === activeId) {
+          activeDoc = rec;
+          break;
+        }
       }
     }
-  } else if (activeId) {
+  } else {
     const specsObj = asRecord(state?.specs);
     if (specsObj) {
-      activeDoc = asRecord(specsObj[activeId]);
+      specsCount = Object.keys(specsObj).length;
+      if (activeId) {
+        activeDoc = asRecord(specsObj[activeId]);
+      }
     }
   }
 
   if (!activeDoc) {
+    const effectiveSpecsCount = specsCount;
     return {
       enabled: true,
       activeSpecId: activeId ? redactFeedText(activeId, 64) : null,
@@ -431,6 +465,8 @@ function extractSpecSummary(rootDataDir: string, enabled: boolean): NovFeedSpecS
       doneTasks: 0,
       totalTasks: 0,
       readyTasks: 0,
+      specsCount: effectiveSpecsCount,
+      setupState: effectiveSpecsCount > 0 ? 'ready' : 'needs_setup',
     };
   }
 
@@ -462,6 +498,7 @@ function extractSpecSummary(rootDataDir: string, enabled: boolean): NovFeedSpecS
     ? redactFeedText(activeDoc.title, 100)
     : null;
 
+  const effectiveSpecsCount = Math.max(1, specsCount);
   return {
     enabled: true,
     activeSpecId: redactFeedText(String(activeDoc.id ?? activeId ?? ''), 64) || null,
@@ -471,6 +508,8 @@ function extractSpecSummary(rootDataDir: string, enabled: boolean): NovFeedSpecS
     doneTasks,
     totalTasks: tasks.length,
     readyTasks,
+    specsCount: effectiveSpecsCount,
+    setupState: 'ready',
   };
 }
 
@@ -481,11 +520,23 @@ function extractVerifySummary(rootDataDir: string, enabled: boolean): NovFeedVer
       enforceOnStop: false,
       lastStatus: 'idle',
       dirtyFilesCount: 0,
+      enabledCommandsCount: 0,
+      setupState: 'off',
     };
   }
   const state = asRecord(readSafeModuleJson(rootDataDir, 'verify', 'state.json'));
   const policy = asRecord(state?.policy);
   const enforceOnStop = typeof policy?.enforceOnStop === 'boolean' ? policy.enforceOnStop : false;
+  const rawCommands = Array.isArray(policy?.commands) ? policy.commands : [];
+  let enabledCommandsCount = 0;
+  for (const cmd of rawCommands) {
+    const rec = asRecord(cmd);
+    if (!rec) continue;
+    const exec = typeof rec.executable === 'string' ? rec.executable.trim() : '';
+    if (exec && rec.enabled !== false) {
+      enabledCommandsCount += 1;
+    }
+  }
 
   const evidenceRaw = Array.isArray(state?.evidence) ? state.evidence : [];
   let latest: Record<string, unknown> | null = null;
@@ -541,6 +592,8 @@ function extractVerifySummary(rootDataDir: string, enabled: boolean): NovFeedVer
     enforceOnStop,
     lastStatus,
     dirtyFilesCount: dirtySet.size,
+    enabledCommandsCount,
+    setupState: enabledCommandsCount > 0 ? 'ready' : 'needs_setup',
   };
 }
 
@@ -559,7 +612,7 @@ export function isMemoryRecordStale(rec: Record<string, unknown>): boolean {
 
 function extractMemSummary(rootDataDir: string, enabled: boolean): NovFeedMemSummary {
   if (!enabled) {
-    return { enabled: false, totalMemories: 0, staleCount: 0 };
+    return { enabled: false, totalMemories: 0, staleCount: 0, setupState: 'off' };
   }
   const raw = readSafeModuleJson(rootDataDir, 'mem', 'memories.json');
   const rawObj = asRecord(raw);
@@ -586,6 +639,7 @@ function extractMemSummary(rootDataDir: string, enabled: boolean): NovFeedMemSum
     enabled: true,
     totalMemories,
     staleCount,
+    setupState: totalMemories > 0 ? 'ready' : 'needs_setup',
   };
 }
 
@@ -597,6 +651,7 @@ function extractRadarSummary(rootDataDir: string, enabled: boolean): NovFeedRada
       awaitingCount: 0,
       stalledCount: 0,
       unreadCount: 0,
+      setupState: 'off',
     };
   }
   const capsule = asRecord(readSafeModuleJson(rootDataDir, 'radar', 'status-capsule.json'));
@@ -608,6 +663,7 @@ function extractRadarSummary(rootDataDir: string, enabled: boolean): NovFeedRada
       awaitingCount: toNonNegInt(counts.awaiting_approval ?? counts.awaiting),
       stalledCount: toNonNegInt(counts.stalled),
       unreadCount: toNonNegInt(counts.unread),
+      setupState: 'ready',
     };
   }
 
@@ -620,6 +676,7 @@ function extractRadarSummary(rootDataDir: string, enabled: boolean): NovFeedRada
     awaitingCount: sessions.filter((s) => s.status === 'awaiting_approval').length,
     stalledCount: sessions.filter((s) => s.status === 'stalled').length,
     unreadCount: sessions.filter((s) => s.unread === true).length,
+    setupState: 'ready',
   };
 }
 
@@ -630,6 +687,7 @@ function extractXraySummary(rootDataDir: string, enabled: boolean): NovFeedXrayS
       activeModel: null,
       peakContextTokens: 0,
       estimatedCostUsd: 0,
+      setupState: 'off',
     };
   }
   const live = asRecord(readSafeModuleJson(rootDataDir, 'xray', 'live-state.json'));
@@ -645,6 +703,26 @@ function extractXraySummary(rootDataDir: string, enabled: boolean): NovFeedXrayS
     activeModel: rawModel ? redactFeedText(rawModel, 80) : null,
     peakContextTokens: toNonNegInt(live?.peakContextTokens),
     estimatedCostUsd: toNonNegFloat(live?.estimatedCostUsd ?? live?.estimatedUsd),
+    setupState: 'ready',
+  };
+}
+
+function extractTurboSummary(rootDataDir: string, enabled: boolean): NovFeedTurboSummary {
+  if (!enabled) {
+    return { enabled: false, autoRtk: false, setupState: 'off' };
+  }
+  const prefs = asRecord(readSafeModuleJson(rootDataDir, 'turbo', 'prefs.json'));
+  return {
+    enabled: true,
+    autoRtk: prefs?.autoRtk === true,
+    setupState: 'ready',
+  };
+}
+
+function buildSimpleSummary(enabled: boolean): NovFeedSimpleSummary {
+  return {
+    enabled,
+    setupState: enabled ? 'ready' : 'off',
   };
 }
 
@@ -953,13 +1031,18 @@ export function buildFeedSnapshot(
 
   const guardExtracted = extractGuardSummary(rootDataDir, normalized.modules.guard);
   const summary: NovFeedSummary = {
+    review: buildSimpleSummary(normalized.modules.review),
     guard: guardExtracted.summary,
-    spec: extractSpecSummary(rootDataDir, normalized.modules.spec),
-    verify: extractVerifySummary(rootDataDir, normalized.modules.verify),
-    mem: extractMemSummary(rootDataDir, normalized.modules.mem),
-    radar: extractRadarSummary(rootDataDir, normalized.modules.radar),
     xray: extractXraySummary(rootDataDir, normalized.modules.xray),
-    turbo: { enabled: normalized.modules.turbo },
+    turbo: extractTurboSummary(rootDataDir, normalized.modules.turbo),
+    radar: extractRadarSummary(rootDataDir, normalized.modules.radar),
+    verify: extractVerifySummary(rootDataDir, normalized.modules.verify),
+    worktree: buildSimpleSummary(normalized.modules.worktree),
+    spec: extractSpecSummary(rootDataDir, normalized.modules.spec),
+    studio: buildSimpleSummary(normalized.modules.studio),
+    canvas: buildSimpleSummary(normalized.modules.canvas),
+    mem: extractMemSummary(rootDataDir, normalized.modules.mem),
+    ops: buildSimpleSummary(normalized.modules.ops),
     remote: extractRemoteSummaryReadOnly(
       rootDataDir,
       normalized.modules.remote,
@@ -1007,6 +1090,7 @@ export function buildDemoFeedSnapshot(
   const generatedAt = (options.now ?? new Date()).toISOString();
 
   const summary: NovFeedSummary = {
+    review: buildSimpleSummary(normalized.modules.review),
     guard: normalized.modules.guard
       ? {
           enabled: true,
@@ -1022,6 +1106,7 @@ export function buildDemoFeedSnapshot(
             reason: 'Blocked secret access to .env (demo preview)',
             timestamp: generatedAt,
           },
+          setupState: 'ready',
         }
       : {
           enabled: false,
@@ -1030,6 +1115,7 @@ export function buildDemoFeedSnapshot(
           forceAskCount: 0,
           snapshotCount: 0,
           latestSnapshotId: null,
+          setupState: 'off',
         },
     spec: normalized.modules.spec
       ? {
@@ -1041,6 +1127,8 @@ export function buildDemoFeedSnapshot(
           doneTasks: 3,
           totalTasks: 5,
           readyTasks: 1,
+          specsCount: 1,
+          setupState: 'ready',
         }
       : {
           enabled: false,
@@ -1051,6 +1139,8 @@ export function buildDemoFeedSnapshot(
           doneTasks: 0,
           totalTasks: 0,
           readyTasks: 0,
+          specsCount: 0,
+          setupState: 'off',
         },
     verify: normalized.modules.verify
       ? {
@@ -1058,20 +1148,29 @@ export function buildDemoFeedSnapshot(
           enforceOnStop: true,
           lastStatus: 'pass',
           dirtyFilesCount: 2,
+          enabledCommandsCount: 2,
+          setupState: 'ready',
         }
       : {
           enabled: false,
           enforceOnStop: false,
           lastStatus: 'idle',
           dirtyFilesCount: 0,
+          enabledCommandsCount: 0,
+          setupState: 'off',
         },
+    worktree: buildSimpleSummary(normalized.modules.worktree),
+    studio: buildSimpleSummary(normalized.modules.studio),
+    canvas: buildSimpleSummary(normalized.modules.canvas),
     mem: normalized.modules.mem
       ? {
           enabled: true,
           totalMemories: 6,
           staleCount: 1,
+          setupState: 'ready',
         }
-      : { enabled: false, totalMemories: 0, staleCount: 0 },
+      : { enabled: false, totalMemories: 0, staleCount: 0, setupState: 'off' },
+    ops: buildSimpleSummary(normalized.modules.ops),
     radar: normalized.modules.radar
       ? {
           enabled: true,
@@ -1079,6 +1178,7 @@ export function buildDemoFeedSnapshot(
           awaitingCount: 1,
           stalledCount: 0,
           unreadCount: 1,
+          setupState: 'ready',
         }
       : {
           enabled: false,
@@ -1086,6 +1186,7 @@ export function buildDemoFeedSnapshot(
           awaitingCount: 0,
           stalledCount: 0,
           unreadCount: 0,
+          setupState: 'off',
         },
     xray: normalized.modules.xray
       ? {
@@ -1093,14 +1194,18 @@ export function buildDemoFeedSnapshot(
           activeModel: 'gemini-2.5-pro',
           peakContextTokens: 64200,
           estimatedCostUsd: 0.42,
+          setupState: 'ready',
         }
       : {
           enabled: false,
           activeModel: null,
           peakContextTokens: 0,
           estimatedCostUsd: 0,
+          setupState: 'off',
         },
-    turbo: { enabled: normalized.modules.turbo },
+    turbo: normalized.modules.turbo
+      ? { enabled: true, autoRtk: false, setupState: 'ready' }
+      : { enabled: false, autoRtk: false, setupState: 'off' },
     remote: normalized.modules.remote
       ? (() => {
           const running = Boolean(options.remoteRunning);

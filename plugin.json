@@ -1,7 +1,7 @@
 {
   "name": "agy-nov",
   "displayName": "agy-NOV",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "100% native modular workbench for Antigravity 2.0 (Zero ASAR/CDP): 13 toggleable modules, Spec workflows, Secret Guard, Verify Gate & 8-language UI.",
   "logo": "assets/logo.svg",
   "author": {
@@ -11,7 +11,7 @@
   "homepage": "https://github.com/tone-leh/agy-NOV",
   "repository": "https://github.com/tone-leh/agy-NOV",
   "suggestedPrompts": [
-    "Open agy-NOV to pick a preset, switch the built-in 8-language UI, or toggle any of the 13 native superpowers",
+    "Open agy-NOV to pick a preset, switch the built-in 8-language UI, or toggle any of the 13 native modules",
     "Enable Spec Flow & Verify Gate in agy-NOV to enforce Spec-first planning and Stop-hook verification checks",
     "Use Workspace Studio and Ops Budget Doctor in agy-NOV to inspect local SQLite/CSV/DOCX/PDF files and audit 24KB rule bloat or 100-tool limits"
   ]

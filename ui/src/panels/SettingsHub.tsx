@@ -76,6 +76,7 @@ interface VerifyDrawerData {
     autoRunOnStop: boolean;
     blockEmptyWrites: boolean;
     maxConsecutiveBlocks: number;
+    commands?: Array<{ id?: string; executable?: string; enabled?: boolean }>;
   };
   stats?: {
     totalRuns?: number;
@@ -1291,80 +1292,161 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
           </div>
         )}
 
-        {modId === 'verify' && verifyData && (
-          <div className="nov-drawer-grid">
-            <div className="nov-drawer-toggle-row">
-              <span>{dict.panels.verify.enforceOnStop}</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={verifyData.policy.enforceOnStop}
-                className="nov-switch"
-                disabled={drawerSaving}
-                onClick={() =>
-                  void updateVerifyPolicy({ enforceOnStop: !verifyData.policy.enforceOnStop })
-                }
-              >
-                <span className="nov-switch-thumb" />
-              </button>
-            </div>
+        {modId === 'verify' && verifyData && (() => {
+          const enabledCommandsCount = (verifyData.policy.commands ?? []).filter(
+            (cmd) => cmd.enabled !== false && (cmd.executable ?? '').trim().length > 0,
+          ).length;
+          return (
+            <div className="nov-drawer-stack">
+              <div className="nov-card-tags">
+                <span
+                  className={`nov-badge ${enabledCommandsCount > 0 ? 'is-offline' : 'is-network'}`}
+                >
+                  {t(sh.verifyEnabledCountBadge, { n: enabledCommandsCount })}
+                </span>
+              </div>
+              {enabledCommandsCount === 0 && (
+                <div className="nov-setup-callout is-warn">
+                  <div className="nov-setup-callout-text">{sh.verifyNeedsSetupHint}</div>
+                  <div className="nov-setup-callout-actions">
+                    <button
+                      type="button"
+                      className="nov-p-btn is-primary"
+                      onClick={() => onOpenModule('verify')}
+                    >
+                      {sh.verifyOpenGuideBtn}
+                    </button>
+                  </div>
+                </div>
+              )}
+              <div className="nov-drawer-grid">
+                <div className="nov-drawer-toggle-row">
+                  <span>{dict.panels.verify.enforceOnStop}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={verifyData.policy.enforceOnStop}
+                    className="nov-switch"
+                    disabled={drawerSaving}
+                    onClick={() =>
+                      void updateVerifyPolicy({ enforceOnStop: !verifyData.policy.enforceOnStop })
+                    }
+                  >
+                    <span className="nov-switch-thumb" />
+                  </button>
+                </div>
 
-            <div className="nov-drawer-toggle-row">
-              <span>{dict.panels.verify.autoRunOnStop}</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={verifyData.policy.autoRunOnStop}
-                className="nov-switch"
-                disabled={drawerSaving}
-                onClick={() =>
-                  void updateVerifyPolicy({ autoRunOnStop: !verifyData.policy.autoRunOnStop })
-                }
-              >
-                <span className="nov-switch-thumb" />
-              </button>
-            </div>
+                <div className="nov-drawer-toggle-row">
+                  <span>{dict.panels.verify.autoRunOnStop}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={verifyData.policy.autoRunOnStop}
+                    className="nov-switch"
+                    disabled={drawerSaving}
+                    onClick={() =>
+                      void updateVerifyPolicy({ autoRunOnStop: !verifyData.policy.autoRunOnStop })
+                    }
+                  >
+                    <span className="nov-switch-thumb" />
+                  </button>
+                </div>
 
-            <div className="nov-drawer-toggle-row">
-              <span>{dict.panels.verify.blockEmptyWrites}</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={verifyData.policy.blockEmptyWrites}
-                className="nov-switch"
-                disabled={drawerSaving}
-                onClick={() =>
-                  void updateVerifyPolicy({
-                    blockEmptyWrites: !verifyData.policy.blockEmptyWrites,
-                  })
-                }
-              >
-                <span className="nov-switch-thumb" />
-              </button>
-            </div>
+                <div className="nov-drawer-toggle-row">
+                  <span>{dict.panels.verify.blockEmptyWrites}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={verifyData.policy.blockEmptyWrites}
+                    className="nov-switch"
+                    disabled={drawerSaving}
+                    onClick={() =>
+                      void updateVerifyPolicy({
+                        blockEmptyWrites: !verifyData.policy.blockEmptyWrites,
+                      })
+                    }
+                  >
+                    <span className="nov-switch-thumb" />
+                  </button>
+                </div>
 
-            <label className="nov-drawer-field">
-              <span>{dict.panels.verify.maxBlocks} (1–10)</span>
-              <input
-                type="number"
-                className="nov-p-input"
-                min={1}
-                max={10}
-                value={verifyData.policy.maxConsecutiveBlocks}
-                disabled={drawerSaving}
-                onChange={(e) => {
-                  const val = Math.max(1, Math.min(10, Math.floor(Number(e.target.value) || 1)));
-                  void updateVerifyPolicy({ maxConsecutiveBlocks: val });
-                }}
-              />
-            </label>
-          </div>
-        )}
+                <label className="nov-drawer-field">
+                  <span>{dict.panels.verify.maxBlocks} (1–10)</span>
+                  <input
+                    type="number"
+                    className="nov-p-input"
+                    min={1}
+                    max={10}
+                    value={verifyData.policy.maxConsecutiveBlocks}
+                    disabled={drawerSaving}
+                    onChange={(e) => {
+                      const val = Math.max(1, Math.min(10, Math.floor(Number(e.target.value) || 1)));
+                      void updateVerifyPolicy({ maxConsecutiveBlocks: val });
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+          );
+        })()}
 
         {modId === 'spec' && specData && (
           <div className="nov-drawer-stack">
             {!specData.activeSpec ? (
-              <div className="nov-muted">{dict.panels.spec.emptySpecs}</div>
+              (specData.specs?.length ?? 0) === 0 ? (
+                <div className="nov-setup-callout">
+                  <div className="nov-setup-callout-text">{sh.specNeedsSetupHint}</div>
+                  <div className="nov-setup-callout-actions">
+                    <button
+                      type="button"
+                      className="nov-p-btn is-primary"
+                      onClick={() => {
+                        const text = dict.panels.spec.aiDraftPromptText;
+                        const copyLegacy = (): boolean => {
+                          try {
+                            const textarea = document.createElement('textarea');
+                            textarea.value = text;
+                            textarea.style.position = 'fixed';
+                            textarea.style.opacity = '0';
+                            document.body.appendChild(textarea);
+                            textarea.select();
+                            const ok = document.execCommand('copy');
+                            document.body.removeChild(textarea);
+                            return ok;
+                          } catch {
+                            return false;
+                          }
+                        };
+                        if (navigator.clipboard?.writeText) {
+                          void navigator.clipboard
+                            .writeText(text)
+                            .then(() => onNotify?.(dict.common.toastPromptCopied))
+                            .catch(() =>
+                              onNotify?.(copyLegacy() ? dict.common.toastPromptCopied : text),
+                            );
+                        } else {
+                          onNotify?.(copyLegacy() ? dict.common.toastPromptCopied : text);
+                        }
+                      }}
+                    >
+                      {sh.specCopyPromptBtn}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="nov-setup-callout">
+                  <div className="nov-setup-callout-text">{dict.modules.spec.setupHint}</div>
+                  <div className="nov-setup-callout-actions">
+                    <button
+                      type="button"
+                      className="nov-p-btn is-primary"
+                      onClick={() => onOpenModule('spec')}
+                    >
+                      {sh.openFullPanelBtn}
+                    </button>
+                  </div>
+                </div>
+              )
             ) : (
               <>
                 <div className="nov-p-row">
@@ -1638,6 +1720,17 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
                   </span>
                 )}
             </div>
+            {modId === 'mem' &&
+              (feedSummary.mem?.totalMemories ?? feedSummary.mem?.total ?? 0) === 0 && (
+                <div className="nov-setup-callout">
+                  <div className="nov-setup-callout-text">{sh.memNeedsSetupHint}</div>
+                </div>
+              )}
+            {modId === 'worktree' && (
+              <div className="nov-setup-callout">
+                <div className="nov-setup-callout-text">{sh.worktreeDrawerHint}</div>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -46,6 +46,27 @@ export interface SpecCreateModalProps {
   onUpdateDraftTaskTitle: (id: string, title: string) => void;
   onToggleDraftDep: (taskId: string, depId: string) => void;
   onCreateSpec: () => Promise<void>;
+  onApplyStarter?: (kind: 'feature' | 'change') => void;
+}
+
+export type SpecStarterKind = 'feature' | 'change';
+
+/**
+ * Guards non-empty Spec drafts against accidental one-click replacement by requiring
+ * a second confirmation click on the same starter template button.
+ */
+export function resolveSpecStarterAction(
+  hasDraftContent: boolean,
+  pendingStarter: SpecStarterKind | null,
+  clicked: SpecStarterKind,
+): { nextPending: SpecStarterKind | null; shouldApply: boolean } {
+  if (!hasDraftContent) {
+    return { nextPending: null, shouldApply: true };
+  }
+  if (pendingStarter !== clicked) {
+    return { nextPending: clicked, shouldApply: false };
+  }
+  return { nextPending: null, shouldApply: true };
 }
 
 export const SpecCreateModal: React.FC<SpecCreateModalProps> = ({
@@ -83,13 +104,78 @@ export const SpecCreateModal: React.FC<SpecCreateModalProps> = ({
   onUpdateDraftTaskTitle,
   onToggleDraftDep,
   onCreateSpec,
+  onApplyStarter,
 }) => {
   const { dict } = useNovI18n();
   const sDict = dict.panels.spec;
+  const [pendingStarter, setPendingStarter] = React.useState<'feature' | 'change' | null>(null);
+  const hasDraftContent = Boolean(
+    draftTitle.trim() ||
+      draftGoal.trim() ||
+      draftPlanMarkdown.trim() ||
+      draftAcceptance.trim() ||
+      draftDeltas.length > 0 ||
+      draftTasks.length > 0,
+  );
+
+  const handleStarterClick = (kind: SpecStarterKind) => {
+    if (!onApplyStarter) return;
+    const { nextPending, shouldApply } = resolveSpecStarterAction(
+      hasDraftContent,
+      pendingStarter,
+      kind,
+    );
+    setPendingStarter(nextPending);
+    if (shouldApply) {
+      onApplyStarter(kind);
+    }
+  };
 
   return (
     <section className="nov-p-card">
       <h3 className="nov-card-title">{actions.tabCreateDelta}</h3>
+
+      {onApplyStarter && (
+        <div
+          className="nov-onboard-actions"
+          style={{
+            padding: '7px 10px',
+            background: 'var(--nov-bg-0)',
+            border: '1px solid var(--nov-border)',
+            borderRadius: '8px',
+          }}
+        >
+          <span style={{ fontSize: '12px', color: 'var(--nov-text-1)', fontWeight: 600 }}>
+            {sDict.starterTemplatesLabel}
+          </span>
+          <button
+            type="button"
+            className={`nov-p-btn ${pendingStarter === 'feature' ? 'is-danger' : ''}`}
+            disabled={isBusy}
+            onClick={() => handleStarterClick('feature')}
+          >
+            {pendingStarter === 'feature' ? `✓ ${sDict.starterFeatureBtn}` : sDict.starterFeatureBtn}
+          </button>
+          <button
+            type="button"
+            className={`nov-p-btn ${pendingStarter === 'change' ? 'is-danger' : ''}`}
+            disabled={isBusy}
+            onClick={() => handleStarterClick('change')}
+          >
+            {pendingStarter === 'change' ? `✓ ${sDict.starterChangeBtn}` : sDict.starterChangeBtn}
+          </button>
+          {pendingStarter && (
+            <button
+              type="button"
+              className="nov-p-btn"
+              disabled={isBusy}
+              onClick={() => setPendingStarter(null)}
+            >
+              {dict.common.cancel}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Full Spec vs Brownfield Delta Spec selector */}
       <div style={SPEC_STYLES.modeGrid}>

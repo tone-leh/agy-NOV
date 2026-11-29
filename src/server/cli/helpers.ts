@@ -12,7 +12,7 @@ import {
   PRESET_IDS,
 } from '../../core/config.js';
 
-export const CLI_VERSION = '1.3.1';
+export const CLI_VERSION = '1.3.2';
 export const MAX_READ_JSON_BYTES = 2 * 1024 * 1024; // 2 MiB hard cap for silent read-only JSON loading
 
 export const CLI_VALUE_FLAGS: ReadonlySet<string> = new Set([
@@ -65,7 +65,7 @@ export function extractCliPositionals(
 }
 
 export function printHelp(): void {
-  console.log(`agy-NOV CLI (v${CLI_VERSION}) — The 100% Native Modular Super-Workbench for Antigravity 2.0
+  console.log(`agy-NOV CLI (v${CLI_VERSION}) — The 100% Native Modular Workbench for Antigravity 2.0
 
 Usage:
   agy-nov status [--data-dir=<dir>]                                                   Show enabled modules, preset, UI language & token footprint

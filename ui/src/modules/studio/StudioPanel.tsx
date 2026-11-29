@@ -1396,9 +1396,20 @@ export const StudioPanel: React.FC<NovModulePanelProps> = ({
           </div>
 
           {sources.length === 0 ? (
-            <p style={{ margin: 0, fontSize: '12px', color: 'var(--nov-text-2)' }}>
-              {sDict.emptySources}
-            </p>
+            <div className="nov-setup-callout">
+              <div className="nov-setup-callout-text">{sDict.emptySourcesHint}</div>
+              {tab !== 'http' && (
+                <div className="nov-setup-callout-actions">
+                  <button
+                    type="button"
+                    className="nov-p-btn is-primary"
+                    onClick={() => setTab('http')}
+                  >
+                    {sDict.switchToHttpBtn}
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <div
               style={{
@@ -1456,6 +1467,32 @@ export const StudioPanel: React.FC<NovModulePanelProps> = ({
             </div>
           )}
         </div>
+
+        {sources.length === 0 && !dataResult && !docResult && !openApiSpec && (
+          <div className="nov-onboard-steps">
+            <div className="nov-onboard-step">
+              <div className="nov-onboard-step-head">
+                <span className="nov-onboard-num">1</span>
+                <span className="nov-onboard-step-title">{sDict.tabData}</span>
+              </div>
+              <p className="nov-onboard-step-desc">{sDict.guideStep1Desc}</p>
+            </div>
+            <div className="nov-onboard-step">
+              <div className="nov-onboard-step-head">
+                <span className="nov-onboard-num">2</span>
+                <span className="nov-onboard-step-title">{sDict.tabDocs}</span>
+              </div>
+              <p className="nov-onboard-step-desc">{sDict.guideStep2Desc}</p>
+            </div>
+            <div className="nov-onboard-step">
+              <div className="nov-onboard-step-head">
+                <span className="nov-onboard-num">3</span>
+                <span className="nov-onboard-step-title">{sDict.tabHttp}</span>
+              </div>
+              <p className="nov-onboard-step-desc">{sDict.guideStep3Desc}</p>
+            </div>
+          </div>
+        )}
 
         <div className="nov-p-tabs">
           <button
@@ -1777,6 +1814,12 @@ export const StudioPanel: React.FC<NovModulePanelProps> = ({
             />
           </div>
 
+          {!dataResult && (
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--nov-text-2)' }}>
+              {sDict.dataIdleHint}
+            </p>
+          )}
+
           {dataResult && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div className="nov-p-row">
@@ -1992,6 +2035,12 @@ export const StudioPanel: React.FC<NovModulePanelProps> = ({
               {busyAction === 'inspect:doc' ? dict.common.loading : sDict.inspectBtn}
             </button>
           </div>
+
+          {!docResult && (
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--nov-text-2)' }}>
+              {sDict.docsIdleHint}
+            </p>
+          )}
 
           {docResult && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -2627,6 +2676,12 @@ export const StudioPanel: React.FC<NovModulePanelProps> = ({
               onChange={(e) => setHttpBodyText(e.target.value)}
             />
           </div>
+
+          {!httpResult && (
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--nov-text-2)' }}>
+              {sDict.httpIdleHint}
+            </p>
+          )}
 
           {httpResult && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

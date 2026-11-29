@@ -212,9 +212,12 @@ export const WorktreePanel: React.FC<NovModulePanelProps> = ({
       const copiedCount = Array.isArray(res.includedFiles) ? res.includedFiles.length : 0;
       const blockedCount = Array.isArray(res.skippedSensitive) ? res.skippedSensitive.length : 0;
       if (copiedCount > 0 || blockedCount > 0) {
-        setLastIncludeNote(
-          `.worktreeinclude: copied ${copiedCount} file(s)${blockedCount > 0 ? `, blocked ${blockedCount} sensitive path(s)` : ''}.`,
-        );
+        const base = t(wDict.includeResultNote, { copied: copiedCount });
+        const suffix =
+          blockedCount > 0
+            ? t(wDict.includeResultBlockedSuffix, { blocked: blockedCount })
+            : '';
+        setLastIncludeNote(`${base}${suffix}`);
       }
       if (res.warning) {
         setCreateWarning(res.warning);
@@ -398,8 +401,55 @@ export const WorktreePanel: React.FC<NovModulePanelProps> = ({
         </section>
       ) : (
         <>
+          {worktrees.length <= 1 && (
+            <section className="nov-onboard-card">
+              <div className="nov-p-row">
+                <h3 className="nov-onboard-title">{wDict.guideTitle}</h3>
+              </div>
+              <div className="nov-onboard-steps">
+                <div className="nov-onboard-step">
+                  <div className="nov-onboard-step-head">
+                    <span className="nov-onboard-num">1</span>
+                    <span className="nov-onboard-step-title">{wDict.guideStep1Title}</span>
+                  </div>
+                  <p className="nov-onboard-step-desc">{wDict.guideStep1Desc}</p>
+                </div>
+                <div className="nov-onboard-step">
+                  <div className="nov-onboard-step-head">
+                    <span className="nov-onboard-num">2</span>
+                    <span className="nov-onboard-step-title">{wDict.guideStep2Title}</span>
+                  </div>
+                  <p className="nov-onboard-step-desc">{wDict.guideStep2Desc}</p>
+                </div>
+                <div className="nov-onboard-step">
+                  <div className="nov-onboard-step-head">
+                    <span className="nov-onboard-num">3</span>
+                    <span className="nov-onboard-step-title">{wDict.guideStep3Title}</span>
+                  </div>
+                  <p className="nov-onboard-step-desc">{wDict.guideStep3Desc}</p>
+                </div>
+              </div>
+            </section>
+          )}
+
           <section className="nov-p-card">
             <h3 className="nov-card-title">{wDict.createTitle}</h3>
+            <div className="nov-onboard-actions">
+              <span style={{ fontSize: '11.5px', color: 'var(--nov-text-2)' }}>
+                {wDict.quickBranchLabel}
+              </span>
+              {(['feat/', 'fix/', 'refactor/'] as const).map((prefix) => (
+                <button
+                  key={prefix}
+                  type="button"
+                  className="nov-cat-pill"
+                  disabled={isBusy}
+                  onClick={() => setBranch((prev) => (prev.startsWith(prefix) ? prev : `${prefix}${prev.replace(/^(feat|fix|refactor)\//, '')}`))}
+                >
+                  {prefix}
+                </button>
+              ))}
+            </div>
             <div
               style={{
                 display: 'grid',
@@ -461,7 +511,7 @@ export const WorktreePanel: React.FC<NovModulePanelProps> = ({
                     <span className="nov-switch-thumb" />
                   </button>
                   <span style={{ fontSize: '12px', color: 'var(--nov-text-1)' }}>
-                    Apply <code>.worktreeinclude</code> whitelist
+                    {wDict.applyIncludeLabel}
                   </span>
                 </div>
               </div>
@@ -486,10 +536,10 @@ export const WorktreePanel: React.FC<NovModulePanelProps> = ({
                 <div className="nov-p-row">
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
                     <strong style={{ fontSize: '12px' }}>
-                      <code>.worktreeinclude</code> Preview
+                      {wDict.includePreviewTitle}
                     </strong>
                     <span className="nov-badge is-offline">
-                      {includePreview.eligibleFiles.length} eligible
+                      {t(wDict.includeEligibleBadge, { n: includePreview.eligibleFiles.length })}
                     </span>
                     {includePreview.skippedSensitive.length > 0 && (
                       <span
@@ -500,12 +550,12 @@ export const WorktreePanel: React.FC<NovModulePanelProps> = ({
                           borderColor: 'var(--nov-danger)',
                         }}
                       >
-                        {includePreview.skippedSensitive.length} sensitive blocked
+                        {t(wDict.includeBlockedBadge, { n: includePreview.skippedSensitive.length })}
                       </span>
                     )}
                     {includePreview.skippedInvalid.length > 0 && (
                       <span className="nov-badge is-network">
-                        {includePreview.skippedInvalid.length} invalid skipped
+                        {t(wDict.includeSkippedBadge, { n: includePreview.skippedInvalid.length })}
                       </span>
                     )}
                   </div>
@@ -537,7 +587,7 @@ export const WorktreePanel: React.FC<NovModulePanelProps> = ({
                 {includePreview.skippedSensitive.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
                     <span style={{ fontSize: '11.5px', color: 'var(--nov-danger)', fontWeight: 600 }}>
-                      Blocked (secret policy):
+                      {wDict.includeBlockedLabel}
                     </span>
                     {includePreview.skippedSensitive.map((item, idx) => (
                       <code
@@ -560,7 +610,7 @@ export const WorktreePanel: React.FC<NovModulePanelProps> = ({
                 {includePreview.skippedInvalid.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
                     <span style={{ fontSize: '11.5px', color: 'var(--nov-warn)' }}>
-                      Skipped (invalid):
+                      {wDict.includeSkippedLabel}
                     </span>
                     {includePreview.skippedInvalid.map((item, idx) => (
                       <code
