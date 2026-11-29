@@ -12,7 +12,6 @@ import {
 import {
   appendAuditEvent,
   capturePreEditSnapshot,
-  deriveTurnKey,
   loadPolicy,
   resolveRealPathWithMissingTail,
 } from './store.js';
@@ -104,10 +103,6 @@ export function handleGuardPreToolHook(
   if (policy.enabled && policy.autoSnapshotBeforeEdit && isMutatingFileToolName(toolName) && targetPath) {
     try {
       const resolvedPath = path.isAbsolute(targetPath) ? targetPath : path.resolve(workspaceRoot, targetPath);
-      const turnKey = deriveTurnKey(moduleDataDir, {
-        conversationId: payload.conversationId,
-        stepIdx: payload.stepIdx,
-      });
       capturePreEditSnapshot({
         dataDir: moduleDataDir,
         filePath: resolvedPath,
@@ -115,7 +110,7 @@ export function handleGuardPreToolHook(
         reason: `Automatic pre-edit snapshot before ${toolName}`,
         policy,
         workspaceRoot,
-        turnKey,
+        autoTurnKey: true,
         conversationId: payload.conversationId,
         stepIdx: payload.stepIdx,
       });

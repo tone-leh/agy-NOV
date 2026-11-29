@@ -18,10 +18,15 @@ All notable changes to **agy-NOV** will be documented in this file.
     - `review`, `guard`, `xray`, `radar`, `worktree`, `studio`, `canvas`, and `ops` return `{ enabled, ...setupState: enabled ? 'ready' : 'off' }` with zero extra disk scanning.
   - Updated `test/v130-ux-qr-onboarding.test.ts`, `test/nov-integration.test.ts`, and added `test/v132-module-onboarding-feed.test.ts` covering all 13 `setupState` transitions, zero-write missing-`dataDir` checks with full modules enabled, live MCP checks, and behavioral tests for `mergeDetectedVerifyCommands` and `resolveSpecStarterAction` (**113 suites / 319 tests** green).
 
+### Fixed
+- **Cross-Process File Lock & Guard Windows NTFS Contention Hardening (`core`, `guard`):**
+  - Hardened `withFileLockSync` (`src/core/fs-safe.ts`) against Windows NTFS `STATUS_DELETE_PENDING` / AV-scan transient `EPERM` / `EBUSY` / `EACCES` errors across entry `lstatSync`, `openSync('wx')`, and in-loop `lstatSync` (eliminating early best-effort unlocked fallback after 6 retries), added PID-jittered backoff, increased default lock timeout to `4000ms`, and extended `unlinkFileWithWinRetry` & `safeReadJsonReadOnly` bounded Windows NTFS retries.
+  - Moved automatic pre-edit `turnKey` derivation (`autoTurnKey: true` in `src/modules/guard/hook.ts` / `deriveTurnKeyFromRecords` inside `capturePreEditSnapshot` in `src/modules/guard/store.ts`) inside `snapshots.json.lock` and reused `safeReadJsonReadOnly` for Guard JSON reads to eliminate unlocked read/rename contention under 8-process hook storms.
+
 ### Changed
 - **Plain-Language Metadata & Bundle Measurements (`package.json`, `plugin.json`, `docs`):**
   - Replaced remaining marketing/jargon phrasing in `package.json`, `plugin.json`, CLI help text, `llms.txt`, `docs/llms-install.md`, `skills/agy-nov/SKILL.md`, and all 8 localized READMEs with plain product language.
-  - Measured minified `v1.3.2` bundles: `dist/server.cjs` **`1,629.0 KB`** (`~1.59 MiB`), `dist/hook.cjs` **`233.2 KB`**, `dist/cli.cjs` **`212.6 KB`**, `dist/ui/app.html` **`1,519.3 KB`** (`~1.48 MiB`, **871 core dictionary keys × 8 locales** across **25 UI components**), `skills/agy-nov/SKILL.md` **`9.5 KB`**, `sidecars/audit-sidecar.mjs` **`6.2 KB`**, `sidecars/README.md` **`4.2 KB`**.
+  - Measured minified `v1.3.2` bundles: `dist/server.cjs` **`1,631.3 KB`** (`~1.59 MiB`), `dist/hook.cjs` **`234.4 KB`**, `dist/cli.cjs` **`212.6 KB`**, `dist/ui/app.html` **`1,519.3 KB`** (`~1.48 MiB`, **871 core dictionary keys × 8 locales** across **25 UI components**), `skills/agy-nov/SKILL.md` **`9.5 KB`**, `sidecars/audit-sidecar.mjs` **`6.2 KB`**, `sidecars/README.md` **`4.2 KB`**.
 
 ## [1.3.1] - 2026-11-29
 

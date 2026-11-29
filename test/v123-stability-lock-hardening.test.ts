@@ -120,9 +120,48 @@ describe('v1.2.3 Cross-Process File Lock, Gate Integrity & Multi-Process Concurr
       const orphanBlobs = blobFiles.filter((name) => !referencedHashes.has(name.replace(/\.blob$/, '')));
 
       assert.equal(snaps.length, 8, 'All 8 parallel Guard snapshots must persist without lost updates');
+      assert.equal(
+        snaps.every((s) => typeof s.turnKey === 'string' && s.turnKey.startsWith('turn:conv-par-')),
+        true,
+        'All parallel snapshots must receive an atomic autoTurnKey inside the file lock',
+      );
       assert.equal(orphanBlobs.length, 0, 'Zero orphan blobs must remain after 8-way parallel snapshots');
       assert.equal(audits.length, 8, 'All 8 parallel Guard audit entries must persist');
       assert.equal(Object.keys(board.sessions).length, 8, 'All 8 parallel Radar sessions must persist');
+
+      // 4) Same-conversation concurrent hook writes share the same turnKey atomically inside snapshots.json.lock
+      const sameA = path.join(ws, 'same-turn-a.ts');
+      const sameB = path.join(ws, 'same-turn-b.ts');
+      fs.writeFileSync(sameA, 'export const same = "a";\n', 'utf8');
+      fs.writeFileSync(sameB, 'export const same = "b";\n', 'utf8');
+      await Promise.all([
+        runHookProc({
+          hookEventName: 'PreToolUse',
+          conversationId: 'conv-same-turn',
+          workspacePaths: [ws],
+          toolCall: { name: 'write_file', args: { Path: sameA, Content: 'export const same = "a2";\n' } },
+        }),
+        runHookProc({
+          hookEventName: 'PreToolUse',
+          conversationId: 'conv-same-turn',
+          workspacePaths: [ws],
+          toolCall: { name: 'write_file', args: { Path: sameB, Content: 'export const same = "b2";\n' } },
+        }),
+      ]);
+      const snapsAfterSameTurn = loadSnapshots(guardDir);
+      const sameTurnSnaps = snapsAfterSameTurn.filter((s) => s.conversationId === 'conv-same-turn');
+      assert.equal(sameTurnSnaps.length, 2, 'Both concurrent same-conversation snapshots must persist');
+      assert.equal(
+        typeof sameTurnSnaps[0]?.turnKey === 'string' &&
+          sameTurnSnaps[0].turnKey.startsWith('turn:conv-same-turn:'),
+        true,
+        'Same-conversation snapshot must persist an explicit non-empty turnKey',
+      );
+      assert.equal(
+        sameTurnSnaps[0]?.turnKey,
+        sameTurnSnaps[1]?.turnKey,
+        'Concurrent hooks in the same conversation must resolve the exact same turnKey inside the lock',
+      );
     });
   });
 

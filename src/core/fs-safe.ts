@@ -309,27 +309,58 @@ export function atomicWriteJson(
 }
 
 /**
- * Strictly read-only JSON reader with byte cap and symlink refusal.
- * Never creates directories or files and returns `null` on missing/oversized/malformed files.
+ * Strictly read-only JSON reader with byte cap, symlink refusal, and bounded Windows NTFS
+ * transient lock retries (`EPERM` / `EBUSY` / `EACCES`). Never creates directories or files
+ * and returns `null` on missing (`ENOENT`/`ENOTDIR`) or malformed JSON files; by default
+ * swallows transient I/O errors unless `options.throwOnIoError` is true.
  */
-export function safeReadJsonReadOnly(filePath: string, maxBytes = 2 * 1024 * 1024): unknown | null {
-  try {
-    const st = fs.lstatSync(filePath);
-    if (st.isSymbolicLink() || !st.isFile() || st.size > maxBytes) {
+export function safeReadJsonReadOnly(
+  filePath: string,
+  maxBytes = 2 * 1024 * 1024,
+  options?: { throwOnIoError?: boolean },
+): unknown | null {
+  const retryDelays = process.platform === 'win32' ? [5, 15, 30] : [];
+  for (let attempt = 0; attempt <= retryDelays.length; attempt += 1) {
+    try {
+      const st = fs.lstatSync(filePath);
+      if (st.isSymbolicLink() || !st.isFile() || st.size > maxBytes) {
+        if (options?.throwOnIoError) {
+          throw new Error(`Refused unsafe or oversized JSON file: ${path.basename(filePath)}`);
+        }
+        return null;
+      }
+      try {
+        return JSON.parse(fs.readFileSync(filePath, 'utf8')) as unknown;
+      } catch (readErr) {
+        if (readErr instanceof SyntaxError) {
+          return null;
+        }
+        throw readErr;
+      }
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException | undefined)?.code ?? '';
+      if (code === 'ENOENT' || code === 'ENOTDIR') {
+        return null;
+      }
+      if (attempt < retryDelays.length && RETRYABLE_WIN_RENAME_CODES.has(code)) {
+        syncSleepMs(retryDelays[attempt]);
+        continue;
+      }
+      if (options?.throwOnIoError) {
+        throw err;
+      }
       return null;
     }
-    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as unknown;
-  } catch {
-    return null;
   }
+  return null;
 }
 
-const DEFAULT_FILE_LOCK_TIMEOUT_MS = 1500;
+const DEFAULT_FILE_LOCK_TIMEOUT_MS = 4000;
 const DEFAULT_FILE_LOCK_STALE_MS = 15_000;
 const MAX_LOCK_FILE_READ_BYTES = 4096;
 
 export interface FileLockOptions {
-  /** Max total milliseconds to wait on lock contention before best-effort fallback (default 1500ms). */
+  /** Max total milliseconds to wait on lock contention before best-effort fallback (default 4000ms). */
   timeoutMs?: number;
   /** Lock age threshold (ms) after which an existing lock file is considered stale and reclaimed (default 15000ms). */
   staleMs?: number;
@@ -355,6 +386,7 @@ function isLockPidAlive(pid: number): boolean {
 function readLockHolderMetadata(
   lockPath: string,
   size: number,
+  throwOnTransientWinIo = false,
 ): { pid?: number; ts?: number; id?: string } | null {
   if (size <= 0 || size > MAX_LOCK_FILE_READ_BYTES) {
     return null;
@@ -379,34 +411,65 @@ function readLockHolderMetadata(
         ? rec.id
         : undefined;
     return { pid, ts, id };
-  } catch {
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException | undefined)?.code;
+    if (
+      throwOnTransientWinIo &&
+      process.platform === 'win32' &&
+      code &&
+      RETRYABLE_WIN_RENAME_CODES.has(code)
+    ) {
+      throw err;
+    }
     return null;
   }
 }
 
-function unlinkFileWithWinRetry(filePath: string): void {
-  const maxAttempts = process.platform === 'win32' ? 6 : 1;
-  for (let i = 0; i < maxAttempts; i += 1) {
+function isSameLockStatIdentity(a: fs.Stats, b: fs.Stats): boolean {
+  return a.ino !== 0 && b.ino !== 0
+    ? a.ino === b.ino && a.mtimeMs === b.mtimeMs
+    : a.mtimeMs === b.mtimeMs && a.size === b.size;
+}
+
+/**
+ * Unlinks `filePath` only while `isMatch(lstatSync(filePath))` remains true, re-verifying
+ * ownership/identity immediately before every Windows transient retry (`EPERM`/`EBUSY`/`EACCES`)
+ * so retries never unlink a freshly acquired lock after takeover.
+ */
+function unlinkFileIfMatchesWithWinRetry(
+  filePath: string,
+  isMatch: (st: fs.Stats) => boolean,
+): boolean {
+  const delays = process.platform === 'win32' ? [5, 10, 15, 25, 40, 60, 85] : [0];
+  for (let i = 0; i < delays.length; i += 1) {
     try {
+      const st = fs.lstatSync(filePath);
+      if (st.isSymbolicLink() || !st.isFile()) {
+        return false;
+      }
+      if (!isMatch(st)) {
+        return false;
+      }
       fs.unlinkSync(filePath);
-      return;
+      return true;
     } catch (err) {
       const code = (err as NodeJS.ErrnoException | undefined)?.code;
       if (code === 'ENOENT') {
-        return;
+        return true;
       }
       if (
         process.platform === 'win32' &&
         code &&
         RETRYABLE_WIN_RENAME_CODES.has(code) &&
-        i < maxAttempts - 1
+        i < delays.length - 1
       ) {
-        syncSleepMs((i + 1) * 5);
+        syncSleepMs(delays[i]);
         continue;
       }
-      return;
+      return false;
     }
   }
+  return false;
 }
 
 function reclaimStaleLockSafely(
@@ -427,12 +490,27 @@ function reclaimStaleLockSafely(
   }
 
   let reclaimFd: number | null = null;
+  let reclaimIno: number | null = null;
+  const reclaimTs = Date.now();
+  const reclaimNonce = crypto.randomBytes(6).toString('hex');
+  let wroteReclaimMeta = false;
   try {
     reclaimFd = fs.openSync(reclaimPath, 'wx', 0o600);
     try {
-      fs.writeSync(reclaimFd, JSON.stringify({ pid: process.pid, ts: Date.now() }), undefined, 'utf8');
+      fs.writeSync(
+        reclaimFd,
+        JSON.stringify({ pid: process.pid, ts: reclaimTs, id: reclaimNonce }),
+        undefined,
+        'utf8',
+      );
+      wroteReclaimMeta = true;
     } catch {
       // best-effort metadata
+    }
+    try {
+      reclaimIno = fs.fstatSync(reclaimFd).ino || null;
+    } catch {
+      reclaimIno = null;
     }
     try {
       fs.closeSync(reclaimFd);
@@ -448,12 +526,13 @@ function reclaimStaleLockSafely(
         const rst = fs.lstatSync(reclaimPath);
         if (!rst.isSymbolicLink() && rst.isFile()) {
           const reclaimMaxAge = Math.max(2000, Math.min(staleMs, 10_000));
-          const ageExpired = Date.now() - rst.mtimeMs > reclaimMaxAge;
-          const rMeta = !ageExpired ? readLockHolderMetadata(reclaimPath, rst.size) : null;
-          const rDead = rMeta?.pid !== undefined && !isLockPidAlive(rMeta.pid);
-          if (ageExpired || rDead) {
-            unlinkFileWithWinRetry(reclaimPath);
-          }
+          unlinkFileIfMatchesWithWinRetry(reclaimPath, (cur) => {
+            if (!isSameLockStatIdentity(cur, rst)) return false;
+            const ageExpired = Date.now() - cur.mtimeMs > reclaimMaxAge;
+            if (ageExpired) return true;
+            const rMeta = readLockHolderMetadata(reclaimPath, cur.size, true);
+            return rMeta?.pid !== undefined && !isLockPidAlive(rMeta.pid);
+          });
         }
       } catch {
         // ignore inspection race
@@ -463,32 +542,17 @@ function reclaimStaleLockSafely(
   }
 
   try {
-    const recheck = fs.lstatSync(lockPath);
-    if (recheck.isSymbolicLink() || !recheck.isFile()) {
-      return false;
-    }
-    const sameIdentity =
-      expectedSt.ino !== 0 && recheck.ino !== 0
-        ? recheck.ino === expectedSt.ino && recheck.mtimeMs === expectedSt.mtimeMs
-        : recheck.mtimeMs === expectedSt.mtimeMs && recheck.size === expectedSt.size;
-    if (!sameIdentity) {
-      return false;
-    }
-    // Re-verify staleness/dead-PID while holding the single-winner reclaim coordinator lock
-    const stillAgeStale = Date.now() - recheck.mtimeMs > staleMs;
-    const stillDeadPid = !stillAgeStale
-      ? (() => {
-          const meta = readLockHolderMetadata(lockPath, recheck.size);
-          return meta?.pid !== undefined && !isLockPidAlive(meta.pid);
-        })()
-      : false;
-    if (!stillAgeStale && !stillDeadPid) {
-      return false;
-    }
-    unlinkFileWithWinRetry(lockPath);
-    return true;
-  } catch (err) {
-    return (err as NodeJS.ErrnoException | undefined)?.code === 'ENOENT';
+    return unlinkFileIfMatchesWithWinRetry(lockPath, (recheck) => {
+      if (!isSameLockStatIdentity(expectedSt, recheck)) {
+        return false;
+      }
+      // Re-verify staleness/dead-PID before each unlink attempt while holding .reclaim lock
+      if (Date.now() - recheck.mtimeMs > staleMs) {
+        return true;
+      }
+      const meta = readLockHolderMetadata(lockPath, recheck.size, true);
+      return meta?.pid !== undefined && !isLockPidAlive(meta.pid);
+    });
   } finally {
     if (reclaimFd !== null) {
       try {
@@ -497,14 +561,13 @@ function reclaimStaleLockSafely(
         // ignore close error
       }
     }
-    try {
-      const rst = fs.lstatSync(reclaimPath);
-      if (!rst.isSymbolicLink() && rst.isFile()) {
-        unlinkFileWithWinRetry(reclaimPath);
-      }
-    } catch {
-      // already removed
-    }
+    releaseOwnedLockSafely(reclaimPath, {
+      pid: process.pid,
+      ts: reclaimTs,
+      id: reclaimNonce,
+      ino: reclaimIno,
+      wroteMetadata: wroteReclaimMeta,
+    });
   }
 }
 
@@ -541,7 +604,10 @@ export function withFileLockSync<T>(
       return fn();
     }
   } catch (err) {
-    if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    const isWinTransientStat =
+      process.platform === 'win32' && Boolean(code && RETRYABLE_WIN_RENAME_CODES.has(code));
+    if (code !== 'ENOENT' && !isWinTransientStat) {
       return fn();
     }
   }
@@ -560,7 +626,6 @@ export function withFileLockSync<T>(
   let lockNonce = '';
   let wroteMetadata = false;
   let attempt = 0;
-  let winTransientErrors = 0;
 
   while (true) {
     try {
@@ -596,21 +661,20 @@ export function withFileLockSync<T>(
       break;
     } catch (err) {
       const code = (err as NodeJS.ErrnoException)?.code;
-      if (
-        process.platform === 'win32' &&
-        code &&
-        RETRYABLE_WIN_RENAME_CODES.has(code) &&
-        winTransientErrors < 6
-      ) {
+      const isWinTransient =
+        process.platform === 'win32' && Boolean(code && RETRYABLE_WIN_RENAME_CODES.has(code));
+      if (isWinTransient) {
         const remainingWin = deadline - Date.now();
-        if (remainingWin > 0) {
-          winTransientErrors += 1;
-          syncSleepMs(Math.min(remainingWin, 6 * winTransientErrors));
-          continue;
+        if (remainingWin <= 0) {
+          break;
         }
+        const waitMs = Math.min(25, 4 + attempt * 3 + ((process.pid + attempt) % 5));
+        attempt += 1;
+        syncSleepMs(Math.min(remainingWin, waitMs));
+        continue;
       }
       if (code !== 'EEXIST') {
-        // Non-contention error (e.g. EACCES, EROFS, ENOSPC, ELOOP): degrade best-effort
+        // Non-contention error (e.g. POSIX EACCES, EROFS, ENOSPC, ELOOP): degrade best-effort
         break;
       }
 
@@ -619,8 +683,17 @@ export function withFileLockSync<T>(
       try {
         st = fs.lstatSync(lockPath);
       } catch (statErr) {
-        if ((statErr as NodeJS.ErrnoException)?.code === 'ENOENT') {
-          if (Date.now() < deadline) {
+        const statCode = (statErr as NodeJS.ErrnoException)?.code;
+        const isWinStatTransient =
+          process.platform === 'win32' &&
+          Boolean(statCode && RETRYABLE_WIN_RENAME_CODES.has(statCode));
+        if (statCode === 'ENOENT' || isWinStatTransient) {
+          const remainingWin = deadline - Date.now();
+          if (remainingWin > 0) {
+            if (isWinStatTransient) {
+              const waitMs = Math.min(25, 4 + attempt * 3 + ((process.pid + attempt) % 5));
+              syncSleepMs(Math.min(remainingWin, waitMs));
+            }
             attempt += 1;
             continue;
           }
@@ -659,7 +732,7 @@ export function withFileLockSync<T>(
       if (remaining <= 0) {
         break;
       }
-      const waitMs = Math.min(remaining, Math.min(25, 4 + attempt * 3 + (attempt % 4)));
+      const waitMs = Math.min(remaining, Math.min(25, 4 + attempt * 3 + ((process.pid + attempt) % 5)));
       attempt += 1;
       syncSleepMs(waitMs);
     }
@@ -677,28 +750,47 @@ export function withFileLockSync<T>(
       fd = null;
     }
     if (acquired) {
-      try {
-        const st = fs.lstatSync(lockPath);
-        if (!st.isSymbolicLink() && st.isFile()) {
-          let isOurs = false;
-          if (lockIno !== null && st.ino !== 0) {
-            isOurs = st.ino === lockIno;
-          } else {
-            const meta = readLockHolderMetadata(lockPath, st.size);
-            isOurs =
-              (meta !== null &&
-                meta.pid === process.pid &&
-                meta.ts === lockTs &&
-                meta.id === lockNonce) ||
-              (!wroteMetadata && st.size === 0);
-          }
-          if (isOurs) {
-            unlinkFileWithWinRetry(lockPath);
-          }
-        }
-      } catch {
-        // best-effort unlock
-      }
+      releaseOwnedLockSafely(lockPath, {
+        pid: process.pid,
+        ts: lockTs,
+        id: lockNonce,
+        ino: lockIno,
+        wroteMetadata,
+      });
     }
   }
+}
+
+function isLockOwnedBySelf(
+  lockPath: string,
+  st: fs.Stats,
+  owner: { pid: number; ts: number; id: string; ino: number | null; wroteMetadata: boolean },
+): boolean {
+  if (owner.ino !== null && st.ino !== 0) {
+    if (st.ino !== owner.ino) {
+      return false;
+    }
+    // Cross-check metadata whenever readable without failing an already ino-verified unlock on AV read contention
+    if (owner.wroteMetadata && st.size > 0) {
+      const meta = readLockHolderMetadata(lockPath, st.size, false);
+      if (meta !== null && meta.id !== undefined) {
+        return meta.pid === owner.pid && meta.ts === owner.ts && meta.id === owner.id;
+      }
+    }
+    return true;
+  }
+  const meta = readLockHolderMetadata(lockPath, st.size, true);
+  return (
+    meta !== null &&
+    meta.pid === owner.pid &&
+    meta.ts === owner.ts &&
+    meta.id === owner.id
+  );
+}
+
+function releaseOwnedLockSafely(
+  lockPath: string,
+  owner: { pid: number; ts: number; id: string; ino: number | null; wroteMetadata: boolean },
+): void {
+  unlinkFileIfMatchesWithWinRetry(lockPath, (st) => isLockOwnedBySelf(lockPath, st, owner));
 }

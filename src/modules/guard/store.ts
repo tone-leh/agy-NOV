@@ -7,6 +7,7 @@ import {
   canonicalRealpathSync,
   isPathInsideDir,
   isSamePath,
+  safeReadJsonReadOnly,
   withFileLockSync,
 } from '../../core/utils.js';
 import { computeLineDiff } from './diff.js';
@@ -201,16 +202,8 @@ function normalizePositiveInt(raw: unknown, fallback: number): number {
     : fallback;
 }
 
-function readJsonSafe(filePath: string): unknown {
-  try {
-    const st = fs.lstatSync(filePath);
-    if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_GUARD_STORE_JSON_BYTES) {
-      return undefined;
-    }
-    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as unknown;
-  } catch {
-    return undefined;
-  }
+function readJsonSafe(filePath: string, throwOnIoError = false): unknown {
+  return safeReadJsonReadOnly(filePath, MAX_GUARD_STORE_JSON_BYTES, { throwOnIoError }) ?? undefined;
 }
 
 export function sha256Buffer(buf: Buffer | string): string {
@@ -293,8 +286,8 @@ function sanitizeTurnSegment(raw: string): string {
   return cleaned || 'session';
 }
 
-export function deriveTurnKey(
-  dataDir: string,
+function deriveTurnKeyFromRecords(
+  existing: SnapshotRecord[],
   params: { conversationId?: string; stepIdx?: number; nowMs?: number } = {},
 ): string {
   const nowMs = typeof params.nowMs === 'number' && Number.isFinite(params.nowMs) ? params.nowMs : Date.now();
@@ -304,7 +297,6 @@ export function deriveTurnKey(
   const stepIdx = typeof params.stepIdx === 'number' && Number.isFinite(params.stepIdx)
     ? params.stepIdx
     : undefined;
-  const existing = loadSnapshots(dataDir);
 
   if (convId) {
     const recent = existing.find(
@@ -358,8 +350,18 @@ export function deriveTurnKey(
   return `turn:workspace:${windowBucket}`;
 }
 
-export function loadSnapshots(dataDir: string): SnapshotRecord[] {
-  const raw = readJsonSafe(snapshotsPath(dataDir));
+export function deriveTurnKey(
+  dataDir: string,
+  params: { conversationId?: string; stepIdx?: number; nowMs?: number } = {},
+): string {
+  return deriveTurnKeyFromRecords(loadSnapshots(dataDir), params);
+}
+
+export function loadSnapshots(
+  dataDir: string,
+  options?: { throwOnIoError?: boolean },
+): SnapshotRecord[] {
+  const raw = readJsonSafe(snapshotsPath(dataDir), options?.throwOnIoError);
   if (!Array.isArray(raw)) return [];
   return raw.filter((item): item is SnapshotRecord => isPlainObject(item));
 }
@@ -462,10 +464,22 @@ export function capturePreEditSnapshot(params: {
   workspaceRoot: string;
   restoredFromId?: string;
   turnKey?: string;
+  autoTurnKey?: boolean;
   conversationId?: string;
   stepIdx?: number;
 }): SnapshotRecord | null {
-  const { dataDir, toolName, reason, policy, workspaceRoot, restoredFromId, turnKey, conversationId, stepIdx } = params;
+  const {
+    dataDir,
+    toolName,
+    reason,
+    policy,
+    workspaceRoot,
+    restoredFromId,
+    turnKey,
+    autoTurnKey,
+    conversationId,
+    stepIdx,
+  } = params;
   const realRoot = assertInsideWorkspace(workspaceRoot, workspaceRoot);
   const safePath = assertInsideWorkspace(workspaceRoot, params.filePath);
   assertNotSensitive(params.filePath, safePath, policy.customProtectedPaths, 'snapshot');
@@ -494,11 +508,16 @@ export function capturePreEditSnapshot(params: {
   const isManualCheckpoint = toolName === 'guard_create_checkpoint' || toolName === 'create_checkpoint';
 
   const outcome = withFileLockSync(snapshotsPath(dataDir), () => {
-    const all = loadSnapshots(dataDir);
+    const all = loadSnapshots(dataDir, { throwOnIoError: true });
+    const effectiveTurnKey =
+      turnKey ??
+      (autoTurnKey
+        ? deriveTurnKeyFromRecords(all, { conversationId, stepIdx })
+        : undefined);
     const latestForFile = all.find(
       (s) => typeof s.filePath === 'string' && isSamePath(s.filePath, safePath) && !s.isDemo,
     );
-    const sameTurn = (latestForFile?.turnKey ?? undefined) === (turnKey ?? undefined);
+    const sameTurn = (latestForFile?.turnKey ?? undefined) === (effectiveTurnKey ?? undefined);
     if (
       latestForFile &&
       sameTurn &&
@@ -573,7 +592,7 @@ export function capturePreEditSnapshot(params: {
       sizeBytes,
       lineCount,
       existed,
-      ...(turnKey ? { turnKey } : {}),
+      ...(effectiveTurnKey ? { turnKey: effectiveTurnKey } : {}),
       ...(conversationId ? { conversationId } : {}),
       ...(typeof stepIdx === 'number' && Number.isFinite(stepIdx) ? { stepIdx } : {}),
       ...(restoredFromId ? { restoredFromId } : {}),
