@@ -542,8 +542,21 @@ describe('T10.3-C — SettingsHub S4 Tool-Slot Idle Advisor pure computation', (
     assert.ok(ids.includes('worktree'));
     assert.ok(ids.includes('mem'));
     assert.ok(ids.includes('ops'));
-    assert.ok(ids.includes('turbo'));
-    assert.ok(ids.includes('radar'));
+    // Empty summary without numeric turbo or radar total telemetry must NOT falsely mark turbo or radar idle
+    assert.equal(ids.includes('turbo'), false);
+    assert.equal(ids.includes('radar'), false);
+
+    // Explicit zero telemetry DOES mark turbo and radar idle cleanly
+    const fullWithZeroTelemetry = computeIdleSlotCandidates(
+      PRESET_DEFINITIONS.full.modules,
+      {
+        turbo: { totalSavedTokens: 0, compactionCount: 0 },
+        radar: { observedSessionCount: 0, runningCount: 0, awaitingCount: 0, stalledCount: 0, unreadCount: 0 },
+      },
+      false,
+    );
+    assert.ok(fullWithZeroTelemetry.some((c) => c.moduleId === 'turbo'));
+    assert.ok(fullWithZeroTelemetry.some((c) => c.moduleId === 'radar'));
     // Core modules must never be suggested for idle disabling
     assert.equal(ids.includes('review'), false);
     assert.equal(ids.includes('guard'), false);

@@ -238,11 +238,11 @@ export const KO_DICT: UiDictionary = {
     tabOutline: '개요 및 슬라이스',
     tabCompact: '출력 압축',
     queriesLabel: '검색 패턴 (한 줄에 하나씩, 최대 8개)',
-    queriesPlaceholder: 'createNovServer\nMODULE_CATALOG\ndispatchNovHook',
+    queriesPlaceholder: 'authMiddleware\nhandleRequest\nCONFIG_PORT',
     searchBtn: '일괄 검색 실행',
     matchesSummary: '파일 {files}개 스캔 · {matches}건 일치',
     filePathLabel: '워크스페이스 상대 파일 경로',
-    filePathPlaceholder: 'src/core/catalog.ts',
+    filePathPlaceholder: 'src/index.ts',
     startLine: '시작 행',
     endLine: '끝 행',
     outlineBtn: '개요 및 슬라이스 추출',
@@ -265,6 +265,12 @@ export const KO_DICT: UiDictionary = {
     gainOpsCount: '추적된 작업 수',
     guardrailBadge: '<=8.8 KB 가드레일',
     nestedOutlineNote: '중첩 클래스 메서드, Rust impl 및 Go receiver 개요 지원',
+    guideTitle: "3단계로 빠른 검색 및 긴 로그 압축 시작",
+    guideStep1: "1. 일괄 검색: 아래에 현재 프로젝트의 함수명, 키워드 또는 파일 경로를 입력해 바로 찾습니다.",
+    guideStep2: "2. 로그 압축 체험: 「출력 요약」 탭에 긴 테스트나 빌드 로그를 붙여넣어 핵심 오류만 남길 수 있습니다.",
+    guideStep3: "3. 자동 압축(선택): 「출력 요약」 탭에서 긴 터미널 출력 자동 압축을 켜거나 끌 수 있습니다.",
+    trySampleLogBtn: "샘플 로그 채우기",
+    loadErrorTitle: "검색 및 압축 상태를 불러오지 못했습니다",
   },
   radar: {
     title: '병렬 작업 및 알림',
@@ -291,6 +297,13 @@ export const KO_DICT: UiDictionary = {
     viewKanban: '칸반',
     viewList: '목록',
     minutesUnit: '{m}분',
+    syncHostBtn: "실행 중인 대화 동기화",
+    syncHostDone: "실행 중인 대화 확인 완료: 일치 {matched}건, 호스트 활성 {hostOnly}건",
+    guideTitle: "3단계로 병렬 작업 흐름 파악",
+    guideStep1: "1. 자동 추적: 진행 중인 모든 대화와 서브 작업 상태가 자동으로 보드에 수집됩니다.",
+    guideStep2: "2. 확인 필요 우선 표시: 승인을 기다리거나 멈춘 작업이 첫 번째 열에 고정됩니다.",
+    guideStep3: "3. 동기화 및 알림: 위 버튼으로 현재 대화를 동기화하거나 아래에서 데스크톱 알림을 켤 수 있습니다.",
+    loadErrorTitle: "작업 보드를 불러오지 못했습니다",
   },
   ops: {
     title: '자주 쓰는 명령 및 설정 점검',
@@ -360,6 +373,10 @@ export const KO_DICT: UiDictionary = {
     catRelease: '릴리스',
     catSecurity: '보안',
     catHandoff: '인수인계',
+    loadErrorTitle: "프롬프트 및 설정 점검을 불러오지 못했습니다",
+    guideTitle: "3단계로 자주 쓰는 지시 빠르게 전송",
+    guideSteps: "1. 아래에서 템플릿 선택 → 2. 괄호 변수 채우기 → 3. AI에 전송하거나 복사합니다.",
+    auditIdleHint: "워크스페이스 규칙, 연결 설정 및 시작 용량을 파일 수정 없이 읽기 전용으로 점검합니다.",
   },
   panels: {
     review: {
@@ -416,6 +433,8 @@ export const KO_DICT: UiDictionary = {
       worktreeMainPrefix: '[메인]',
       worktreeDetached: '(detached)',
       unexpectedDiffFormat: '서버에서 예기치 않은 Diff 형식을 반환했습니다.',
+      cleanGuideHint: "현재 커밋되지 않은 변경 사항이 없습니다. 파일을 수정한 뒤 새로고침하거나 아래 예시 변경 사항으로 리뷰를 체험해 보세요.",
+      tryDemoBtn: "예시 변경 미리보기",
     },
     guard: {
       title: '안전 보호 및 되돌리기',
@@ -432,6 +451,8 @@ export const KO_DICT: UiDictionary = {
       rules: '보호 규칙',
       noSnapshots:
         '기록된 스냅샷이 아직 없습니다. 편집 전 자동 백업과 체크포인트가 여기에 표시됩니다.',
+      zeroSnapsHint: "자동 보호가 활성화되어 있습니다({mode}). AI가 파일을 수정하기 전에 복원용 스냅샷이 자동 저장되며 수동 백업도 가능합니다.",
+      zeroAuditHint: "보안 감시가 실행 중입니다({mode}). 민감 파일 접근이나 위험 명령 차단이 발생하면 여기에 기록됩니다.",
     },
     xray: {
       title: '사용량 및 기록',
@@ -706,6 +727,12 @@ export const KO_DICT: UiDictionary = {
       hostSvgLoading: '호스트 SVG 리소스를 불러오는 중…',
       hostSvgReadFailed: '호스트 SVG 미리보기 불가: {reason}',
       hostSvgUnsafeRejected: '클라이언트 보안 검사에서 SVG를 차단했습니다: {reason}',
+      guideTitle: "3단계로 화면을 보고 수정 위치 지정하기",
+      guideStep1: "1. 화면 열기: 대화에서 AI에게 웹 시안이나 다이어그램을 캔버스로 보내달라고 하거나 프로젝트 HTML/SVG/Markdown을 여세요.",
+      guideStep2: "2. 수정 위치 표시: 미리보기 화면을 클릭하거나 드래그하여 수정할 영역에 메모를 남깁니다.",
+      guideStep3: "3. 대화로 보내 수정: 전송을 누르면 표시한 부분만 정확히 고쳐 줍니다.",
+      askCanvasPromptText: "이 프로젝트의 구조나 UI 시안을 agy-NOV 캔버스에 깔끔한 미리보기로 띄워 주세요.",
+      askCanvasPromptBtn: "AI에게 예시 미리보기 요청",
     },
     mem: {
       title: '프로젝트 장기 기억',
@@ -1042,5 +1069,8 @@ export const KO_DICT: UiDictionary = {
       '"프로젝트 메모리"가 켜져 있지만 저장된 항목이 없습니다. 패널을 열어 첫 규칙이나 주의사항을 기록해 보세요.',
     worktreeDrawerHint:
       '패널을 열면 독립 브랜치 폴더 생성, diff 비교 및 병합 후 안전한 정리가 가능합니다.',
+    readyStatusHint: "준비 완료 · 빠른 안내:",
+    radarZeroSessionsHint: "작업 추적기가 켜져 있습니다. 대화를 진행하거나 패널에서 「실행 중인 대화 동기화」를 누르세요.",
+    drawerLoadFailed: "모듈 옵션을 불러오지 못했습니다: {error}",
   },
 };

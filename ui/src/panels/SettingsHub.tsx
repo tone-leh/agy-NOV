@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LOCALE_NATIVE_LABELS,
   MAX_MCP_TOOL_BUDGET,
@@ -472,6 +472,13 @@ const SETTINGS_V10_IDLE_LABELS: Record<ResolvedUiLocale, SettingsV10IdleLocaleLa
   },
 };
 
+export function shouldCancelDrawerRequest(
+  activeDrawerModule: ModuleId | null,
+  targetModuleId: ModuleId,
+): boolean {
+  return activeDrawerModule !== null && activeDrawerModule === targetModuleId;
+}
+
 export function computeIdleSlotCandidates(
   modules: Record<ModuleId, boolean>,
   feedSummary: NovFeedSummary | undefined,
@@ -499,7 +506,11 @@ export function computeIdleSlotCandidates(
   if (modules.spec) {
     const spec = feedSummary?.spec;
     const hasActiveSpec = Boolean(
-      spec?.activeSpecId || spec?.title || spec?.status || (spec?.totalTasks ?? 0) > 0,
+      spec?.activeSpecId ||
+        spec?.title ||
+        spec?.status ||
+        (spec?.totalTasks ?? 0) > 0 ||
+        (spec?.specsCount ?? 0) > 0,
     );
     if (!hasActiveSpec) {
       pushIfEnabled('spec', 'specIdle');
@@ -513,7 +524,8 @@ export function computeIdleSlotCandidates(
         (verify?.passedRuns ?? 0) > 0 ||
         (verify?.failedRuns ?? 0) > 0 ||
         (verify?.blockedStops ?? 0) > 0 ||
-        (verify?.dirtyFilesCount ?? 0) > 0,
+        (verify?.dirtyFilesCount ?? 0) > 0 ||
+        (verify?.enabledCommandsCount ?? 0) > 0,
     );
     if (!hasVerifyHistory) {
       pushIfEnabled('verify', 'verifyIdle');
@@ -532,21 +544,33 @@ export function computeIdleSlotCandidates(
     pushIfEnabled('ops', 'toolboxOnDemand');
   }
   if (modules.turbo) {
-    const saved = feedSummary?.turbo?.totalSavedTokens ?? feedSummary?.turbo?.savedTokens ?? 0;
-    const compactions = feedSummary?.turbo?.compactionCount ?? 0;
-    if (saved <= 0 && compactions <= 0) {
+    // Only mark turbo idle when numeric usage counters exist on the snapshot and all equal zero
+    const turbo = feedSummary?.turbo;
+    const hasUsageTelemetry =
+      turbo !== undefined &&
+      (typeof turbo.totalSavedTokens === 'number' ||
+        typeof turbo.savedTokens === 'number' ||
+        typeof turbo.compactionCount === 'number');
+    const saved = turbo?.totalSavedTokens ?? turbo?.savedTokens ?? 0;
+    const compactions = turbo?.compactionCount ?? 0;
+    if (hasUsageTelemetry && saved <= 0 && compactions <= 0) {
       pushIfEnabled('turbo', 'turboIdle');
     }
   }
   if (modules.radar) {
     const radar = feedSummary?.radar;
-    const activeRadar =
+    const activeActivity =
       (radar?.runningCount ?? radar?.running ?? 0) +
       (radar?.awaitingCount ?? radar?.awaitingApproval ?? radar?.awaiting_approval ?? 0) +
       (radar?.stalledCount ?? radar?.stalled ?? 0) +
-      (radar?.unreadCount ?? radar?.unread ?? 0) +
-      (radar?.total ?? 0);
-    if (activeRadar <= 0) {
+      (radar?.unreadCount ?? radar?.unread ?? 0);
+    const knownTotal =
+      typeof radar?.observedSessionCount === 'number'
+        ? radar.observedSessionCount
+        : typeof radar?.total === 'number'
+          ? radar.total
+          : undefined;
+    if (activeActivity <= 0 && knownTotal !== undefined && knownTotal <= 0) {
       pushIfEnabled('radar', 'radarIdle');
     }
   }
@@ -697,6 +721,11 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
   const [drawerLoading, setDrawerLoading] = useState(false);
   const [drawerSaving, setDrawerSaving] = useState(false);
   const [drawerError, setDrawerError] = useState<string | null>(null);
+  const drawerReqSeqRef = useRef(0);
+  const drawerIntentSeqRef = useRef(0);
+  const activeDrawerModuleRef = useRef<ModuleId | null>(null);
+  const modulesEnabledRef = useRef(snapshot.config.modules);
+  modulesEnabledRef.current = snapshot.config.modules;
 
   const [guardData, setGuardData] = useState<GuardDrawerData | null>(null);
   const [turboData, setTurboData] = useState<TurboDrawerData | null>(null);
@@ -729,9 +758,15 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
     void loadHubSnapshot();
   }, [loadHubSnapshot, snapshot.enabledCount, snapshot.config.updatedAt]);
 
-  // Collapse drawer immediately if the expanded module is disabled
+  // Collapse drawer immediately if the expanded module is disabled externally
   useEffect(() => {
     if (expandedModuleId && !snapshot.config.modules[expandedModuleId]) {
+      drawerIntentSeqRef.current += 1;
+      if (shouldCancelDrawerRequest(activeDrawerModuleRef.current, expandedModuleId)) {
+        activeDrawerModuleRef.current = null;
+        drawerReqSeqRef.current += 1;
+        setDrawerLoading(false);
+      }
       setExpandedModuleId(null);
       setDrawerError(null);
     }
@@ -739,42 +774,100 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
 
   const loadDrawerForModule = useCallback(
     async (modId: ModuleId) => {
-      if (!CONFIGURABLE_STRATEGY_MODULES.has(modId)) return;
+      if (!CONFIGURABLE_STRATEGY_MODULES.has(modId) || !modulesEnabledRef.current[modId]) {
+        return;
+      }
+      activeDrawerModuleRef.current = modId;
+      const seq = ++drawerReqSeqRef.current;
       setDrawerLoading(true);
       setDrawerError(null);
       try {
         if (modId === 'guard') {
           const raw = await bridge.callTool('app_guard_get_state', {});
+          if (
+            seq !== drawerReqSeqRef.current ||
+            activeDrawerModuleRef.current !== modId ||
+            !modulesEnabledRef.current[modId]
+          ) {
+            return;
+          }
           setGuardData(unwrapGuardData(raw));
         } else if (modId === 'turbo') {
           const raw = await bridge.callTool('app_turbo_get_prefs', {});
+          if (
+            seq !== drawerReqSeqRef.current ||
+            activeDrawerModuleRef.current !== modId ||
+            !modulesEnabledRef.current[modId]
+          ) {
+            return;
+          }
           setTurboData(unwrapTurboPrefsData(raw));
         } else if (modId === 'verify') {
           const raw = await bridge.callTool('app_verify_get_state', {});
+          if (
+            seq !== drawerReqSeqRef.current ||
+            activeDrawerModuleRef.current !== modId ||
+            !modulesEnabledRef.current[modId]
+          ) {
+            return;
+          }
           setVerifyData(unwrapVerifyData(raw));
         } else if (modId === 'spec') {
           const raw = await bridge.callTool('app_spec_get_state', {});
+          if (
+            seq !== drawerReqSeqRef.current ||
+            activeDrawerModuleRef.current !== modId ||
+            !modulesEnabledRef.current[modId]
+          ) {
+            return;
+          }
           setSpecData(unwrapSpecData(raw));
         } else if (modId === 'radar') {
           const raw = await bridge.callTool('app_radar_get_board', {});
+          if (
+            seq !== drawerReqSeqRef.current ||
+            activeDrawerModuleRef.current !== modId ||
+            !modulesEnabledRef.current[modId]
+          ) {
+            return;
+          }
           setRadarData(unwrapRadarData(raw));
         } else if (modId === 'remote') {
           const raw = (await bridge.callTool('app_remote_get_hub_state', {})) as RemoteDrawerData;
+          if (
+            seq !== drawerReqSeqRef.current ||
+            activeDrawerModuleRef.current !== modId ||
+            !modulesEnabledRef.current[modId]
+          ) {
+            return;
+          }
           setRemoteData(raw);
           setRemotePortDraft(typeof raw?.port === 'number' ? String(raw.port) : '');
         }
       } catch (err) {
-        setDrawerError(err instanceof Error ? err.message : String(err));
+        if (
+          seq !== drawerReqSeqRef.current ||
+          activeDrawerModuleRef.current !== modId ||
+          !modulesEnabledRef.current[modId]
+        ) {
+          return;
+        }
+        const msg = err instanceof Error ? err.message : String(err);
+        setDrawerError(t(sh.drawerLoadFailed, { error: msg }));
       } finally {
-        setDrawerLoading(false);
+        if (seq === drawerReqSeqRef.current) {
+          setDrawerLoading(false);
+        }
       }
     },
-    [bridge],
+    [bridge, sh.drawerLoadFailed, t],
   );
 
   // Honor deep-link focus from business module panels (e.g. SpecPanel strategy button)
   useEffect(() => {
     if (initialExpandedModule && snapshot.config.modules[initialExpandedModule]) {
+      drawerIntentSeqRef.current += 1;
+      activeDrawerModuleRef.current = initialExpandedModule;
       setExpandedModuleId(initialExpandedModule);
       setDrawerError(null);
       void loadDrawerForModule(initialExpandedModule);
@@ -783,25 +876,48 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
 
   const handleToggleDrawer = (modId: ModuleId) => {
     if (!snapshot.config.modules[modId]) return;
+    drawerIntentSeqRef.current += 1;
     if (expandedModuleId === modId) {
+      if (shouldCancelDrawerRequest(activeDrawerModuleRef.current, modId)) {
+        activeDrawerModuleRef.current = null;
+        drawerReqSeqRef.current += 1;
+        setDrawerLoading(false);
+      }
       setExpandedModuleId(null);
       setDrawerError(null);
       return;
     }
+    activeDrawerModuleRef.current = modId;
     setExpandedModuleId(modId);
     setDrawerError(null);
     void loadDrawerForModule(modId);
   };
 
   const handleSwitchToggle = async (modId: ModuleId, nextEnabled: boolean) => {
+    const switchIntentSeq = ++drawerIntentSeqRef.current;
+    modulesEnabledRef.current = { ...modulesEnabledRef.current, [modId]: nextEnabled };
+    if (!nextEnabled) {
+      if (
+        shouldCancelDrawerRequest(activeDrawerModuleRef.current, modId) ||
+        expandedModuleId === modId
+      ) {
+        activeDrawerModuleRef.current = null;
+        drawerReqSeqRef.current += 1;
+        setDrawerLoading(false);
+        setExpandedModuleId(null);
+        setDrawerError(null);
+      }
+    }
     await onToggleModule(modId, nextEnabled);
-    if (nextEnabled) {
+    if (
+      nextEnabled &&
+      modulesEnabledRef.current[modId] &&
+      switchIntentSeq === drawerIntentSeqRef.current
+    ) {
+      activeDrawerModuleRef.current = modId;
       setExpandedModuleId(modId);
       setDrawerError(null);
       void loadDrawerForModule(modId);
-    } else if (expandedModuleId === modId) {
-      setExpandedModuleId(null);
-      setDrawerError(null);
     }
   };
 
@@ -1084,9 +1200,56 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
     const modText = dict.modules[modId];
     const isConfigurable = CONFIGURABLE_STRATEGY_MODULES.has(modId);
 
+    const needsSetupGuide = (() => {
+      if (modId === 'remote') {
+        if (remoteData) {
+          const h = (remoteData.host || '127.0.0.1').trim().toLowerCase();
+          const hasPublic = Boolean(remoteData.publicBaseUrl?.trim());
+          const enabledCh = (remoteData.channels ?? []).filter((c) => c.enabled).length;
+          const isLocalOnly = !hasPublic && (!h || h === '127.0.0.1' || h === 'localhost' || h === '::1');
+          return isLocalOnly && enabledCh === 0;
+        }
+        return feedSummary.remote?.setupState !== 'ready';
+      }
+      if (modId === 'verify') {
+        if (verifyData) {
+          return (
+            (verifyData.policy.commands ?? []).filter(
+              (cmd) => cmd.enabled !== false && (cmd.executable ?? '').trim().length > 0,
+            ).length === 0
+          );
+        }
+        return (feedSummary.verify?.enabledCommandsCount ?? 0) === 0;
+      }
+      if (modId === 'spec') {
+        if (specData) {
+          return !specData.activeSpec && (specData.specs?.length ?? 0) === 0;
+        }
+        return !feedSummary.spec?.activeSpecId && (feedSummary.spec?.specsCount ?? 0) === 0;
+      }
+      if (modId === 'mem') {
+        return (feedSummary.mem?.totalMemories ?? feedSummary.mem?.total ?? 0) === 0;
+      }
+      if (modId === 'radar') {
+        if (radarData) {
+          return typeof radarData.counts?.total === 'number' && radarData.counts.total === 0;
+        }
+        const observed =
+          typeof feedSummary.radar?.observedSessionCount === 'number'
+            ? feedSummary.radar.observedSessionCount
+            : typeof feedSummary.radar?.total === 'number'
+              ? feedSummary.radar.total
+              : undefined;
+        return observed === 0;
+      }
+      return false;
+    })();
+
     const setupGuideBanner = (
       <div className="nov-drawer-guide" role="note">
-        <span className="nov-drawer-guide-tag">{sh.justEnabledHint}</span>
+        <span className="nov-drawer-guide-tag">
+          {needsSetupGuide ? sh.justEnabledHint : sh.readyStatusHint}
+        </span>
         <span className="nov-drawer-guide-text">{modText.setupHint}</span>
       </div>
     );
@@ -1502,54 +1665,70 @@ export const SettingsHub: React.FC<SettingsHubProps> = ({
         )}
 
         {modId === 'radar' && radarData && (
-          <div className="nov-drawer-grid">
-            <div className="nov-drawer-toggle-row">
-              <span>{dict.radar.soundChime}</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={radarData.prefs.soundChime}
-                className="nov-switch"
-                disabled={drawerSaving}
-                onClick={() =>
-                  void updateRadarPrefs({ soundChime: !radarData.prefs.soundChime })
-                }
-              >
-                <span className="nov-switch-thumb" />
-              </button>
-            </div>
+          <div className="nov-drawer-stack">
+            {typeof radarData.counts?.total === 'number' && radarData.counts.total === 0 && (
+              <div className="nov-setup-callout">
+                <div className="nov-setup-callout-text">{sh.radarZeroSessionsHint}</div>
+                <div className="nov-setup-callout-actions">
+                  <button
+                    type="button"
+                    className="nov-p-btn is-primary"
+                    onClick={() => onOpenModule('radar')}
+                  >
+                    {sh.openFullPanelBtn}
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="nov-drawer-grid">
+              <div className="nov-drawer-toggle-row">
+                <span>{dict.radar.soundChime}</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={radarData.prefs.soundChime}
+                  className="nov-switch"
+                  disabled={drawerSaving}
+                  onClick={() =>
+                    void updateRadarPrefs({ soundChime: !radarData.prefs.soundChime })
+                  }
+                >
+                  <span className="nov-switch-thumb" />
+                </button>
+              </div>
 
-            <div className="nov-drawer-toggle-row">
-              <span>{dict.radar.desktopNotify}</span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={radarData.prefs.desktopNotify}
-                className="nov-switch"
-                disabled={drawerSaving}
-                onClick={() =>
-                  void updateRadarPrefs({ desktopNotify: !radarData.prefs.desktopNotify })
-                }
-              >
-                <span className="nov-switch-thumb" />
-              </button>
-            </div>
+              <div className="nov-drawer-toggle-row">
+                <span>{dict.radar.desktopNotify}</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={radarData.prefs.desktopNotify}
+                  className="nov-switch"
+                  disabled={drawerSaving}
+                  onClick={() =>
+                    void updateRadarPrefs({ desktopNotify: !radarData.prefs.desktopNotify })
+                  }
+                >
+                  <span className="nov-switch-thumb" />
+                </button>
+              </div>
 
-            <label className="nov-drawer-field">
-              <span>{dict.radar.stallThreshold} (1–120)</span>
-              <input
-                type="number"
-                className="nov-p-input"
-                min={1}
-                max={120}
-                value={radarData.prefs.stallMinutes}
-                disabled={drawerSaving}
-                onChange={(e) => {
-                  const val = Math.max(1, Math.min(120, Math.floor(Number(e.target.value) || 5)));
-                  void updateRadarPrefs({ stallMinutes: val });
-                }}
-              />
-            </label>
+              <label className="nov-drawer-field">
+                <span>{dict.radar.stallThreshold} (1–120)</span>
+                <input
+                  type="number"
+                  className="nov-p-input"
+                  min={1}
+                  max={120}
+                  value={radarData.prefs.stallMinutes}
+                  disabled={drawerSaving}
+                  onChange={(e) => {
+                    const val = Math.max(1, Math.min(120, Math.floor(Number(e.target.value) || 5)));
+                    void updateRadarPrefs({ stallMinutes: val });
+                  }}
+                />
+              </label>
+            </div>
           </div>
         )}
 

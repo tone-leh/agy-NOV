@@ -1,11 +1,11 @@
 ---
 name: agy-nov
-description: Open and manage agy-NOV (v1.3.2), the 100% native 4-layer modular workbench for Google Antigravity 2.0 (Zero ASAR, Zero CDP). Manage 13 toggleable modules, 5 presets, 47 canonical model tools, 6 official hooks, 4 read-only MCP context resources, 11 CLI commands, and the opt-in read-only audit sidecar.
+description: Open and manage agy-NOV (v1.3.3), the 100% native 4-layer modular workbench for Google Antigravity 2.0 (Zero ASAR, Zero CDP). Manage 13 toggleable modules, 5 presets, 47 canonical model tools, 6 official hooks, 4 read-only MCP context resources, 11 CLI commands, and the opt-in read-only audit sidecar.
 ---
 
-# agy-NOV — 100% Native Modular Workbench (v1.3.2)
+# agy-NOV — 100% Native Modular Workbench (v1.3.3)
 
-`agy-NOV` unifies 13 Google Antigravity 2.0 engineering workflows into one official native plugin (Zero ASAR, Zero CDP, cross-platform macOS / Windows / Linux) organized across **4+1 functional domains** (Core Essentials `core` / Engineering Pipeline `pipeline` / On-Demand Toolbox `toolbox` / Opt-In Connectivity `connectivity` + **L0 Workflow Hub**), with 8-language UI (`871` keys × 8 locales, `~1.48 MiB`, offline QR & 3-step guides across Verify/Spec/Worktree/Mem/Studio/Remote), strict **47** canonical model tools max, and zero context overhead when modules are off.
+`agy-NOV` unifies 13 Google Antigravity 2.0 engineering workflows into one official native plugin (Zero ASAR, Zero CDP, cross-platform macOS / Windows / Linux) organized across **4+1 functional domains** (Core Essentials `core` / Engineering Pipeline `pipeline` / On-Demand Toolbox `toolbox` / Opt-In Connectivity `connectivity` + **L0 Workflow Hub**), with 8-language UI (`901` keys × 8 locales, `~1.52 MiB`, offline QR & 3-step onboarding/empty-state guides across all modules), strict **47** canonical model tools max, and zero context overhead when modules are off.
 
 ## Core Entry Tools (Always Available — 2 Model Tools)
 

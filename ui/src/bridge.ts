@@ -334,6 +334,7 @@ export interface NovFeedSummary {
     awaitingCount?: number;
     stalledCount?: number;
     unreadCount?: number;
+    observedSessionCount?: number;
     total?: number;
     running?: number;
     awaitingApproval?: number;
@@ -385,6 +386,7 @@ export interface NovFeedSnapshot {
   schemaVersion?: number;
   version?: string;
   generatedAt?: string;
+  configUpdatedAt?: string;
   updatedAt?: string;
   preset?: PresetId | 'custom';
   locale?: NovLocale;
@@ -441,6 +443,7 @@ export interface CleanForkLaunchResult {
 }
 
 export interface CleanForkPackPayload {
+  conversationId?: string;
   promptMarkdown: string;
   estimatedTokens: number;
   totalBytes: number;
@@ -606,7 +609,7 @@ export class NovBridge {
       return;
     }
 
-    const app = new McpApp({ name: 'agy-NOV', version: '1.3.2' }, {});
+    const app = new McpApp({ name: 'agy-NOV', version: '1.3.3' }, {});
     this.app = app;
 
     app.ontoolinput = (params) => {

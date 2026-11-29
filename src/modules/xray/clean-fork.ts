@@ -29,6 +29,7 @@ export interface CleanForkPackSections {
 }
 
 export interface CleanForkPackResult {
+  conversationId?: string;
   promptMarkdown: string;
   estimatedTokens: number;
   totalBytes: number;
@@ -757,6 +758,7 @@ export function buildCleanForkPack(opts: CleanForkPackOptions): CleanForkPackRes
   const estimatedTokens = estimateCleanForkTokens(promptMarkdown);
 
   return {
+    ...(detail?.summary.id ? { conversationId: detail.summary.id } : {}),
     promptMarkdown,
     estimatedTokens,
     totalBytes,

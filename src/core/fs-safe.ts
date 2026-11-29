@@ -366,21 +366,41 @@ export interface FileLockOptions {
   staleMs?: number;
 }
 
+export type StrictFileLockOutcome<T> =
+  | { acquired: true; value: T }
+  | { acquired: false; reason: 'timeout' | 'unsafe_symlink' | 'io_error' };
+
+const MAX_VALID_POSIX_PID = 2_147_483_647;
+
+export type LockPidProbeState = 'alive' | 'dead' | 'unknown';
+
 /**
  * Pure read-only PID liveness probe (`process.kill(pid, 0)`) kept local to Layer 1 `fs-safe.ts`
  * so `fs-safe.ts` avoids a circular import with `process-safe.ts` (which imports `fs-safe.ts`).
+ * Returns `'dead'` ONLY when `process.kill` throws explicit `ESRCH`. Out-of-range PIDs,
+ * `EACCES`, `ERR_INVALID_ARG_TYPE`, or unexpected errors return `'unknown'`.
  */
-function isLockPidAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 0) {
-    return false;
+export function probeLockPidState(pid: number): LockPidProbeState {
+  if (!Number.isInteger(pid) || pid <= 0 || pid > MAX_VALID_POSIX_PID) {
+    return 'unknown';
   }
   try {
     process.kill(pid, 0);
-    return true;
+    return 'alive';
   } catch (err) {
     const code = (err as NodeJS.ErrnoException | undefined)?.code;
-    return code === 'EPERM';
+    if (code === 'EPERM') {
+      return 'alive';
+    }
+    if (code === 'ESRCH') {
+      return 'dead';
+    }
+    return 'unknown';
   }
+}
+
+function isLockPidAlive(pid: number): boolean {
+  return probeLockPidState(pid) !== 'dead';
 }
 
 function readLockHolderMetadata(
@@ -399,7 +419,10 @@ function readLockHolderMetadata(
     }
     const rec = parsed as Record<string, unknown>;
     const pid =
-      typeof rec.pid === 'number' && Number.isInteger(rec.pid) && rec.pid > 0
+      typeof rec.pid === 'number' &&
+      Number.isInteger(rec.pid) &&
+      rec.pid > 0 &&
+      rec.pid <= MAX_VALID_POSIX_PID
         ? rec.pid
         : undefined;
     const ts =
@@ -472,10 +495,29 @@ function unlinkFileIfMatchesWithWinRetry(
   return false;
 }
 
+function isLockReclaimable(
+  lockPath: string,
+  st: fs.Stats,
+  staleMs: number,
+  strict: boolean,
+  throwOnTransientWinIo = false,
+): boolean {
+  const meta = readLockHolderMetadata(lockPath, st.size, throwOnTransientWinIo);
+  if (meta?.pid !== undefined && probeLockPidState(meta.pid) === 'dead') {
+    return true;
+  }
+  if (strict) {
+    // Strict locking never preempts locks held by live PIDs or unconfirmed holders solely on lock age
+    return false;
+  }
+  return Date.now() - st.mtimeMs > staleMs;
+}
+
 function reclaimStaleLockSafely(
   lockPath: string,
   expectedSt: fs.Stats,
   staleMs: number,
+  strict: boolean,
 ): boolean {
   const reclaimPath = `${lockPath}.reclaim`;
   try {
@@ -528,10 +570,7 @@ function reclaimStaleLockSafely(
           const reclaimMaxAge = Math.max(2000, Math.min(staleMs, 10_000));
           unlinkFileIfMatchesWithWinRetry(reclaimPath, (cur) => {
             if (!isSameLockStatIdentity(cur, rst)) return false;
-            const ageExpired = Date.now() - cur.mtimeMs > reclaimMaxAge;
-            if (ageExpired) return true;
-            const rMeta = readLockHolderMetadata(reclaimPath, cur.size, true);
-            return rMeta?.pid !== undefined && !isLockPidAlive(rMeta.pid);
+            return isLockReclaimable(reclaimPath, cur, reclaimMaxAge, strict, true);
           });
         }
       } catch {
@@ -546,12 +585,8 @@ function reclaimStaleLockSafely(
       if (!isSameLockStatIdentity(expectedSt, recheck)) {
         return false;
       }
-      // Re-verify staleness/dead-PID before each unlink attempt while holding .reclaim lock
-      if (Date.now() - recheck.mtimeMs > staleMs) {
-        return true;
-      }
-      const meta = readLockHolderMetadata(lockPath, recheck.size, true);
-      return meta?.pid !== undefined && !isLockPidAlive(meta.pid);
+      // Re-verify reclaimability before each unlink attempt while holding .reclaim lock
+      return isLockReclaimable(lockPath, recheck, staleMs, strict, true);
     });
   } finally {
     if (reclaimFd !== null) {
@@ -571,19 +606,12 @@ function reclaimStaleLockSafely(
   }
 }
 
-/**
- * Cross-process exclusive advisory file lock (`${targetFilePath}.lock`) using atomic `O_CREAT | O_EXCL` (`wx`).
- *
- * Refuses symlink lock files / unsafe symlink ancestors, uses zero-CPU `Atomics.wait` short backoff
- * (4–25ms), reclaims stale or dead-PID locks via a single-winner `.reclaim` coordinator lock (preventing
- * `lstat -> unlink` TOCTOU races), handles Windows NTFS transient `EPERM`/`EBUSY`/`EACCES`, always cleans
- * up owned locks in `finally`, and degrades to best-effort execution of `fn()` on timeout so hooks never deadlock.
- */
-export function withFileLockSync<T>(
+function executeWithFileLockInternal<T>(
   targetFilePath: string,
   fn: () => T,
-  opts?: FileLockOptions,
-): T {
+  opts: FileLockOptions | undefined,
+  strict: boolean,
+): StrictFileLockOutcome<T> {
   const lockPath = `${targetFilePath}.lock`;
   const timeoutMs =
     typeof opts?.timeoutMs === 'number' && Number.isFinite(opts.timeoutMs)
@@ -594,33 +622,43 @@ export function withFileLockSync<T>(
       ? Math.max(0, Math.floor(opts.staleMs))
       : DEFAULT_FILE_LOCK_STALE_MS;
 
+  const fallbackOrFail = (
+    reason: 'timeout' | 'unsafe_symlink' | 'io_error',
+  ): StrictFileLockOutcome<T> => {
+    if (strict) {
+      return { acquired: false, reason };
+    }
+    return { acquired: true, value: fn() };
+  };
+
   // Reject symlink lock files or unsafe symlink ancestors before touching parent directories
   if (hasUnsafeSymlinkAncestor(lockPath)) {
-    return fn();
+    return fallbackOrFail('unsafe_symlink');
   }
   try {
     const existing = fs.lstatSync(lockPath);
     if (existing.isSymbolicLink()) {
-      return fn();
+      return fallbackOrFail('unsafe_symlink');
     }
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     const isWinTransientStat =
       process.platform === 'win32' && Boolean(code && RETRYABLE_WIN_RENAME_CODES.has(code));
     if (code !== 'ENOENT' && !isWinTransientStat) {
-      return fn();
+      return fallbackOrFail('io_error');
     }
   }
 
   try {
     ensurePrivateDir(path.dirname(lockPath));
   } catch {
-    return fn();
+    return fallbackOrFail('io_error');
   }
 
   const deadline = Date.now() + timeoutMs;
   let fd: number | null = null;
   let acquired = false;
+  let failureReason: 'timeout' | 'unsafe_symlink' | 'io_error' = 'timeout';
   let lockTs = 0;
   let lockIno: number | null = null;
   let lockNonce = '';
@@ -674,7 +712,8 @@ export function withFileLockSync<T>(
         continue;
       }
       if (code !== 'EEXIST') {
-        // Non-contention error (e.g. POSIX EACCES, EROFS, ENOSPC, ELOOP): degrade best-effort
+        // Non-contention error (e.g. POSIX EACCES, EROFS, ENOSPC, ELOOP)
+        failureReason = code === 'ELOOP' ? 'unsafe_symlink' : 'io_error';
         break;
       }
 
@@ -699,32 +738,24 @@ export function withFileLockSync<T>(
           }
           break;
         }
+        failureReason = 'io_error';
         break;
       }
 
       if (st.isSymbolicLink()) {
-        // Refuse to follow or unlink a symlinked lock file; degrade immediately
+        // Refuse to follow or unlink a symlinked lock file
+        failureReason = 'unsafe_symlink';
         break;
       }
 
-      if (st.isFile()) {
-        const now = Date.now();
-        const ageStale = now - st.mtimeMs > staleMs;
-        const deadPid = !ageStale
-          ? (() => {
-              const meta = readLockHolderMetadata(lockPath, st.size);
-              return meta?.pid !== undefined && !isLockPidAlive(meta.pid);
-            })()
-          : false;
-        if (ageStale || deadPid) {
-          const reclaimed = reclaimStaleLockSafely(lockPath, st, staleMs);
-          if (reclaimed) {
-            attempt += 1;
-            if (Date.now() <= deadline || attempt <= 2) {
-              continue;
-            }
-            break;
+      if (st.isFile() && isLockReclaimable(lockPath, st, staleMs, strict)) {
+        const reclaimed = reclaimStaleLockSafely(lockPath, st, staleMs, strict);
+        if (reclaimed) {
+          attempt += 1;
+          if (Date.now() <= deadline || attempt <= 2) {
+            continue;
           }
+          break;
         }
       }
 
@@ -738,8 +769,20 @@ export function withFileLockSync<T>(
     }
   }
 
+  if (!acquired && strict) {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // ignore close error
+      }
+      fd = null;
+    }
+    return { acquired: false, reason: failureReason };
+  }
+
   try {
-    return fn();
+    return { acquired: true, value: fn() };
   } finally {
     if (fd !== null) {
       try {
@@ -759,6 +802,38 @@ export function withFileLockSync<T>(
       });
     }
   }
+}
+
+/**
+ * Cross-process exclusive advisory file lock (`${targetFilePath}.lock`) using atomic `O_CREAT | O_EXCL` (`wx`).
+ *
+ * Refuses symlink lock files / unsafe symlink ancestors, uses zero-CPU `Atomics.wait` short backoff
+ * (4–25ms), reclaims stale or dead-PID locks via a single-winner `.reclaim` coordinator lock (preventing
+ * `lstat -> unlink` TOCTOU races), handles Windows NTFS transient `EPERM`/`EBUSY`/`EACCES`, always cleans
+ * up owned locks in `finally`, and degrades to best-effort execution of `fn()` on timeout so hooks never deadlock.
+ */
+export function withFileLockSync<T>(
+  targetFilePath: string,
+  fn: () => T,
+  opts?: FileLockOptions,
+): T {
+  const outcome = executeWithFileLockInternal(targetFilePath, fn, opts, false);
+  if (outcome.acquired) {
+    return outcome.value;
+  }
+  return fn();
+}
+
+/**
+ * Strict variant of `withFileLockSync` that NEVER executes `fn()` when exclusive lock
+ * acquisition fails due to contention timeout, unsafe symlinks, or I/O errors.
+ */
+export function tryWithStrictFileLockSync<T>(
+  targetFilePath: string,
+  fn: () => T,
+  opts?: FileLockOptions,
+): StrictFileLockOutcome<T> {
+  return executeWithFileLockInternal(targetFilePath, fn, opts, true);
 }
 
 function isLockOwnedBySelf(

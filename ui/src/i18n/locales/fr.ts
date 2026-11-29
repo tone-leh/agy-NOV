@@ -238,11 +238,11 @@ export const FR_DICT: UiDictionary = {
     tabOutline: 'Plan et extrait',
     tabCompact: 'Garde de sortie',
     queriesLabel: 'Motifs de recherche (un par ligne, 8 maximum)',
-    queriesPlaceholder: 'createNovServer\nMODULE_CATALOG\ndispatchNovHook',
+    queriesPlaceholder: 'authMiddleware\nhandleRequest\nCONFIG_PORT',
     searchBtn: 'Lancer la recherche',
     matchesSummary: '{files} fichiers analysés · {matches} correspondances',
     filePathLabel: 'Chemin de fichier relatif à l’espace de travail',
-    filePathPlaceholder: 'src/core/catalog.ts',
+    filePathPlaceholder: 'src/index.ts',
     startLine: 'Ligne de début',
     endLine: 'Ligne de fin',
     outlineBtn: 'Extraire le plan et l’extrait',
@@ -266,6 +266,12 @@ export const FR_DICT: UiDictionary = {
     guardrailBadge: 'Garde-fou <=8,8 Ko',
     nestedOutlineNote:
       'Prend en charge les méthodes imbriquées de classe, impl Rust et receiver Go',
+    guideTitle: "Recherchez plus vite et condensez les logs en 3 étapes",
+    guideStep1: "1. Recherche groupée : saisissez ci-dessous des symboles, mots-clés ou chemins de votre projet actuel.",
+    guideStep2: "2. Tester la réduction : ouvrez Réduire logs pour coller une longue sortie de test et garder l’essentiel.",
+    guideStep3: "3. Mode auto (optionnel) : activez le raccourcissement automatique dans l’onglet Réduire logs.",
+    trySampleLogBtn: "Charger un log d’exemple",
+    loadErrorTitle: "Impossible de charger la recherche et la réduction",
   },
   radar: {
     title: 'Suivi et alertes',
@@ -292,6 +298,13 @@ export const FR_DICT: UiDictionary = {
     viewKanban: 'Kanban',
     viewList: 'Liste',
     minutesUnit: '{m} min',
+    syncHostBtn: "Synchroniser les chats actifs",
+    syncHostDone: "Chats vérifiés : {matched} suivis, {hostOnly} actifs côté hôte",
+    guideTitle: "Suivez vos tâches parallèles en 3 étapes",
+    guideStep1: "1. Suivi automatique : chaque discussion et sous-tâche active alimente ce tableau en direct.",
+    guideStep2: "2. Priorité aux blocages : les tâches en attente de validation ou figées restent en colonne 1.",
+    guideStep3: "3. Synchroniser ou alerter : synchronisez les chats actifs ci-dessus ou activez les notifications ci-dessous.",
+    loadErrorTitle: "Impossible de charger le tableau de suivi",
   },
   ops: {
     title: 'Prompts et diagnostic',
@@ -363,6 +376,10 @@ export const FR_DICT: UiDictionary = {
     catRelease: 'Publication',
     catSecurity: 'Sécurité',
     catHandoff: 'Passation',
+    loadErrorTitle: "Impossible de charger les modèles et l’audit",
+    guideTitle: "Réutilisez vos consignes en 3 étapes",
+    guideSteps: "1. Choisissez un modèle ci-dessous -> 2. Remplissez les variables -> 3. Envoyez au chat ou copiez.",
+    auditIdleHint: "Lancez un contrôle en lecture seule des règles du projet, des plugins et de la taille des instructions.",
   },
   panels: {
     review: {
@@ -420,6 +437,8 @@ export const FR_DICT: UiDictionary = {
       worktreeMainPrefix: '[principal]',
       worktreeDetached: '(détaché)',
       unexpectedDiffFormat: 'Format de diff inattendu reçu du serveur.',
+      cleanGuideHint: "Aucune modification Git en attente pour l’instant. Modifiez un fichier puis actualisez, ou ouvrez un diff d’exemple.",
+      tryDemoBtn: "Aperçu d’exemple",
     },
     guard: {
       title: 'Protection et annulation',
@@ -436,6 +455,8 @@ export const FR_DICT: UiDictionary = {
       rules: 'Règles de protection',
       noSnapshots:
         'Aucun instantané enregistré. Les sauvegardes avant édition et points de contrôle apparaîtront ici.',
+      zeroSnapsHint: "Protection active ({mode}). Des sauvegardes automatiques sont créées avant chaque édition de l’IA, ou créez-en une maintenant.",
+      zeroAuditHint: "Surveillance active ({mode}). Tout blocage de secret, fichier sensible ou commande risquée s’affichera ici.",
     },
     xray: {
       title: 'Usage et historique',
@@ -714,6 +735,12 @@ export const FR_DICT: UiDictionary = {
       hostSvgLoading: 'Chargement de la ressource SVG hôte…',
       hostSvgReadFailed: 'Aperçu SVG hôte indisponible : {reason}',
       hostSvgUnsafeRejected: 'SVG bloqué par le contrôle de sécurité local : {reason}',
+      guideTitle: "Prévisualisez et annotez vos visuels en 3 étapes",
+      guideStep1: "1. Afficher un aperçu : demandez à l’IA d’envoyer une page HTML, un schéma SVG ou des diapositives, ou ouvrez un fichier local.",
+      guideStep2: "2. Épingler vos remarques : cliquez ou encadrez une zone directement sur l’aperçu pour préciser la retouche.",
+      guideStep3: "3. Renvoyer au chat : cliquez sur Envoyer pour que l’IA ne modifie que les zones pointées.",
+      askCanvasPromptText: "Générez dans le Canevas agy-NOV un aperçu clair ou un schéma pour ce projet afin que je puisse l’annoter.",
+      askCanvasPromptBtn: "Demander un aperçu exemple",
     },
     mem: {
       title: 'Mémoire du projet',
@@ -1054,5 +1081,8 @@ export const FR_DICT: UiDictionary = {
       '« Notes du Projet » est activé sans aucune note enregistrée. Ouvrez le panneau pour consigner votre première règle ou piège.',
     worktreeDrawerHint:
       'Ouvrez le panneau pour créer un dossier de branche isolé, comparer les écarts et nettoyer après fusion.',
+    readyStatusHint: "Prêt · Aperçu rapide :",
+    radarZeroSessionsHint: "Le suivi de tâches est actif. Lancez un chat ou synchronisez les chats ouverts dans le panneau.",
+    drawerLoadFailed: "Impossible de charger les options : {error}",
   },
 };

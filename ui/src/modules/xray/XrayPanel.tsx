@@ -10,6 +10,11 @@ import { ContextCharts } from './ContextCharts';
 import { FileTreePanel } from './FileTreePanel';
 import { TimeMachinePanel } from './TimeMachinePanel';
 import {
+  resolveBoundCleanForkPack,
+  type BoundCleanForkPack,
+} from './clean-fork-binding.js';
+export { resolveBoundCleanForkPack, type BoundCleanForkPack } from './clean-fork-binding.js';
+import {
   fmtTokens,
   fmtUsd,
   type ArtifactSummary,
@@ -68,6 +73,9 @@ export const XrayPanel: React.FC<NovModulePanelProps> = ({
   const x = dict.panels.xray;
 
   const loadedOnceRef = useRef(false);
+  const requestSeqRef = useRef(0);
+  const detailSeqRef = useRef(0);
+  const forkReqSeqRef = useRef(0);
   const lastEventRef = useRef<typeof incomingEvent>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -85,7 +93,7 @@ export const XrayPanel: React.FC<NovModulePanelProps> = ({
   const [searching, setSearching] = useState(false);
   const [loading, setLoading] = useState(false);
   const [exportingKind, setExportingKind] = useState<ExportKind | null>(null);
-  const [cleanForkPack, setCleanForkPack] = useState<CleanForkPackPayload | null>(null);
+  const [boundForkPack, setBoundForkPack] = useState<BoundCleanForkPack | null>(null);
   const [cleanForkLoading, setCleanForkLoading] = useState(false);
   const [cleanForkLaunching, setCleanForkLaunching] = useState(false);
   const [showCleanForkPreview, setShowCleanForkPreview] = useState(false);
@@ -96,6 +104,11 @@ export const XrayPanel: React.FC<NovModulePanelProps> = ({
 
   // Reset progressive steps budget whenever the inspected session changes
   const activeDetailId = detail?.summary.id ?? null;
+  const cleanForkPack = resolveBoundCleanForkPack(
+    boundForkPack,
+    activeDetailId,
+    detailSeqRef.current,
+  );
   useEffect(() => {
     setStepsRenderLimit(60);
   }, [activeDetailId]);
@@ -159,25 +172,82 @@ export const XrayPanel: React.FC<NovModulePanelProps> = ({
     }
   }, [bridge]);
 
+  const startBoundForkPackLoad = useCallback(
+    (seq: number, targetId: string | null) => {
+      const myForkSeq = ++forkReqSeqRef.current;
+      void bridge
+        .buildCleanForkPack(targetId ? { conversationId: targetId } : {})
+        .then((forkPack) => {
+          if (seq !== requestSeqRef.current || myForkSeq !== forkReqSeqRef.current) return;
+          if (!forkPack || typeof forkPack.promptMarkdown !== 'string') {
+            setBoundForkPack((prev) => (prev?.seq === seq ? null : prev));
+            return;
+          }
+          const sourceId = forkPack.conversationId ?? targetId;
+          if (targetId !== null && sourceId !== targetId) {
+            setBoundForkPack((prev) => (prev?.seq === seq ? null : prev));
+            return;
+          }
+          if (targetId === null && forkPack.conversationId) {
+            setBoundForkPack((prev) => (prev?.seq === seq ? null : prev));
+            return;
+          }
+          setBoundForkPack({ sessionId: sourceId ?? targetId, seq, pack: forkPack });
+        })
+        .catch(() => {
+          if (seq === requestSeqRef.current && myForkSeq === forkReqSeqRef.current) {
+            setBoundForkPack((prev) =>
+              prev && prev.sessionId === targetId && prev.seq === seq ? null : prev,
+            );
+          }
+        });
+    },
+    [bridge],
+  );
+
   const fetchCleanForkPack = useCallback(
     async (conversationId?: string, silent = true): Promise<CleanForkPackPayload | null> => {
+      const targetId = conversationId ?? null;
+      const startReqSeq = requestSeqRef.current;
+      const startDetailSeq = detailSeqRef.current;
+      const myForkSeq = ++forkReqSeqRef.current;
       setCleanForkLoading(true);
       try {
         const pack = await bridge.buildCleanForkPack(
           conversationId ? { conversationId } : {},
         );
-        if (pack && typeof pack.promptMarkdown === 'string') {
-          setCleanForkPack(pack);
+        if (
+          requestSeqRef.current !== startReqSeq ||
+          detailSeqRef.current !== startDetailSeq ||
+          forkReqSeqRef.current !== myForkSeq
+        ) {
+          return null;
+        }
+        const sourceId = pack?.conversationId ?? targetId;
+        const sourceMatchesTarget =
+          targetId !== null ? sourceId === targetId : !pack?.conversationId;
+        if (pack && typeof pack.promptMarkdown === 'string' && sourceMatchesTarget) {
+          setBoundForkPack({ sessionId: sourceId ?? targetId, seq: startDetailSeq, pack });
           return pack;
         }
+        setBoundForkPack((prev) => (prev && prev.seq === startDetailSeq ? null : prev));
         return null;
       } catch (err) {
-        if (!silent) {
-          notify(err instanceof Error ? err.message : String(err));
+        if (
+          requestSeqRef.current === startReqSeq &&
+          detailSeqRef.current === startDetailSeq &&
+          forkReqSeqRef.current === myForkSeq
+        ) {
+          setBoundForkPack((prev) => (prev && prev.seq === startDetailSeq ? null : prev));
+          if (!silent) {
+            notify(err instanceof Error ? err.message : String(err));
+          }
         }
         return null;
       } finally {
-        setCleanForkLoading(false);
+        if (forkReqSeqRef.current === myForkSeq) {
+          setCleanForkLoading(false);
+        }
       }
     },
     [bridge, notify],
@@ -185,46 +255,67 @@ export const XrayPanel: React.FC<NovModulePanelProps> = ({
 
   const fetchSessionsAndDetail = useCallback(
     async (sessionId?: string, silent = false) => {
+      const targetId = sessionId ?? null;
+      const seq = ++requestSeqRef.current;
+      forkReqSeqRef.current += 1;
       loadedOnceRef.current = true;
       setLoading(true);
+      setCleanForkLoading(false);
       setLoadError(null);
+      setBoundForkPack((prev) => (prev && prev.sessionId === targetId && prev.seq === detailSeqRef.current ? prev : null));
+
+      // Fire heavy cost query in parallel without blocking primary list/detail render
+      void bridge
+        .callTool<{ analytics?: CostAnalyticsReport }>('app_xray_get_cost_analytics', {})
+        .then((costRes) => {
+          if (seq === requestSeqRef.current && costRes?.analytics) {
+            setAnalytics(costRes.analytics);
+          }
+        })
+        .catch(() => null);
+
+      // When explicit sessionId is already known, fetch pack in parallel; otherwise resolve detail first
+      // so Clean Fork pack never resolves against a stale default session
+      if (targetId !== null) {
+        startBoundForkPackLoad(seq, targetId);
+      }
+
       try {
-        const [listRes, detailRes, costRes, forkPack] = await Promise.all([
+        const [listRes, detailRes] = await Promise.all([
           bridge.callTool<{ sessions?: SessionSummary[] }>('app_xray_list_sessions', { limit: 25 }),
           bridge.callTool<{ detail?: SessionDetail | null }>(
             'app_xray_get_session_detail',
             sessionId ? { sessionId } : {},
           ),
-          bridge
-            .callTool<{ analytics?: CostAnalyticsReport }>('app_xray_get_cost_analytics', {})
-            .catch(() => null),
-          bridge
-            .buildCleanForkPack(sessionId ? { conversationId: sessionId } : {})
-            .catch(() => null),
         ]);
+        if (seq !== requestSeqRef.current) return;
         const list = Array.isArray(listRes?.sessions) ? listRes.sessions : [];
         if (list.length > 0) setSessions(list);
+        const resolvedDetail =
+          detailRes && 'detail' in detailRes ? (detailRes.detail ?? null) : detail;
         if (detailRes && 'detail' in detailRes) {
-          setDetail(detailRes.detail ?? null);
+          detailSeqRef.current = seq;
+          setDetail(resolvedDetail);
         }
-        if (costRes?.analytics) {
-          setAnalytics(costRes.analytics);
-        }
-        if (forkPack && typeof forkPack.promptMarkdown === 'string') {
-          setCleanForkPack(forkPack);
+        if (targetId === null) {
+          const resolvedId = resolvedDetail?.summary.id ?? null;
+          startBoundForkPackLoad(seq, resolvedId);
         }
         if (!silent) {
           notify(x.refresh);
         }
       } catch (err) {
+        if (seq !== requestSeqRef.current) return;
         const msg = err instanceof Error ? err.message : String(err);
         setLoadError(msg);
         notify(msg);
       } finally {
-        setLoading(false);
+        if (seq === requestSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
-    [bridge, notify, x.refresh],
+    [bridge, detail, notify, startBoundForkPackLoad, x.refresh],
   );
 
   // Hydrate once on first activation
@@ -267,7 +358,16 @@ export const XrayPanel: React.FC<NovModulePanelProps> = ({
       loadedOnceRef.current = true;
     }
     if (sc.detail !== undefined) {
-      setDetail((sc.detail as SessionDetail | null) ?? null);
+      const nextDetail = (sc.detail as SessionDetail | null) ?? null;
+      const nextId = nextDetail?.summary.id ?? null;
+      const evtSeq = ++requestSeqRef.current;
+      detailSeqRef.current = evtSeq;
+      forkReqSeqRef.current += 1;
+      setLoading(false);
+      setCleanForkLoading(false);
+      setDetail(nextDetail);
+      setBoundForkPack(null);
+      startBoundForkPackLoad(evtSeq, nextId);
       loadedOnceRef.current = true;
     }
     if (sc.analytics && typeof sc.analytics === 'object') {
@@ -277,30 +377,38 @@ export const XrayPanel: React.FC<NovModulePanelProps> = ({
     if (!Array.isArray(sc.sessions) && sc.detail === undefined && active) {
       void fetchSessionsAndDetail(detail?.summary.id, true);
     }
-  }, [incomingEvent, active, fetchSessionsAndDetail, detail?.summary.id]);
+  }, [incomingEvent, active, fetchSessionsAndDetail, startBoundForkPackLoad, detail?.summary.id]);
 
   const handleSelectSession = async (sessionId: string) => {
+    const seq = ++requestSeqRef.current;
+    forkReqSeqRef.current += 1;
     setLoading(true);
+    setCleanForkLoading(false);
     setLoadError(null);
+    setBoundForkPack((prev) =>
+      prev && prev.sessionId === sessionId && prev.seq === detailSeqRef.current ? prev : null,
+    );
+
+    startBoundForkPackLoad(seq, sessionId);
+
     try {
-      const [res, forkPack] = await Promise.all([
-        bridge.callTool<{ detail?: SessionDetail | null }>(
-          'app_xray_get_session_detail',
-          { sessionId },
-        ),
-        bridge.buildCleanForkPack({ conversationId: sessionId }).catch(() => null),
-      ]);
+      const res = await bridge.callTool<{ detail?: SessionDetail | null }>(
+        'app_xray_get_session_detail',
+        { sessionId },
+      );
+      if (seq !== requestSeqRef.current) return;
       if (res?.detail) {
+        detailSeqRef.current = seq;
         setDetail(res.detail);
         setTab('overview');
       }
-      if (forkPack && typeof forkPack.promptMarkdown === 'string') {
-        setCleanForkPack(forkPack);
-      }
     } catch (err) {
+      if (seq !== requestSeqRef.current) return;
       notify(err instanceof Error ? err.message : String(err));
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 

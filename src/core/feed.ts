@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   countEnabledModelTools,
+  getConfigPath,
+  isConfigSemanticallyEqual,
   MAX_MCP_TOOL_BUDGET,
   MODULE_IDS,
   normalizeConfig,
@@ -21,10 +23,11 @@ import {
   canonicalRealpathSync,
   hasUnsafeSymlinkAncestor,
   isPathInsideDir,
+  tryWithStrictFileLockSync,
 } from './fs-safe.js';
 import { isPidAlive } from './process-safe.js';
 
-export const FEED_SNAPSHOT_VERSION = '1.3.2' as const;
+export const FEED_SNAPSHOT_VERSION = '1.3.3' as const;
 export const FEED_SNAPSHOT_FILENAME = 'feed-snapshot.json' as const;
 export const MAX_FEED_SNAPSHOT_BYTES = 64 * 1024;
 export const MAX_FEED_ALERTS = 6;
@@ -116,6 +119,7 @@ export interface NovFeedRadarSummary {
   awaitingCount: number;
   stalledCount: number;
   unreadCount: number;
+  observedSessionCount?: number;
   setupState?: NovModuleSetupState;
 }
 
@@ -174,6 +178,7 @@ export interface NovFeedSnapshot {
   schemaVersion: 1;
   version: typeof FEED_SNAPSHOT_VERSION;
   generatedAt: string;
+  configUpdatedAt?: string;
   preset: PresetId | 'custom';
   locale: NovLocale;
   startupView: NovStartupView;
@@ -195,6 +200,8 @@ export interface BuildFeedSnapshotOptions {
   minIntervalMs?: number;
   /** Force rewrite even when semantic payload hash matches existing feed-snapshot.json. */
   force?: boolean;
+  /** Optional strict config lock wait timeout (ms) before skipping conditional feed commit. */
+  lockTimeoutMs?: number;
 }
 
 export function getFeedSnapshotPath(rootDataDir: string): string {
@@ -242,6 +249,21 @@ function isSafeNonSymlinkDir(dirPath: string): boolean {
   return resolveSafeRealDir(dirPath) !== null;
 }
 
+function readSafeJsonWithinDir(baseRealDir: string, fileName: string): unknown | null {
+  const targetPath = path.join(baseRealDir, fileName);
+  try {
+    const st = fs.lstatSync(targetPath);
+    if (st.isSymbolicLink() || !st.isFile()) return null;
+    if (st.size > MAX_SOURCE_FILE_BYTES) return null;
+    const realTarget = canonicalRealpathSync(targetPath);
+    if (!isWithinRealBase(realTarget, baseRealDir)) return null;
+    const raw = fs.readFileSync(realTarget, 'utf8');
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 function readSafeModuleJson(
   rootDataDir: string,
   moduleId: ModuleId,
@@ -255,19 +277,102 @@ function readSafeModuleJson(
   const modDir = path.join(realModules, moduleId);
   const realMod = resolveSafeRealDir(modDir);
   if (!realMod || !isWithinRealBase(realMod, realModules)) return null;
+  return readSafeJsonWithinDir(realMod, fileName);
+}
 
-  const targetPath = path.join(realMod, fileName);
-  try {
-    const st = fs.lstatSync(targetPath);
-    if (st.isSymbolicLink() || !st.isFile()) return null;
-    if (st.size > MAX_SOURCE_FILE_BYTES) return null;
-    const realTarget = canonicalRealpathSync(targetPath);
-    if (!isWithinRealBase(realTarget, realMod)) return null;
-    const raw = fs.readFileSync(realTarget, 'utf8');
-    return JSON.parse(raw) as unknown;
-  } catch {
-    return null;
+const MAX_CONFIG_UPDATED_AT_LEN = 64;
+const ISO_TIMESTAMP_RE =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function parseBoundedValidConfigUpdatedAt(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (trimmed.length < 10 || trimmed.length > MAX_CONFIG_UPDATED_AT_LEN) {
+    return undefined;
   }
+  if (!ISO_TIMESTAMP_RE.test(trimmed)) {
+    return undefined;
+  }
+  const year = Number(trimmed.slice(0, 4));
+  const month = Number(trimmed.slice(5, 7));
+  const day = Number(trimmed.slice(8, 10));
+  const hour = Number(trimmed.slice(11, 13));
+  const minute = Number(trimmed.slice(14, 16));
+  const second = Number(trimmed.slice(17, 19));
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
+    return undefined;
+  }
+  // Verify exact calendar validity (rejects rolled dates like 2026-02-29 or 2026-04-31)
+  const calendarCheck = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (
+    calendarCheck.getUTCFullYear() !== year ||
+    calendarCheck.getUTCMonth() !== month - 1 ||
+    calendarCheck.getUTCDate() !== day
+  ) {
+    return undefined;
+  }
+  return Number.isFinite(Date.parse(trimmed)) ? trimmed : undefined;
+}
+
+type DiskConfigReadStatus = 'missing' | 'unreadable' | 'ok';
+
+interface DiskConfigSnapshotState {
+  status: DiskConfigReadStatus;
+  fileToken: string | null;
+  normalized: NovConfig | null;
+  configUpdatedAt?: string;
+}
+
+function readSafeDiskConfigState(rootDataDir: string): DiskConfigSnapshotState {
+  const realRoot = resolveSafeRealDir(rootDataDir);
+  if (!realRoot) {
+    return { status: 'missing', fileToken: null, normalized: null };
+  }
+  const targetPath = path.join(realRoot, 'config.json');
+  let st: fs.Stats;
+  try {
+    st = fs.lstatSync(targetPath);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    return code === 'ENOENT'
+      ? { status: 'missing', fileToken: null, normalized: null }
+      : { status: 'unreadable', fileToken: null, normalized: null };
+  }
+  const fileToken = `${st.size}:${Math.trunc(st.mtimeMs)}:${st.ino}`;
+  if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_SOURCE_FILE_BYTES) {
+    return { status: 'unreadable', fileToken, normalized: null };
+  }
+  try {
+    const realTarget = canonicalRealpathSync(targetPath);
+    if (!isWithinRealBase(realTarget, realRoot)) {
+      return { status: 'unreadable', fileToken, normalized: null };
+    }
+    const raw = JSON.parse(fs.readFileSync(realTarget, 'utf8')) as unknown;
+    const cfg = asRecord(raw);
+    if (!cfg) {
+      return { status: 'unreadable', fileToken, normalized: null };
+    }
+    return {
+      status: 'ok',
+      fileToken,
+      normalized: normalizeConfig(cfg),
+      configUpdatedAt: parseBoundedValidConfigUpdatedAt(cfg.updatedAt),
+    };
+  } catch {
+    return { status: 'unreadable', fileToken, normalized: null };
+  }
+}
+
+function areDiskConfigStatesEqual(
+  a: DiskConfigSnapshotState,
+  b: DiskConfigSnapshotState,
+): boolean {
+  if (a.status !== b.status || a.fileToken !== b.fileToken || a.configUpdatedAt !== b.configUpdatedAt) {
+    return false;
+  }
+  if (a.normalized === null && b.normalized === null) return true;
+  if (a.normalized === null || b.normalized === null) return false;
+  return isConfigSemanticallyEqual(a.normalized, b.normalized);
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -654,28 +759,53 @@ function extractRadarSummary(rootDataDir: string, enabled: boolean): NovFeedRada
       setupState: 'off',
     };
   }
+  const readBoardObservedSessions = (): {
+    hasBoard: boolean;
+    sessions: Record<string, unknown>[];
+  } => {
+    const board = asRecord(readSafeModuleJson(rootDataDir, 'radar', 'board.json'));
+    const sessionsObj = asRecord(board?.sessions);
+    if (!board || !sessionsObj) {
+      return { hasBoard: false, sessions: [] };
+    }
+    const sessions = Object.values(sessionsObj)
+      .map(asRecord)
+      .filter((s): s is Record<string, unknown> => s !== null);
+    return { hasBoard: true, sessions };
+  };
+
   const capsule = asRecord(readSafeModuleJson(rootDataDir, 'radar', 'status-capsule.json'));
   const counts = asRecord(capsule?.counts);
   if (counts) {
+    const rawTotal = counts.total;
+    const hasObservedTotal =
+      typeof rawTotal === 'number' && Number.isFinite(rawTotal) && rawTotal >= 0;
+    let observedSessionCount: number | undefined = hasObservedTotal ? Math.floor(rawTotal) : undefined;
+    if (observedSessionCount === undefined) {
+      const boardFallback = readBoardObservedSessions();
+      if (boardFallback.hasBoard) {
+        observedSessionCount = boardFallback.sessions.length;
+      }
+    }
     return {
       enabled: true,
       runningCount: toNonNegInt(counts.running),
       awaitingCount: toNonNegInt(counts.awaiting_approval ?? counts.awaiting),
       stalledCount: toNonNegInt(counts.stalled),
       unreadCount: toNonNegInt(counts.unread),
+      ...(observedSessionCount !== undefined ? { observedSessionCount } : {}),
       setupState: 'ready',
     };
   }
 
-  const board = asRecord(readSafeModuleJson(rootDataDir, 'radar', 'board.json'));
-  const sessionsObj = asRecord(board?.sessions);
-  const sessions = sessionsObj ? Object.values(sessionsObj).map(asRecord).filter((s): s is Record<string, unknown> => s !== null) : [];
+  const { hasBoard, sessions } = readBoardObservedSessions();
   return {
     enabled: true,
     runningCount: sessions.filter((s) => s.status === 'running').length,
     awaitingCount: sessions.filter((s) => s.status === 'awaiting_approval').length,
     stalledCount: sessions.filter((s) => s.status === 'stalled').length,
     unreadCount: sessions.filter((s) => s.unread === true).length,
+    ...(hasBoard ? { observedSessionCount: sessions.length } : {}),
     setupState: 'ready',
   };
 }
@@ -1015,16 +1145,21 @@ function enforceFeedSizeCap(snapshot: NovFeedSnapshot): NovFeedSnapshot {
   return trimmed;
 }
 
-/**
- * Pure 100% read-only builder for agy-NOV's aggregated dual-star feed snapshot.
- * Never creates directories, never writes files, and never follows symlinks.
- */
-export function buildFeedSnapshot(
+function buildFeedSnapshotWithDiskMeta(
   rootDataDir: string,
   config: NovConfig,
   options: BuildFeedSnapshotOptions = {},
-): NovFeedSnapshot {
+): { snapshot: NovFeedSnapshot; initialDiskState: DiskConfigSnapshotState } {
+  const initialDiskState = readSafeDiskConfigState(rootDataDir);
   const normalized = normalizeConfig(config);
+  const configUpdatedAt =
+    initialDiskState.status === 'ok' &&
+    initialDiskState.configUpdatedAt !== undefined &&
+    initialDiskState.normalized !== null &&
+    isConfigSemanticallyEqual(initialDiskState.normalized, normalized)
+      ? initialDiskState.configUpdatedAt
+      : undefined;
+
   const enabledCount = MODULE_IDS.filter((id) => normalized.modules[id]).length;
   const exposedModelTools = countEnabledModelTools(normalized.modules);
   const generatedAt = (options.now ?? new Date()).toISOString();
@@ -1061,6 +1196,7 @@ export function buildFeedSnapshot(
     schemaVersion: 1,
     version: FEED_SNAPSHOT_VERSION,
     generatedAt,
+    ...(configUpdatedAt ? { configUpdatedAt } : {}),
     preset: normalized.preset,
     locale: normalized.locale,
     startupView: normalized.startupView ?? 'hub',
@@ -1074,7 +1210,22 @@ export function buildFeedSnapshot(
     alerts,
   };
 
-  return enforceFeedSizeCap(snapshot);
+  return {
+    snapshot: enforceFeedSizeCap(snapshot),
+    initialDiskState,
+  };
+}
+
+/**
+ * Pure 100% read-only builder for agy-NOV's aggregated dual-star feed snapshot.
+ * Never creates directories, never writes files, and never follows symlinks.
+ */
+export function buildFeedSnapshot(
+  rootDataDir: string,
+  config: NovConfig,
+  options: BuildFeedSnapshotOptions = {},
+): NovFeedSnapshot {
+  return buildFeedSnapshotWithDiskMeta(rootDataDir, config, options).snapshot;
 }
 
 /**
@@ -1178,6 +1329,7 @@ export function buildDemoFeedSnapshot(
           awaitingCount: 1,
           stalledCount: 0,
           unreadCount: 1,
+          observedSessionCount: 3,
           setupState: 'ready',
         }
       : {
@@ -1233,6 +1385,7 @@ export function buildDemoFeedSnapshot(
     schemaVersion: 1,
     version: FEED_SNAPSHOT_VERSION,
     generatedAt,
+    configUpdatedAt: generatedAt,
     preset: normalized.preset,
     locale: normalized.locale,
     startupView: normalized.startupView ?? 'hub',
@@ -1325,7 +1478,16 @@ export function writeFeedSnapshotIfDataDirExists(
     }
   }
 
-  const snapshot = buildFeedSnapshot(realRoot, config, options);
+  const { snapshot, initialDiskState } = buildFeedSnapshotWithDiskMeta(realRoot, config, options);
+
+  // If the in-memory input config already differs from disk config semantics, skip writing
+  if (
+    initialDiskState.status === 'ok' &&
+    initialDiskState.normalized !== null &&
+    !isConfigSemanticallyEqual(initialDiskState.normalized, normalizeConfig(config))
+  ) {
+    return false;
+  }
 
   // Content-hash dirty check: skip rewriting identical semantic snapshots
   if (!options.force && existingStat) {
@@ -1344,42 +1506,60 @@ export function writeFeedSnapshotIfDataDirExists(
     return false;
   }
 
-  const tmpPath = path.join(
-    realRoot,
-    `.${FEED_SNAPSHOT_FILENAME}.tmp.${process.pid}.${crypto.randomBytes(8).toString('hex')}`,
+  // Share strict config.json locking with saveNovConfig/recovery so timeout skips commit cleanly
+  const lockOutcome = tryWithStrictFileLockSync(
+    getConfigPath(realRoot),
+    () => {
+      const preCommitDiskState = readSafeDiskConfigState(realRoot);
+      if (!areDiskConfigStatesEqual(initialDiskState, preCommitDiskState)) {
+        return false;
+      }
+
+      const tmpPath = path.join(
+        realRoot,
+        `.${FEED_SNAPSHOT_FILENAME}.tmp.${process.pid}.${crypto.randomBytes(8).toString('hex')}`,
+      );
+      try {
+        // O_CREAT | O_EXCL prevents following any pre-planted symlink at tmpPath
+        fs.writeFileSync(tmpPath, serialized, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+        try {
+          fs.chmodSync(tmpPath, 0o600);
+        } catch {
+          // ignore chmod failures on filesystems without POSIX permissions
+        }
+        // Re-check targetPath and config state right before atomic swap under lock
+        const postWriteDiskState = readSafeDiskConfigState(realRoot);
+        if (!areDiskConfigStatesEqual(initialDiskState, postWriteDiskState)) {
+          fs.unlinkSync(tmpPath);
+          return false;
+        }
+        try {
+          const postCheck = fs.lstatSync(targetPath);
+          if (postCheck.isSymbolicLink() || !postCheck.isFile()) {
+            fs.unlinkSync(tmpPath);
+            return false;
+          }
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+            fs.unlinkSync(tmpPath);
+            return false;
+          }
+        }
+        atomicRenameSync(tmpPath, targetPath);
+        return true;
+      } catch {
+        try {
+          const tmpStat = fs.lstatSync(tmpPath);
+          if (!tmpStat.isSymbolicLink() && tmpStat.isFile()) {
+            fs.unlinkSync(tmpPath);
+          }
+        } catch {
+          // ignore cleanup failure
+        }
+        return false;
+      }
+    },
+    options.lockTimeoutMs !== undefined ? { timeoutMs: options.lockTimeoutMs } : undefined,
   );
-  try {
-    // O_CREAT | O_EXCL prevents following any pre-planted symlink at tmpPath
-    fs.writeFileSync(tmpPath, serialized, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-    try {
-      fs.chmodSync(tmpPath, 0o600);
-    } catch {
-      // ignore chmod failures on filesystems without POSIX permissions
-    }
-    // Re-check targetPath right before atomic swap
-    try {
-      const postCheck = fs.lstatSync(targetPath);
-      if (postCheck.isSymbolicLink() || !postCheck.isFile()) {
-        fs.unlinkSync(tmpPath);
-        return false;
-      }
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
-        fs.unlinkSync(tmpPath);
-        return false;
-      }
-    }
-    atomicRenameSync(tmpPath, targetPath);
-    return true;
-  } catch {
-    try {
-      const tmpStat = fs.lstatSync(tmpPath);
-      if (!tmpStat.isSymbolicLink() && tmpStat.isFile()) {
-        fs.unlinkSync(tmpPath);
-      }
-    } catch {
-      // ignore cleanup failure
-    }
-    return false;
-  }
+  return lockOutcome.acquired ? lockOutcome.value : false;
 }

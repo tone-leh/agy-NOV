@@ -238,11 +238,11 @@ export const JA_DICT: UiDictionary = {
     tabOutline: '概要＆スライス',
     tabCompact: '出力圧縮',
     queriesLabel: '検索パターン（1 行に 1 件、最大 8 件）',
-    queriesPlaceholder: 'createNovServer\nMODULE_CATALOG\ndispatchNovHook',
+    queriesPlaceholder: 'authMiddleware\nhandleRequest\nCONFIG_PORT',
     searchBtn: '一括検索を実行',
     matchesSummary: '{files} 件のファイルをスキャン · {matches} 件一致',
     filePathLabel: 'ワークスペース相対ファイルパス',
-    filePathPlaceholder: 'src/core/catalog.ts',
+    filePathPlaceholder: 'src/index.ts',
     startLine: '開始行',
     endLine: '終了行',
     outlineBtn: '概要とスライスを抽出',
@@ -265,6 +265,12 @@ export const JA_DICT: UiDictionary = {
     gainOpsCount: '計測操作回数',
     guardrailBadge: '<=8.8 KB ガードレール',
     nestedOutlineNote: 'クラスメソッド、Rust impl、Go receiver のネスト概要に対応',
+    guideTitle: "3ステップで高速検索とログ圧縮を活用",
+    guideStep1: "1. 一括検索：現在のプロジェクトの関数名・キーワード・パスを下に入力して検索します。",
+    guideStep2: "2. ログ要約を試す：「ログ圧縮」タブにテストやビルドの長文ログを貼って要約を試せます。",
+    guideStep3: "3. 自動要約（任意）：「ログ圧縮」タブで長い出力の自動要約をオン／オフできます。",
+    trySampleLogBtn: "サンプルログを読み込む",
+    loadErrorTitle: "検索・圧縮状態を読み込めませんでした",
   },
   radar: {
     title: '並列タスクと通知',
@@ -291,6 +297,13 @@ export const JA_DICT: UiDictionary = {
     viewKanban: 'カンバン',
     viewList: 'リスト',
     minutesUnit: '{m} 分',
+    syncHostBtn: "実行中の会話を同期",
+    syncHostDone: "会話を確認しました：一致 {matched} 件、ホスト実行中 {hostOnly} 件",
+    guideTitle: "3ステップで並列タスクを把握",
+    guideStep1: "1. 自動追跡：進行中の会話とサブエージェントの稼働状況が自動で集約されます。",
+    guideStep2: "2. 要確認を最優先：承認待ちや停止したタスクは左端の列に固定表示されます。",
+    guideStep3: "3. 同期と通知：上のボタンで即時に会話同期、下でデスクトップ通知を設定できます。",
+    loadErrorTitle: "タスクボードを読み込めませんでした",
   },
   ops: {
     title: '定型プロンプトと設定診断',
@@ -361,6 +374,10 @@ export const JA_DICT: UiDictionary = {
     catRelease: 'リリース',
     catSecurity: 'セキュリティ',
     catHandoff: '引き継ぎ',
+    loadErrorTitle: "テンプレートと設定チェックを読み込めませんでした",
+    guideTitle: "3ステップで定型プロンプトを送信",
+    guideSteps: "1. 下からテンプレートを選択 → 2. {{変数}}を入力 → 3. AI へ送信またはコピー。",
+    auditIdleHint: "ルール、プラグイン設定、起動時のサイズを読み取り専用で点検します。",
   },
   panels: {
     review: {
@@ -417,6 +434,8 @@ export const JA_DICT: UiDictionary = {
       worktreeMainPrefix: '[メイン]',
       worktreeDetached: '(detached)',
       unexpectedDiffFormat: 'サーバーから予期しない差分データを受信しました。',
+      cleanGuideHint: "未コミットの変更はまだありません。ファイルを編集して更新を押すか、サンプル差分でレビュー操作を試せます。",
+      tryDemoBtn: "サンプル差分を表示",
     },
     guard: {
       title: '安全保護と取り消し',
@@ -433,6 +452,8 @@ export const JA_DICT: UiDictionary = {
       rules: '保護ルール',
       noSnapshots:
         'スナップショットはまだありません。編集前バックアップやチェックポイントがここに表示されます。',
+      zeroSnapsHint: "自動保護が有効です（{mode}）。AI がファイルを編集する前に復元用バックアップが保存され、手動作成も可能です。",
+      zeroAuditHint: "保護モニター稼働中（{mode}）。機密ファイルや危険なコマンドがブロックされるとここに記録されます。",
     },
     xray: {
       title: '使用量と履歴',
@@ -709,6 +730,12 @@ export const JA_DICT: UiDictionary = {
       hostSvgLoading: 'ホスト SVG リソースを読み込み中…',
       hostSvgReadFailed: 'ホスト SVG を表示できません: {reason}',
       hostSvgUnsafeRejected: 'クライアント安全検証により SVG を遮断しました: {reason}',
+      guideTitle: "3ステップでプレビュー確認とピン留め修正",
+      guideStep1: "1. プレビュー表示：チャットで AI にモックや図をキャンバスへ送ってもらうか、ローカル HTML/SVG/Markdown を開きます。",
+      guideStep2: "2. 範囲を指定してメモ：画面上をクリックまたはドラッグして修正箇所とコメントを付けます。",
+      guideStep3: "3. AI へ送信：コメントを送ると、指定した部分だけをピンポイントで修正します。",
+      askCanvasPromptText: "現在のプロジェクト向けに、修正点をピン留めしやすいシンプルなプレビューカードや図を agy-NOV キャンバスに表示してください。",
+      askCanvasPromptBtn: "AI にサンプル図を描かせる",
     },
     mem: {
       title: 'プロジェクトの長期記憶',
@@ -1045,5 +1072,8 @@ export const JA_DICT: UiDictionary = {
       '「プロジェクトメモリ」はオンですがまだ記録がありません。パネルを開いて最初の規約や注意点を保存できます。',
     worktreeDrawerHint:
       'パネルを開くと独立ブランチ用フォルダの作成、差分確認、マージ後の安全な整理が行えます。',
+    readyStatusHint: "利用可能 · クイックガイド：",
+    radarZeroSessionsHint: "進捗モニターはオンです。会話を進めるかパネル内の「実行中の会話を同期」を押してください。",
+    drawerLoadFailed: "設定オプションを読み込めません：{error}",
   },
 };

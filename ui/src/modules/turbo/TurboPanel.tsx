@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { NovBridge } from '../../bridge.js';
 import { useNovI18n, type ResolvedUiLocale } from '../../i18n/index.js';
 
@@ -99,7 +99,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: 'Offline Dep Contract',
     settingsBtn: 'Settings',
     symbolInputLabel: 'Symbol identifier (exact lexical match, zero LSP)',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: 'Scope directory (optional)',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: 'Find References',
@@ -170,7 +170,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: '离线依赖契约',
     settingsBtn: '设置',
     symbolInputLabel: '符号标识符（精确词法边界匹配，零常驻 LSP）',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: '扫描目录（可选）',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: '检索符号引用',
@@ -241,7 +241,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: '離線相依契約',
     settingsBtn: '設定',
     symbolInputLabel: '符號識別碼（精確詞法邊界比對，零常駐 LSP）',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: '掃描目錄（選填）',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: '檢索符號引用',
@@ -312,7 +312,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: 'オフライン依存契約',
     settingsBtn: '設定',
     symbolInputLabel: 'シンボル識別子（厳密字句一致・LSP 不要）',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: '対象ディレクトリ（任意）',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: '参照を検索',
@@ -383,7 +383,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: '오프라인 의존 계약',
     settingsBtn: '설정',
     symbolInputLabel: '심볼 식별자 (정확한 어휘 경계 일치, LSP 없음)',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: '검색 디렉터리 (선택)',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: '참조 찾기',
@@ -454,7 +454,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: 'Contrato de dependencia',
     settingsBtn: 'Ajustes',
     symbolInputLabel: 'Identificador de símbolo (léxico exacto, sin LSP)',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: 'Directorio alcance (opcional)',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: 'Buscar referencias',
@@ -525,7 +525,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: 'Contrat de dépendance',
     settingsBtn: 'Paramètres',
     symbolInputLabel: 'Identifiant de symbole (lexical exact, sans LSP)',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: 'Répertoire cible (optionnel)',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: 'Chercher les références',
@@ -596,7 +596,7 @@ const TURBO_V08_LABELS: Record<ResolvedUiLocale, TurboV08Labels> = {
     modeDepContract: 'Offline-Dep-Vertrag',
     settingsBtn: 'Einstellungen',
     symbolInputLabel: 'Symbolbezeichner (exakt lexikalisch, ohne LSP)',
-    symbolInputPlaceholder: 'registerTurboModule',
+    symbolInputPlaceholder: 'handleRequest',
     scopeOptionalLabel: 'Zielverzeichnis (optional)',
     scopeOptionalPlaceholder: 'src',
     findRefsBtn: 'Referenzen suchen',
@@ -829,6 +829,26 @@ interface TurboState {
   lastContextPack?: ContextPackView | null;
 }
 
+const TURBO_SAMPLE_TEST_LOG = [
+  'RUN  v2.1.4 /workspace/app',
+  '',
+  ' ✓ test/auth.test.ts (14 tests) 21ms',
+  ' ✓ test/router.test.ts (28 tests) 39ms',
+  ' ✓ test/parser.test.ts (42 tests) 54ms',
+  ' ✓ test/cache.test.ts (19 tests) 18ms',
+  ' ❯ test/billing.test.ts (8 tests | 1 failed) 47ms',
+  '   × calculates prorated invoice across month boundary',
+  '     AssertionError: expected 1990 to equal 2000',
+  '     at test/billing.test.ts:48:19',
+  ' ✓ test/session.test.ts (16 tests) 25ms',
+  ' ✓ test/webhooks.test.ts (11 tests) 33ms',
+  ' ✓ test/export.test.ts (9 tests) 22ms',
+  '',
+  ' Test Files  1 failed | 7 passed (8)',
+  '      Tests  1 failed | 146 passed (147)',
+  '   Duration  640ms',
+].join('\n');
+
 export const TurboPanel: React.FC<NovModulePanelProps> = ({
   bridge,
   active,
@@ -853,6 +873,9 @@ export const TurboPanel: React.FC<NovModulePanelProps> = ({
   const [searchMode, setSearchMode] = useState<SearchSubMode>('text');
   const [outlineMode, setOutlineMode] = useState<OutlineSubMode>('outline');
   const [state, setState] = useState<TurboState | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const reqSeqRef = useRef(0);
   const [prefs, setPrefs] = useState<TurboPrefsView>({
     schemaVersion: 1,
     autoRtk: false,
@@ -862,15 +885,15 @@ export const TurboPanel: React.FC<NovModulePanelProps> = ({
   const [busy, setBusy] = useState(false);
 
   // Search & Refs state
-  const [queriesText, setQueriesText] = useState('createNovServer\nMODULE_CATALOG');
-  const [refSymbol, setRefSymbol] = useState('registerTurboModule');
+  const [queriesText, setQueriesText] = useState('');
+  const [refSymbol, setRefSymbol] = useState('');
   const [refScope, setRefScope] = useState('src');
 
   // Outline & Dep Contract state
-  const [filePath, setFilePath] = useState('src/core/catalog.ts');
+  const [filePath, setFilePath] = useState('');
   const [startLine, setStartLine] = useState('1');
   const [endLine, setEndLine] = useState('45');
-  const [depPackage, setDepPackage] = useState('zod');
+  const [depPackage, setDepPackage] = useState('');
   const [depSymbolFilter, setDepSymbolFilter] = useState('');
 
   // Compact state
@@ -888,6 +911,9 @@ export const TurboPanel: React.FC<NovModulePanelProps> = ({
   const [packMaxTokens, setPackMaxTokens] = useState(8000);
 
   const loadState = useCallback(async () => {
+    const seq = ++reqSeqRef.current;
+    setLoading(true);
+    setLoadError(null);
     try {
       const [stateRes, prefsRes] = await Promise.all([
         bridge.callTool<TurboState>('app_turbo_get_state', {}),
@@ -898,6 +924,7 @@ export const TurboPanel: React.FC<NovModulePanelProps> = ({
           )
           .catch(() => null),
       ]);
+      if (seq !== reqSeqRef.current) return;
       setState(stateRes);
       if (prefsRes?.prefs) {
         setPrefs(prefsRes.prefs);
@@ -910,9 +937,22 @@ export const TurboPanel: React.FC<NovModulePanelProps> = ({
         setHotspots(stateRes.hotspots);
       }
     } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : String(err));
+      if (seq !== reqSeqRef.current) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      setLoadError(msg);
+      onNotify?.(msg);
+    } finally {
+      if (seq === reqSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, [bridge, onNotify]);
+
+  const loadSampleCompactLog = () => {
+    setTab('compact');
+    setCompactPreset('test');
+    setRawOutput(TURBO_SAMPLE_TEST_LOG);
+  };
 
   useEffect(() => {
     if (active) void loadState();
@@ -1302,6 +1342,59 @@ export const TurboPanel: React.FC<NovModulePanelProps> = ({
           </div>
         )}
       </section>
+
+      {loadError && !state && (
+        <section className="nov-p-card">
+          <div className="nov-p-list">
+            <strong>{dict.turbo.loadErrorTitle}</strong>
+            <p style={{ margin: 0, color: 'var(--nov-danger)' }}>{loadError}</p>
+            <div>
+              <button type="button" className="nov-p-btn is-primary" onClick={() => void loadState()}>
+                {dict.retry}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {loading && !state && !loadError && (
+        <section className="nov-p-card">
+          <p style={{ margin: 0, color: 'var(--nov-text-2)' }}>{dict.common.loading}</p>
+        </section>
+      )}
+
+      {state &&
+        state.stats.searchCount + state.stats.outlineCount + state.stats.compactionCount === 0 &&
+        hotspots.length === 0 && (
+          <section className="nov-p-card">
+            <div className="nov-p-list">
+              <strong>{dict.turbo.guideTitle}</strong>
+              <ol
+                style={{
+                  margin: 0,
+                  paddingLeft: '18px',
+                  display: 'grid',
+                  gap: '4px',
+                  fontSize: '12.5px',
+                  color: 'var(--nov-text-1)',
+                }}
+              >
+                <li>{dict.turbo.guideStep1}</li>
+                <li>{dict.turbo.guideStep2}</li>
+                <li>{dict.turbo.guideStep3}</li>
+              </ol>
+              <div>
+                <button
+                  type="button"
+                  className="nov-p-btn is-primary"
+                  onClick={loadSampleCompactLog}
+                >
+                  {dict.turbo.trySampleLogBtn}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
 
       {tab === 'search' && (
         <section className="nov-p-card">

@@ -1409,7 +1409,26 @@ export const GuardPanel: React.FC<NovModulePanelProps> = ({
                   </div>
                   <div className="gd-list-scroll">
                     {turns.length === 0 ? (
-                      <div className="gd-empty-box">{copy.noTurns}</div>
+                      <div className="gd-empty-box" style={{ display: 'grid', gap: '8px', justifyItems: 'start', textAlign: 'left' }}>
+                        <strong>{copy.noTurns}</strong>
+                        <span>{formatMessage(g.zeroSnapsHint, { mode: modePillLabel })}</span>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <button type="button" className="gd-btn gd-btn-primary" onClick={() => setTab('policy')}>
+                            {g.tabPolicy}
+                          </button>
+                          <button
+                            type="button"
+                            className="gd-btn"
+                            disabled={busy}
+                            onClick={() => {
+                              setTab('scanner');
+                              void handleScanWorkspace();
+                            }}
+                          >
+                            {g.scanWorkspace}
+                          </button>
+                        </div>
+                      </div>
                     ) : (
                       turns.map((turn) => {
                         const isSelected = selectedTurn?.turnKey === turn.turnKey;
@@ -1734,7 +1753,26 @@ export const GuardPanel: React.FC<NovModulePanelProps> = ({
                   </div>
                   <div className="gd-list-scroll">
                     {state.snapshots.length === 0 ? (
-                      <div className="gd-empty-box">{g.noSnapshots}</div>
+                      <div className="gd-empty-box" style={{ display: 'grid', gap: '8px', justifyItems: 'start', textAlign: 'left' }}>
+                        <strong>{g.noSnapshots}</strong>
+                        <span>{formatMessage(g.zeroSnapsHint, { mode: modePillLabel })}</span>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          <button type="button" className="gd-btn gd-btn-primary" onClick={() => setTab('policy')}>
+                            {g.tabPolicy}
+                          </button>
+                          <button
+                            type="button"
+                            className="gd-btn"
+                            disabled={busy}
+                            onClick={() => {
+                              setTab('scanner');
+                              void handleScanWorkspace();
+                            }}
+                          >
+                            {g.scanWorkspace}
+                          </button>
+                        </div>
+                      </div>
                     ) : (
                       state.snapshots.map((snap) => (
                         <button
@@ -1870,7 +1908,25 @@ export const GuardPanel: React.FC<NovModulePanelProps> = ({
               </div>
               <div className="gd-audit-list">
                 {state.auditLog.length === 0 ? (
-                  <div className="gd-empty-box">{dict.common.empty}</div>
+                  <div className="gd-empty-box" style={{ display: 'grid', gap: '8px', justifyItems: 'start', textAlign: 'left' }}>
+                    <span>{formatMessage(g.zeroAuditHint, { mode: modePillLabel })}</span>
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="gd-btn gd-btn-primary"
+                        disabled={busy}
+                        onClick={() => {
+                          setTab('scanner');
+                          void handleScanWorkspace();
+                        }}
+                      >
+                        {g.scanWorkspace}
+                      </button>
+                      <button type="button" className="gd-btn" onClick={() => setTab('policy')}>
+                        {g.tabPolicy}
+                      </button>
+                    </div>
+                  </div>
                 ) : (
                   state.auditLog.map((evt) => {
                     const pillClass =

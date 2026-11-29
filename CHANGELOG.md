@@ -2,6 +2,27 @@
 
 All notable changes to **agy-NOV** will be documented in this file.
 
+## [1.3.3] - 2026-11-29
+
+### Added
+- **Full 13-Module Actionable Onboarding, Failure Retry States & Core Workflow UX (`ui`, `i18n`, `test`):**
+  - Expanded symmetric 8-locale UI dictionaries to **901 core keys × 8 locales** across all **25 UI components** (`ui/src/i18n/types.ts` + `locales/*.ts`, synchronized via `test/v130-ux-qr-onboarding.test.ts` and `test/v133-ux-polish-feed.test.ts`).
+  - Added 3-step onboarding guidance, separated loading / load-error retry states, and primary quick-start actions across `RadarPanel` (live `app_radar_reconcile_conversations` sync button + 3-step guide + error retry), `OpsPanel` (distinguished loading / error retry / 3-step template guidance, restored `audit` idle state, fixed `0` badge distortion), `TurboPanel` (cleared leftover repo-specific default inputs, added 3-step guide + one-click sample test log compact trigger), and `CanvasPanel` (removed exposed internal tool identifiers from UI text, added 3-step visual guide + one-click sample preview prompt + retry).
+  - Upgraded all three default core modules (`ReviewPanel`, `GuardPanel`, `XrayPanel`): clean-repo guide & one-click demo diff entrypoint plus error card in `ReviewPanel`; actionable zero-snapshot / zero-audit guidance linking directly to Policy & Workspace Scan in `GuardPanel`; and non-blocking async side-loading in `XrayPanel` so `list_sessions` and `get_session_detail` render immediately before slower cost analytics and Clean Fork assembly settle (guarded by `requestSeqRef`).
+- **Dual-Star Feed Contract Additions (`core/feed`, `ui/bridge`, `docs`):**
+  - Extended `<dataDir>/feed-snapshot.json` (`schemaVersion: 1`, `version: "1.3.3"`, `<= 64 KiB` cap preserved) with:
+    - Top-level `configUpdatedAt` read strictly from persisted `config.json` on disk (`readSafeConfigUpdatedAt`), omitted when `config.json` is absent so high-frequency `computeFeedSemanticHash` write skipping stays intact;
+    - `summary.radar.observedSessionCount` populated only when `status-capsule.json` or fallback `board.json` exists on disk.
+  - Updated `docs/PRODUCT-IA.md` (aligned narrow/wide `aux_pane` entrypoint & `PreInvocation` inbound secret gate behavior), `docs/DUAL-STAR-CONTRACT.md`, and the companion `agy-Sag` handoff note (`FROM_AGY_NOV.md`).
+
+### Fixed
+- **Idle Advisor Precision & Settings Drawer Race Protection (`ui/panels/SettingsHub`):**
+  - Fixed `computeIdleSlotCandidates` (`test/v10-cli-statusline-preset.test.ts` `T10.3-C` & `test/v133-ux-polish-feed.test.ts`): stopped marking `turbo` idle when usage telemetry fields are absent (flagging only when explicit numeric usage metrics equal zero), respected `radar.observedSessionCount`, `spec.specsCount`, and `verify.enabledCommandsCount`.
+  - Guarded `loadDrawerForModule` with monotonic sequence numbers (`drawerReqSeqRef`) and live module-enabled checks (`modulesEnabledRef`) so rapid toggle/collapse interactions never write stale data or stale errors, switched drawer setup tags dynamically between initial setup and ready status (`justEnabledHint` / `readyStatusHint`), and surfaced direct navigation hints when Radar observes zero sessions.
+- **Automated Regression Suite (`test`):**
+  - Verified **115 suites / 327 tests** passing green across `npm run typecheck`, `npm run build`, and `npm test` (adding `test/v133-ux-polish-feed.test.ts`).
+  - Measured minified `v1.3.3` bundles: `dist/server.cjs` **`1,634.8 KB`** (`~1.60 MiB`), `dist/hook.cjs` **`237.3 KB`**, `dist/cli.cjs` **`219.9 KB`**, `dist/ui/app.html` **`1,553.3 KB`** (`~1.52 MiB`, **901 core dictionary keys × 8 locales** across **25 UI components**), `skills/agy-nov/SKILL.md` **`9.5 KB`**, `sidecars/audit-sidecar.mjs` **`6.2 KB`**, `sidecars/README.md` **`4.2 KB`**.
+
 ## [1.3.2] - 2026-11-29
 
 ### Added

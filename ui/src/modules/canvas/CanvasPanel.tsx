@@ -652,6 +652,7 @@ export const CanvasPanel: React.FC<NovModulePanelProps> = ({
     }
   };
 
+
   const handleTogglePin = async (pin: CanvasAnnotation) => {
     if (!board) return;
     try {
@@ -667,6 +668,7 @@ export const CanvasPanel: React.FC<NovModulePanelProps> = ({
     }
   };
 
+
   const handleDeletePin = async (pinId: string) => {
     if (!board) return;
     try {
@@ -681,6 +683,7 @@ export const CanvasPanel: React.FC<NovModulePanelProps> = ({
       notify(t(dict.common.actionFailed, { error: err instanceof Error ? err.message : String(err) }));
     }
   };
+
 
   const handleResolveAll = async () => {
     if (!board || resolvingAll) return;
@@ -726,6 +729,22 @@ export const CanvasPanel: React.FC<NovModulePanelProps> = ({
           : mode === 'context'
             ? t(c.toastFeedbackContext, { n: openPinsCount })
             : t(c.toastFeedbackCopied, { n: openPinsCount }),
+      );
+    } catch (err) {
+      notify(t(dict.common.actionFailed, { error: err instanceof Error ? err.message : String(err) }));
+    }
+  };
+
+
+  const handleAskCanvasSample = async () => {
+    try {
+      const mode = await bridge.sendMessage(c.askCanvasPromptText);
+      notify(
+        mode === 'sent'
+          ? dict.common.toastPromptSent
+          : mode === 'context'
+            ? dict.common.toastPromptContext
+            : dict.common.toastPromptCopied,
       );
     } catch (err) {
       notify(t(dict.common.actionFailed, { error: err instanceof Error ? err.message : String(err) }));
@@ -898,10 +917,46 @@ export const CanvasPanel: React.FC<NovModulePanelProps> = ({
         </div>
       ) : !board || !currentRev ? (
         <div className="canvas-stage-card canvas-empty-card">
-          <strong>{loading ? dict.common.loading : c.emptyCanvas}</strong>
-          <p>
-            {c.publishNew}: <code>canvas_publish_artifact</code> / <code>canvas_open_file</code>
-          </p>
+          {loading ? (
+            <strong>{dict.common.loading}</strong>
+          ) : (
+            <div style={{ display: 'grid', gap: '10px', textAlign: 'left', maxWidth: '460px' }}>
+              <strong>{c.guideTitle}</strong>
+              <ol
+                style={{
+                  margin: 0,
+                  paddingLeft: '18px',
+                  display: 'grid',
+                  gap: '5px',
+                  fontSize: '12.5px',
+                  color: 'var(--nov-text-1)',
+                }}
+              >
+                <li>{c.guideStep1}</li>
+                <li>{c.guideStep2}</li>
+                <li>{c.guideStep3}</li>
+              </ol>
+              {errorMsg && (
+                <div style={{ fontSize: '12px', color: 'var(--nov-danger)' }}>{errorMsg}</div>
+              )}
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="canvas-btn is-primary"
+                  onClick={() => void handleAskCanvasSample()}
+                >
+                  {c.askCanvasPromptBtn}
+                </button>
+                <button
+                  type="button"
+                  className="canvas-btn"
+                  onClick={() => void loadFullBoard(undefined, false)}
+                >
+                  {errorMsg ? dict.retry : dict.common.refresh}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="canvas-workspace">

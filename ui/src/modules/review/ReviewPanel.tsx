@@ -984,15 +984,35 @@ export const ReviewPanel: React.FC<NovModulePanelProps> = ({
               <p>{dict.common.loading}</p>
             </div>
           </section>
+        ) : error && !session ? (
+          <section className="rv-diff-pane rv-diff-empty">
+            <div className="rv-empty-state">
+              <h3>{r.title}</h3>
+              <p>{error}</p>
+              <button type="button" className="rv-btn rv-btn-primary" onClick={handleRefresh}>
+                {dict.retry}
+              </button>
+            </div>
+          </section>
         ) : session && session.files.length === 0 ? (
           <section className="rv-diff-pane rv-diff-empty">
             <div className="rv-empty-state">
               <div className="rv-empty-icon">✓</div>
               <h3>{r.title}</h3>
               <p>{r.noChanges}</p>
-              <button type="button" className="rv-btn rv-btn-subtle" onClick={handleRefresh}>
-                {r.refresh}
-              </button>
+              <p style={{ maxWidth: '440px', opacity: 0.85 }}>{r.cleanGuideHint}</p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  className="rv-btn rv-btn-primary"
+                  onClick={() => void loadDiff({ demo: true, scope: 'working' })}
+                >
+                  {r.tryDemoBtn}
+                </button>
+                <button type="button" className="rv-btn rv-btn-subtle" onClick={handleRefresh}>
+                  {r.refresh}
+                </button>
+              </div>
             </div>
           </section>
         ) : (

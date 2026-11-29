@@ -238,11 +238,11 @@ export const DE_DICT: UiDictionary = {
     tabOutline: 'Umriss & Auszug',
     tabCompact: 'Ausgabeschutz',
     queriesLabel: 'Suchmuster (eines pro Zeile, maximal 8)',
-    queriesPlaceholder: 'createNovServer\nMODULE_CATALOG\ndispatchNovHook',
+    queriesPlaceholder: 'authMiddleware\nhandleRequest\nCONFIG_PORT',
     searchBtn: 'Stapelsuche starten',
     matchesSummary: '{files} Dateien gescannt · {matches} Treffer',
     filePathLabel: 'Dateipfad relativ zum Arbeitsbereich',
-    filePathPlaceholder: 'src/core/catalog.ts',
+    filePathPlaceholder: 'src/index.ts',
     startLine: 'Startzeile',
     endLine: 'Endzeile',
     outlineBtn: 'Umriss & Auszug laden',
@@ -266,6 +266,12 @@ export const DE_DICT: UiDictionary = {
     guardrailBadge: '<=8,8 KB Schutzgrenze',
     nestedOutlineNote:
       'Unterstützt verschachtelte Klassen-, Rust-impl- und Go-Receiver-Methoden',
+    guideTitle: "Schneller suchen & lange Logs in 3 Schritten kürzen",
+    guideStep1: "1. Mehrfachsuche: Geben Sie unten Begriffe, Symbole oder Pfade aus Ihrem aktuellen Projekt ein.",
+    guideStep2: "2. Log-Kürzung testen: Fügen Sie unter Logs kürzen lange Ausgaben ein, um nur relevante Fehler zu behalten.",
+    guideStep3: "3. Automatik (optional): Schalten Sie dort bei Bedarf die automatische Log-Kürzung zu.",
+    trySampleLogBtn: "Beispiel-Log laden",
+    loadErrorTitle: "Suche und Log-Kürzung konnten nicht geladen werden",
   },
   radar: {
     title: 'Fortschritt & Hinweise',
@@ -292,6 +298,13 @@ export const DE_DICT: UiDictionary = {
     viewKanban: 'Kanban',
     viewList: 'Liste',
     minutesUnit: '{m} Min.',
+    syncHostBtn: "Aktive Chats abgleichen",
+    syncHostDone: "Chats geprüft: {matched} abgeglichen, {hostOnly} nur im Host aktiv",
+    guideTitle: "Parallele Chats in 3 Schritten überblicken",
+    guideStep1: "1. Automatisch erfasst: Laufende Chats und Unteraufgaben erscheinen hier von selbst.",
+    guideStep2: "2. Blocker zuerst: Auf Freigabe wartende oder hängende Aufgaben bleiben in Spalte 1.",
+    guideStep3: "3. Abgleichen oder melden: Synchronisieren Sie oben laufende Chats oder schalten Sie unten Hinweise ein.",
+    loadErrorTitle: "Aufgaben-Board konnte nicht geladen werden",
   },
   ops: {
     title: 'Vorlagen & Konfig-Check',
@@ -362,6 +375,10 @@ export const DE_DICT: UiDictionary = {
     catRelease: 'Release',
     catSecurity: 'Sicherheit',
     catHandoff: 'Übergabe',
+    loadErrorTitle: "Vorlagen und Konfig-Prüfung konnten nicht geladen werden",
+    guideTitle: "Bewährte Anweisungen in 3 Schritten senden",
+    guideSteps: "1. Vorlage wählen -> 2. Platzhalter ausfüllen -> 3. Direkt an den Chat senden oder kopieren.",
+    auditIdleHint: "Prüft Projektregeln, Plugin-Konfigurationen und Dateigrößen rein lesend ohne Änderungen.",
   },
   panels: {
     review: {
@@ -419,6 +436,8 @@ export const DE_DICT: UiDictionary = {
       worktreeMainPrefix: '[Hauptbaum]',
       worktreeDetached: '(losgelöst)',
       unexpectedDiffFormat: 'Unerwartetes Diff-Format vom Server empfangen.',
+      cleanGuideHint: "Derzeit keine offenen Git-Änderungen. Bearbeiten Sie eine Datei und klicken Sie auf Aktualisieren oder testen Sie ein Beispiel-Diff.",
+      tryDemoBtn: "Beispiel-Diff ansehen",
     },
     guard: {
       title: 'Schutz & Rückgängig',
@@ -435,6 +454,8 @@ export const DE_DICT: UiDictionary = {
       rules: 'Schutzregeln',
       noSnapshots:
         'Noch keine Snapshots aufgezeichnet. Automatische Sicherungen vor Änderungen und Prüfpunkte erscheinen hier.',
+      zeroSnapsHint: "Schutz ist aktiv ({mode}). Vor KI-Änderungen werden automatische Sicherungen angelegt — oder speichern Sie jetzt manuell eine.",
+      zeroAuditHint: "Schutzmonitor läuft ({mode}). Blockierte Geheimnisse, geschützte Dateien oder riskante Befehle erscheinen hier.",
     },
     xray: {
       title: 'Verbrauch & Verlauf',
@@ -713,6 +734,12 @@ export const DE_DICT: UiDictionary = {
       hostSvgLoading: 'Host-SVG-Ressource wird geladen…',
       hostSvgReadFailed: 'Host-SVG-Vorschau nicht verfügbar: {reason}',
       hostSvgUnsafeRejected: 'SVG durch lokale Sicherheitsprüfung blockiert: {reason}',
+      guideTitle: "Entwürfe ansehen & gezielt markieren in 3 Schritten",
+      guideStep1: "1. Ansicht öffnen: Lassen Sie die KI im Chat einen HTML-Entwurf, ein SVG oder Folien senden oder öffnen Sie eine lokale Datei.",
+      guideStep2: "2. Stellen markieren: Klicken oder ziehen Sie direkt auf der Vorschau, um Änderungswünsche anzupinnen.",
+      guideStep3: "3. Zurück in den Chat: Nach dem Senden passt die KI gezielt nur die markierten Bereiche an.",
+      askCanvasPromptText: "Erstelle eine übersichtliche Vorschau oder ein Diagramm für dieses Projekt im agy-NOV Canvas zum Markieren.",
+      askCanvasPromptBtn: "KI-Beispielvorschau anfordern",
     },
     mem: {
       title: 'Projekt-Gedächtnis',
@@ -1055,5 +1082,8 @@ export const DE_DICT: UiDictionary = {
       '„Projektnotizen“ ist aktiv, enthält aber noch keine Einträge. Öffnen Sie das Panel, um Ihre erste Regel oder Stolperfalle festzuhalten.',
     worktreeDrawerHint:
       'Öffnen Sie das Panel, um einen isolierten Branch-Ordner anzulegen, Diffs zu prüfen und nach dem Merge aufzuräumen.',
+    readyStatusHint: "Bereit · Kurzübersicht:",
+    radarZeroSessionsHint: "Task-Monitor ist an. Starten Sie einen Chat oder gleichen Sie aktive Chats im Panel ab.",
+    drawerLoadFailed: "Optionen konnten nicht geladen werden: {error}",
   },
 };

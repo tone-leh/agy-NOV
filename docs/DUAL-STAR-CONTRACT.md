@@ -1,4 +1,4 @@
-# agy-NOV × agy-Sag 双星零端口文件契约（v1.3.2）
+# agy-NOV × agy-Sag 双星零端口文件契约（v1.3.3）
 
 本文档定义 `agy-NOV` 与 `agy-Sag` 之间的零重叠、零端口、纯文件原子协作契约，涵盖 `<NOV_DATA_DIR>` 跨客户端探测、配置真源 `config.json`、聚合只读快照 `feed-snapshot.json`、可选只读巡检快照 `health-sweep.json`、全部 `modules/<id>/` 标准落盘路径，以及 `agy-Sag` 联机接入核查要点。
 
@@ -13,7 +13,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph NOV["agy-NOV v1.3.2 (MCP Server + 6 Hooks + 11-Cmd CLI + Opt-In Sidecar)"]
+  subgraph NOV["agy-NOV v1.3.3 (MCP Server + 6 Hooks + 11-Cmd CLI + Opt-In Sidecar)"]
     S["src/server/index.ts\nstatSync 热同步 + 串行队列"]
     H["src/hooks/dispatcher.ts\nPreToolUse 拦截 + PostToolUse/Stop 刷新"]
     C["src/server/cli.ts\n配置变更同步刷新已有快照"]
@@ -122,15 +122,16 @@ flowchart LR
   3. `PostToolUse`（3 秒合并窗防写放大）与 `Stop` Hook 末尾 best-effort 刷新；
   4. `agy-nov` CLI `enable` / `disable` / `preset` / `locale` 写盘后刷新已存在的 `feed-snapshot.json`。
 
-### 4.2 完整嵌套 Schema（`schemaVersion: 1`，`version: "1.3.2"`）
+### 4.2 完整嵌套 Schema（`schemaVersion: 1`，`version: "1.3.3"`）
 
 > **重要**：全部模块摘要位于顶层 **`summary.*`** 嵌套对象内（消费端应先解包 `const s = snap.summary ?? snap;`）。
 
 ```json
 {
   "schemaVersion": 1,
-  "version": "1.3.2",
+  "version": "1.3.3",
   "generatedAt": "2026-11-29T12:00:00.000Z",
+  "configUpdatedAt": "2026-11-29T11:58:00.000Z",
   "preset": "local-all",
   "locale": "zh-CN",
   "startupView": "hub",
@@ -224,6 +225,7 @@ flowchart LR
       "awaitingCount": 1,
       "stalledCount": 0,
       "unreadCount": 1,
+      "observedSessionCount": 3,
       "setupState": "ready"
     },
     "xray": {
@@ -378,6 +380,7 @@ flowchart LR
 2. **`guard.lastEvent` 字段兼容**：同时读取 `ev.timestamp ?? ev.ts`、`ev.toolName ?? ev.tool`、`ev.reason ?? ev.summary`。
 3. **Verify 状态放行 `'blocked'`**：校验白名单与胶囊/设置页展示必须覆盖 `'pass' | 'fail' | 'blocked' | 'idle'`。
 4. **降级回退顺序与语义一致**：读取 `modules/guard/{audit,snapshots}.json` 按最新时间戳（降序数组 `[0]`）取值；`spec.writeLockActive` 同时检查 `status === 'draft' && Boolean(enforcePlanBeforeWrite)`；`radar` 补读 `counts.awaiting_approval`；`mem` 按顶层 `stale === true || drifted === true` 及锚点 `driftStatus` 为 `'drifted'` / `'missing'` 统计 `staleCount`；降级文本补齐 `<private>` 剥离。
-5. **保持 `config.json` 字段完整**：写回 `<NOV_DATA_DIR>/config.json` 时保留 `startupView` 字段，并与 `agy-NOV` 一致遵循第 2 节 `<NOV_DATA_DIR>` 探测顺序（含 `PLUGIN_DATA` 及多客户端 `plugin_data` 路径）。
+5. **保持 `config.json` 字段完整与写入协同约定**：写回 `<NOV_DATA_DIR>/config.json` 时保留 `startupView` 字段，并与 `agy-NOV` 一致遵循第 2 节 `<NOV_DATA_DIR>` 探测顺序（含 `PLUGIN_DATA` 及多客户端 `plugin_data` 路径）。`agy-NOV` 内部所有配置写入、损坏恢复与 `feed-snapshot.json` 条件提交均使用严格取锁模式（`tryWithStrictFileLockSync` 共享 `<NOV_DATA_DIR>/config.json.lock`，取锁超时或异常时直接跳过写入，且仅在确认原持锁 PID 已退出时回收死锁，绝不因锁龄超期强行接管活进程或无 PID 确认的锁）。建议伴侣进程写回 `config.json` 时协同持有同一 `config.json.lock`；对于未使用同一锁的外部写入方，跨进程时序无法完全串行化，`agy-NOV` 仅在构建前及提交复核检测到文件指纹或语义变化时跳过提交旧快照。
 6. **向后兼容消费 `summary.remote` 配置进度字段（v1.3.0+）**：读取 `s.remote?.bindMode`、`s.remote?.configuredChannels`、`s.remote?.enabledChannels` 与 `s.remote?.setupState` 时均按可选字段处理（遇到旧版快照缺失字段时安全回退到 `enabled`/`running`），不依赖任何 URL、PIN 或密钥字段。
 7. **统一消费全 13 模块 `setupState` 与关键计数（v1.3.2+）**：读取 `s.<moduleId>?.setupState`（`'off' | 'needs_setup' | 'ready'`）、`s.verify?.enabledCommandsCount`、`s.spec?.specsCount` 与 `s.turbo?.autoRtk`，在 `agy-Sag` 独立设置页内直接呈现一致的待引导提示，缺失旧字段时安全回退至 `enabled` 状态，无需额外打开各模块子文件。
+8. **核对配置与快照同步时间及雷达总数（v1.3.3+）**：消费端可读取顶层可选 `configUpdatedAt` 与已读取的 `config.json.updatedAt` 对比（仅当磁盘存在安全可读的 `config.json`、其 `updatedAt` 为长度不超过 64 字符的有效 ISO-8601 时间戳且磁盘配置与当前快照语义一致时才输出该字段；缺失 `configUpdatedAt` 表示当前没有可用的持久化配置时间戳），并读取可选 `s.radar?.observedSessionCount` 判断雷达是否已追踪到任何会话（缺失该字段时省略判断，不做零假设）。

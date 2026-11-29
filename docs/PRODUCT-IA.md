@@ -1,6 +1,6 @@
-# agy-NOV 产品信息架构规范（v0.7.0）
+# agy-NOV 产品信息架构规范（v1.3.3）
 
-本文档定义 `agy-NOV` 的产品信息架构（IA）、4+1 功能金字塔、宽窄双态导航模型、四级统一设置中心单一真源规范，以及零 Token `PreInvocation` 视觉回执机制。
+本文档定义 `agy-NOV` 的产品信息架构（IA）、4+1 功能结构、辅助侧栏窄宽自适应布局模型、四级统一设置中心单一真源规范，以及 `PreInvocation` 入站安全拦截与零 Token 视觉回执机制。
 
 ## 1. 模块治理与架构准入原则
 
@@ -48,18 +48,18 @@ flowchart TB
 | `local-all` | 12（全部离线模块） | 43 | 43% | 100% 离线 |
 | `full` | 13（含 `remote`） | 47 | 47% | 按需联网（需显式选择） |
 
-## 3. 宽窄双态导航规范
+## 3. 单一辅助入口与窄宽自适应布局模型
 
-`agy-NOV` 同时运行于 Antigravity **侧边辅助面板（`aux_pane`，窄态）** 与 **全局独立面板（`global`，宽态）**，通过容器断点自适应切换导航结构，保持单一 Bundle（`dist/ui/app.html`）零重复代码：
+`agy-NOV` 严格仅通过 **对话右侧辅助栏（`aux_pane`）** 与聊天按需唤起进入，不占用 Antigravity 主界面左侧栏顶部的 `global` 常驻位置（避免双侧边栏嵌套）。单一 UI Bundle（`dist/ui/app.html`）会根据右侧面板可用宽度自适应切换紧凑与扩展布局（断点 `720px`）：
 
 - **固定一级导航入口**：
   - `hub`：工作台首页，聚合 `nov_app_get_hub_state` 返回的只读快照、高优先级告警与 `.agy-nov.json` 团队预设状态。
   - 已启用模块页签：按 `L1 -> L2 -> L3 -> L4` 域序展示，关闭模块自动退出导航栏，减少视觉噪音。
   - `settings`（兼容旧 `modules` 入口）：四级统一设置中心，收纳全部模块开关、预设、偏好与导入导出。
-- **窄态（侧边栏 `< 760px`）**：
+- **窄态（`< 720px`）**：
   - 顶部采用单行紧凑分段栏 + 下拉/抽屉模块切换器，将超过 90% 的可视面积让给当前活跃模块正文。
   - 告警条折叠为单行摘要胶囊，点击直接跳转对应模块（如 Spec 写锁、Verify 拦截或 Guard 审计）。
-- **宽态（全局面板 `>= 760px`）**：
+- **宽态（`>= 720px`，拖宽右侧辅助面板时）**：
   - 左侧采用按 4 大功能域分组的导航轨（显示域标签与运行指示灯），右侧展开完整工作区视图。
   - Hub 首页以多列卡片网格呈现工具预算条、活跃告警列表、模块健康卡与一键预设切换。
 - **启动落点策略（`startupView`）**：
@@ -80,9 +80,16 @@ flowchart TB
 
 所有 5 个新增管理控制工具（`nov_app_get_hub_state`、`nov_app_set_startup_view`、`nov_app_export_config`、`nov_app_import_config`、`nov_app_reset_config`）均标注 `_meta: { ui: { visibility: ['app'] } }`，模型上下文可见工具数严格维持 47 个不变。
 
-## 5. `PreInvocation` 零 Token 原生视觉回执
+## 5. `PreInvocation` 入站安全拦截与零 Token 视觉回执
 
-`hooks.json` 接入 Antigravity 原生 `PreInvocation` 生命周期钩子，通过 `injectSteps[].systemMessage` 机制向用户界面呈现高信号只读回执，同时将 `systemMessage` 正文严格置为空字符串 `""`，做到 **零模型 Token 消耗、零阻断模型调用、零写盘**：
+`hooks.json` 接入 Antigravity 原生 `PreInvocation` 生命周期钩子，严格区分 **入站高危密钥拦截** 与 **洁净提示可视化回执** 两条分支：
+
+1. **O(1) 短路**：当 `spec`、`mem`、`guard` 三个模块全部关闭时立即返回 `{}`，零磁盘读取、零写盘。
+2. **Guard 入站私钥/凭证本地硬拦截（`guard` 开启且命中高置信密钥时）**：
+   - 在用户提示发往云端前，于本机执行线性扫描；命中高置信私钥或 API 凭证且策略启用 `blockInboundPromptSecrets`（默认开启）时，直接输出官方终止响应 `terminationBehavior: "terminate"` 与仅含规则名、零明文回显的阻断说明，拦截敏感凭证外发。
+3. **洁净提示零 Token 原生视觉回执（通过安全检查后）**：
+   - 仅通过 `injectSteps[].systemMessage` 输出高信号只读回执，并将 `systemMessage` 正文置为空字符串 `""`（不占用模型上下文 Token、不阻断模型继续执行、零目录创建与零写盘）：
+   - 覆盖三类状态：`spec` 开启且存在活跃 `DRAFT` 写锁 → 提醒先审批 Spec 再修改文件；`mem` 开启且存在 `stale` / `drifted` 记忆条目 → 提醒重新校验代码锚点；`guard` 开启且最近 5 分钟内发生 `deny` 拦截 → 展示脱敏后的工具名与拦截原因摘要。
 
 ```json
 {
@@ -98,10 +105,3 @@ flowchart TB
   ]
 }
 ```
-
-- **O(1) 短路**：当 `spec`、`mem`、`guard` 三个模块全部关闭时立即返回 `{}`，零磁盘读取。
-- **三类高信号只读回执**：
-  1. `spec` 开启且存在活跃 `DRAFT` 写锁 Spec → 提示需先审批 Spec 再修改文件。
-  2. `mem` 开启且存在 `stale` / `drifted` 记忆条目 → 提示核对或重新校验代码锚点。
-  3. `guard` 开启且最近 5 分钟内发生 `deny` 拦截 → 展示脱敏后的工具名与拦截原因摘要。
-- **永不阻断**：`PreInvocation` 仅做透明可视化回执，绝不输出 `terminationBehavior: 'terminate'`，亦不创建任何目录或文件。

@@ -64,7 +64,7 @@ import { NOV_CONTEXT_RESOURCE_URIS, registerNovContextResources } from './contex
 
 export { NOV_CONTEXT_RESOURCE_URIS };
 export const UI_RESOURCE_URI = 'ui://agy-nov/app.html';
-export const NOV_VERSION = '1.3.2';
+export const NOV_VERSION = '1.3.3';
 
 const MCP_APPS_UI_EXTENSION_ID = 'io.modelcontextprotocol/ui';
 

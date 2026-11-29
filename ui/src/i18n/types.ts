@@ -77,6 +77,8 @@ export interface ReviewPanelI18n {
   worktreeMainPrefix: string;
   worktreeDetached: string;
   unexpectedDiffFormat: string;
+  cleanGuideHint: string;
+  tryDemoBtn: string;
 }
 
 export interface GuardPanelI18n {
@@ -93,6 +95,8 @@ export interface GuardPanelI18n {
   ask: string;
   rules: string;
   noSnapshots: string;
+  zeroSnapsHint: string;
+  zeroAuditHint: string;
 }
 
 export interface XrayPanelI18n {
@@ -363,6 +367,12 @@ export interface CanvasPanelI18n {
   hostSvgLoading: string;
   hostSvgReadFailed: string;
   hostSvgUnsafeRejected: string;
+  guideTitle: string;
+  guideStep1: string;
+  guideStep2: string;
+  guideStep3: string;
+  askCanvasPromptText: string;
+  askCanvasPromptBtn: string;
 }
 
 export interface MemPanelI18n {
@@ -668,6 +678,9 @@ export interface SettingsHubI18n {
   specCopyPromptBtn: string;
   memNeedsSetupHint: string;
   worktreeDrawerHint: string;
+  readyStatusHint: string;
+  radarZeroSessionsHint: string;
+  drawerLoadFailed: string;
 }
 
 export interface UiDictionary {
@@ -773,6 +786,12 @@ export interface UiDictionary {
     gainOpsCount: string;
     guardrailBadge: string;
     nestedOutlineNote: string;
+    guideTitle: string;
+    guideStep1: string;
+    guideStep2: string;
+    guideStep3: string;
+    trySampleLogBtn: string;
+    loadErrorTitle: string;
   };
   radar: {
     title: string;
@@ -798,6 +817,13 @@ export interface UiDictionary {
     viewKanban: string;
     viewList: string;
     minutesUnit: string;
+    syncHostBtn: string;
+    syncHostDone: string;
+    guideTitle: string;
+    guideStep1: string;
+    guideStep2: string;
+    guideStep3: string;
+    loadErrorTitle: string;
   };
   ops: {
     title: string;
@@ -866,6 +892,10 @@ export interface UiDictionary {
     catRelease: string;
     catSecurity: string;
     catHandoff: string;
+    loadErrorTitle: string;
+    guideTitle: string;
+    guideSteps: string;
+    auditIdleHint: string;
   };
   panels: PanelsI18n;
   quickStart: {

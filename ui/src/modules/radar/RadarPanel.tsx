@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ModuleId } from '../../../../src/core/catalog.js';
 import type { NovBridge } from '../../bridge.js';
 import { useNovI18n } from '../../i18n/index.js';
@@ -55,21 +55,64 @@ export const RadarPanel: React.FC<NovModulePanelProps> = ({
 }) => {
   const { dict, t } = useNovI18n();
   const [board, setBoard] = useState<RadarBoard | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [viewMode, setViewMode] = useState<RadarViewMode>('kanban');
+  const reqSeqRef = useRef(0);
 
   const loadBoard = useCallback(async () => {
+    const seq = ++reqSeqRef.current;
+    setLoading(true);
+    setLoadError(null);
     try {
       const res = await bridge.callTool<RadarBoard>('app_radar_get_board', {});
+      if (seq !== reqSeqRef.current) return;
       setBoard(res);
     } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : String(err));
+      if (seq !== reqSeqRef.current) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      setLoadError(msg);
+      onNotify?.(msg);
+    } finally {
+      if (seq === reqSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, [bridge, onNotify]);
 
   useEffect(() => {
     if (active) void loadBoard();
   }, [active, loadBoard]);
+
+  const reconcileHost = async () => {
+    setBusy(true);
+    try {
+      const res = await bridge.callTool<{
+        mode?: string;
+        live?: boolean;
+        serviceAvailable?: boolean;
+        reason?: string;
+        matchedCount?: number;
+        hostOnlyRunning?: unknown[];
+      }>('app_radar_reconcile_conversations', {});
+      await loadBoard();
+      if (res && res.serviceAvailable === false && res.reason) {
+        onNotify?.(res.reason);
+      } else {
+        onNotify?.(
+          t(dict.radar.syncHostDone, {
+            matched: res?.matchedCount ?? 0,
+            hostOnly: Array.isArray(res?.hostOnlyRunning) ? res.hostOnlyRunning.length : 0,
+          }),
+        );
+      }
+    } catch (err) {
+      onNotify?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const ackSession = async (conversationId?: string) => {
     setBusy(true);
@@ -250,6 +293,14 @@ export const RadarPanel: React.FC<NovModulePanelProps> = ({
                 {dict.radar.viewList}
               </button>
             </div>
+            <button
+              type="button"
+              className="nov-p-btn"
+              disabled={busy}
+              onClick={() => void reconcileHost()}
+            >
+              {dict.radar.syncHostBtn}
+            </button>
             <button type="button" className="nov-p-btn" onClick={() => void loadBoard()}>
               {dict.common.refresh}
             </button>
@@ -314,8 +365,49 @@ export const RadarPanel: React.FC<NovModulePanelProps> = ({
       </section>
 
       <section className="nov-p-card">
-        {!board || board.sessions.length === 0 ? (
-          <p style={{ margin: 0, color: 'var(--nov-text-2)' }}>{dict.radar.emptyBoard}</p>
+        {loading && !board ? (
+          <p style={{ margin: 0, color: 'var(--nov-text-2)' }}>{dict.common.loading}</p>
+        ) : loadError && !board ? (
+          <div className="nov-p-list">
+            <strong>{dict.radar.loadErrorTitle}</strong>
+            <p style={{ margin: 0, color: 'var(--nov-danger)' }}>{loadError}</p>
+            <div>
+              <button type="button" className="nov-p-btn is-primary" onClick={() => void loadBoard()}>
+                {dict.retry}
+              </button>
+            </div>
+          </div>
+        ) : !board || board.sessions.length === 0 ? (
+          <div className="nov-p-list">
+            <strong>{dict.radar.guideTitle}</strong>
+            <ol
+              style={{
+                margin: 0,
+                paddingLeft: '18px',
+                display: 'grid',
+                gap: '4px',
+                fontSize: '12.5px',
+                color: 'var(--nov-text-1)',
+              }}
+            >
+              <li>{dict.radar.guideStep1}</li>
+              <li>{dict.radar.guideStep2}</li>
+              <li>{dict.radar.guideStep3}</li>
+            </ol>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="nov-p-btn is-primary"
+                disabled={busy}
+                onClick={() => void reconcileHost()}
+              >
+                {dict.radar.syncHostBtn}
+              </button>
+              <button type="button" className="nov-p-btn" onClick={() => void loadBoard()}>
+                {dict.common.refresh}
+              </button>
+            </div>
+          </div>
         ) : viewMode === 'list' ? (
           <div className="nov-p-list">
             {board.sessions.map((s) => renderSessionCard(s, s.status === 'awaiting_approval'))}

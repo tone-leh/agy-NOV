@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { NovBridge } from '../../bridge.js';
 import { useNovI18n } from '../../i18n/index.js';
 
@@ -179,6 +179,12 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
   const canSendMessage = caps.message;
   const [tab, setTab] = useState<'prompts' | 'audit'>('prompts');
   const [state, setState] = useState<OpsState | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [failedAction, setFailedAction] = useState<'load' | 'audit' | null>(null);
+  const loadReqSeqRef = useRef(0);
+  const auditReqSeqRef = useRef(0);
+  const stateWriteSeqRef = useRef(0);
   const [selectedId, setSelectedId] = useState<string>('');
   const [varValues, setVarValues] = useState<Record<string, string>>({});
   const [rendered, setRendered] = useState<string>('');
@@ -189,12 +195,28 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
   const [busy, setBusy] = useState(false);
 
   const loadState = useCallback(async () => {
+    const loadSeq = ++loadReqSeqRef.current;
+    const writeSeq = ++stateWriteSeqRef.current;
+    setLoading(true);
+    setLoadError(null);
+    setFailedAction(null);
     try {
       const res = await bridge.callTool<OpsState>('app_ops_get_state', {});
+      if (loadSeq !== loadReqSeqRef.current || writeSeq !== stateWriteSeqRef.current) return;
       setState(res);
       setSelectedId((prev) => prev || res.prompts[0]?.id || '');
+      setLoadError(null);
+      setFailedAction(null);
     } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : String(err));
+      if (loadSeq !== loadReqSeqRef.current || writeSeq !== stateWriteSeqRef.current) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      setLoadError(msg);
+      setFailedAction('load');
+      onNotify?.(msg);
+    } finally {
+      if (loadSeq === loadReqSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, [bridge, onNotify]);
 
@@ -264,14 +286,27 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
   };
 
   const handleReaudit = async () => {
+    const auditSeq = ++auditReqSeqRef.current;
+    const writeSeq = ++stateWriteSeqRef.current;
     setBusy(true);
+    setLoadError(null);
+    setFailedAction(null);
     try {
       const res = await bridge.callTool<{ state: OpsState }>('app_ops_audit_workspace', {});
+      if (auditSeq !== auditReqSeqRef.current || writeSeq !== stateWriteSeqRef.current) return;
       setState(res.state);
+      setLoadError(null);
+      setFailedAction(null);
     } catch (err) {
-      onNotify?.(err instanceof Error ? err.message : String(err));
+      if (auditSeq !== auditReqSeqRef.current || writeSeq !== stateWriteSeqRef.current) return;
+      const msg = err instanceof Error ? err.message : String(err);
+      setLoadError(msg);
+      setFailedAction('audit');
+      onNotify?.(msg);
     } finally {
-      setBusy(false);
+      if (auditSeq === auditReqSeqRef.current) {
+        setBusy(false);
+      }
     }
   };
 
@@ -317,7 +352,7 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
               className={`nov-preset-btn ${tab === 'prompts' ? 'is-active' : ''}`}
               onClick={() => setTab('prompts')}
             >
-              {dict.ops.tabPrompts} ({state?.prompts.length ?? 0})
+              {dict.ops.tabPrompts} ({state ? state.prompts.length : '—'})
             </button>
             <button
               type="button"
@@ -330,8 +365,38 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
         </div>
       </section>
 
-      {tab === 'prompts' && (
+      {loadError && !state && (
+        <section className="nov-p-card">
+          <div className="nov-p-list">
+            <strong>{dict.ops.loadErrorTitle}</strong>
+            <p style={{ margin: 0, color: 'var(--nov-danger)' }}>{loadError}</p>
+            <div>
+              <button type="button" className="nov-p-btn is-primary" onClick={() => void loadState()}>
+                {dict.retry}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {loading && !state && !loadError && (
+        <section className="nov-p-card">
+          <p style={{ margin: 0, color: 'var(--nov-text-2)' }}>{dict.common.loading}</p>
+        </section>
+      )}
+
+      {tab === 'prompts' && state && (
         <>
+          {!state.prompts.some((p) => !p.builtIn) && (
+            <section className="nov-p-card">
+              <div className="nov-p-list">
+                <strong>{dict.ops.guideTitle}</strong>
+                <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--nov-text-1)' }}>
+                  {dict.ops.guideSteps}
+                </p>
+              </div>
+            </section>
+          )}
           <section className="nov-p-card">
             <div className="nov-p-row">
               <div className="nov-p-tabs">
@@ -479,11 +544,27 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
         </>
       )}
 
-      {tab === 'audit' && state?.audit && (
+      {tab === 'audit' && state && (
         <section className="nov-p-card">
+          {loadError && (
+            <div className="nov-p-row" style={{ marginBottom: '8px' }}>
+              <div className="nov-p-banner" style={{ flex: 1, color: 'var(--nov-danger)' }}>
+                <strong>{dict.ops.loadErrorTitle}: </strong>
+                {loadError}
+              </div>
+              <button
+                type="button"
+                className="nov-p-btn"
+                disabled={busy || loading}
+                onClick={() => void (failedAction === 'audit' ? handleReaudit() : loadState())}
+              >
+                {dict.retry}
+              </button>
+            </div>
+          )}
           <div className="nov-p-row">
             <div className="nov-p-banner" style={{ flex: 1 }}>
-              {dict.ops.auditCleanNote}
+              {state.audit ? dict.ops.auditCleanNote : dict.ops.auditIdleHint}
             </div>
             <button
               type="button"
@@ -495,7 +576,9 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
             </button>
           </div>
 
-          {(state.audit.ruleBloat || state.audit.toolBudget) && (
+          {state.audit && (
+            <>
+              {(state.audit.ruleBloat || state.audit.toolBudget) && (
             <div
               style={{
                 display: 'grid',
@@ -1184,6 +1267,8 @@ export const OpsPanel: React.FC<NovModulePanelProps> = ({ bridge, active, onNoti
                   </div>
                 ))}
               </div>
+            </>
+          )}
             </>
           )}
         </section>

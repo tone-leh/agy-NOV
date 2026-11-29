@@ -238,11 +238,11 @@ export const ES_DICT: UiDictionary = {
     tabOutline: 'Esquema y corte',
     tabCompact: 'Control de salida',
     queriesLabel: 'Patrones de búsqueda (uno por línea, máximo 8)',
-    queriesPlaceholder: 'createNovServer\nMODULE_CATALOG\ndispatchNovHook',
+    queriesPlaceholder: 'authMiddleware\nhandleRequest\nCONFIG_PORT',
     searchBtn: 'Ejecutar búsqueda',
     matchesSummary: '{files} archivos escaneados · {matches} coincidencias',
     filePathLabel: 'Ruta relativa dentro del espacio de trabajo',
-    filePathPlaceholder: 'src/core/catalog.ts',
+    filePathPlaceholder: 'src/index.ts',
     startLine: 'Línea inicial',
     endLine: 'Línea final',
     outlineBtn: 'Extraer esquema y corte',
@@ -265,6 +265,12 @@ export const ES_DICT: UiDictionary = {
     gainOpsCount: 'Operaciones Registradas',
     guardrailBadge: 'Límite <=8.8 KB',
     nestedOutlineNote: 'Admite métodos anidados de clases, bloques impl de Rust y receivers de Go',
+    guideTitle: "Busca más rápido y recorta registros en 3 pasos",
+    guideStep1: "1. Búsqueda múltiple: escribe abajo palabras clave, símbolos o rutas de tu proyecto actual.",
+    guideStep2: "2. Prueba el recorte: pasa a Resumir logs para pegar salidas largas y conservar solo lo clave.",
+    guideStep3: "3. Modo automático (opcional): activa el recorte automático dentro de Resumir logs cuando lo necesites.",
+    trySampleLogBtn: "Cargar registro de ejemplo",
+    loadErrorTitle: "No se pudo cargar búsqueda y recorte",
   },
   radar: {
     title: 'Progreso y avisos',
@@ -291,6 +297,13 @@ export const ES_DICT: UiDictionary = {
     viewKanban: 'Kanban',
     viewList: 'Lista',
     minutesUnit: '{m} min',
+    syncHostBtn: "Sincronizar chats activos",
+    syncHostDone: "Chats revisados: {matched} en línea, {hostOnly} solo en el host",
+    guideTitle: "Sigue chats en paralelo en 3 pasos",
+    guideStep1: "1. Registro automático: cada chat y subtarea en marcha aparece aquí sin configuración manual.",
+    guideStep2: "2. Bloqueos primero: las tareas pendientes de aprobación o detenidas quedan en la primera columna.",
+    guideStep3: "3. Sincroniza o activa avisos: sincroniza chats activos arriba o activa alertas de escritorio abajo.",
+    loadErrorTitle: "No se pudo cargar el tablero de tareas",
   },
   ops: {
     title: 'Prompts y diagnóstico',
@@ -361,6 +374,10 @@ export const ES_DICT: UiDictionary = {
     catRelease: 'Publicación',
     catSecurity: 'Seguridad',
     catHandoff: 'Traspaso',
+    loadErrorTitle: "No se pudieron cargar plantillas y comprobación",
+    guideTitle: "Envía instrucciones listas en 3 pasos",
+    guideSteps: "1. Elige una plantilla abajo -> 2. Completa las variables entre llaves -> 3. Envía al chat o copia.",
+    auditIdleHint: "Analiza en solo lectura reglas del proyecto, servidores externos y tamaño de archivos iniciales.",
   },
   panels: {
     review: {
@@ -418,6 +435,8 @@ export const ES_DICT: UiDictionary = {
       worktreeMainPrefix: '[principal]',
       worktreeDetached: '(detached)',
       unexpectedDiffFormat: 'Formato de diff inesperado devuelto por el servidor.',
+      cleanGuideHint: "No hay cambios Git sin confirmar ahora mismo. Edita un archivo y pulsa Actualizar, o abre una vista de ejemplo.",
+      tryDemoBtn: "Ver cambios de ejemplo",
     },
     guard: {
       title: 'Protección y deshacer',
@@ -434,6 +453,8 @@ export const ES_DICT: UiDictionary = {
       rules: 'Reglas de protección',
       noSnapshots:
         'Aún no hay instantáneas registradas. Las copias previas a cambios y puntos de control aparecerán aquí.',
+      zeroSnapsHint: "Protección activa ({mode}). Guardamos copias de seguridad antes de que la IA edite archivos, y puedes guardar una manual ahora.",
+      zeroAuditHint: "Vigilancia activa ({mode}). Aquí aparecerán bloqueos de secretos, archivos privados o comandos de riesgo.",
     },
     xray: {
       title: 'Uso e historial',
@@ -711,6 +732,12 @@ export const ES_DICT: UiDictionary = {
       hostSvgLoading: 'Cargando recurso SVG del host…',
       hostSvgReadFailed: 'Vista previa SVG del host no disponible: {reason}',
       hostSvgUnsafeRejected: 'SVG bloqueado por validación de seguridad local: {reason}',
+      guideTitle: "Revisa diseños y marca cambios exactos en 3 pasos",
+      guideStep1: "1. Muestra contenido: pide a la IA en el chat que envíe una vista HTML, diagrama SVG o presentación, o abre un archivo local.",
+      guideStep2: "2. Añade notas visuales: haz clic o arrastra sobre la imagen para marcar la zona exacta.",
+      guideStep3: "3. Envía al chat: pulsa Enviar notas y la IA ajustará solo las zonas marcadas.",
+      askCanvasPromptText: "Crea en el Lienzo de agy-NOV una vista previa limpia o diagrama del proyecto para poder marcar ajustes visuales.",
+      askCanvasPromptBtn: "Pedir vista de ejemplo a la IA",
     },
     mem: {
       title: 'Memoria del proyecto',
@@ -1049,5 +1076,8 @@ export const ES_DICT: UiDictionary = {
       '"Notas del proyecto" está activado sin notas guardadas. Abre el panel para guardar tu primera regla o trampa común.',
     worktreeDrawerHint:
       'Abre el panel para crear una carpeta de rama aislada, revisar diferencias y limpiarla tras fusionar.',
+    readyStatusHint: "Listo · Guía rápida:",
+    radarZeroSessionsHint: "El monitor de tareas está activo. Inicia un chat o sincroniza los chats abiertos dentro del panel.",
+    drawerLoadFailed: "No se pudieron cargar las opciones: {error}",
   },
 };

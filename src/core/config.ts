@@ -2,7 +2,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { atomicRenameSync, hasUnsafeSymlinkAncestor } from './fs-safe.js';
+import {
+  atomicRenameSync,
+  hasUnsafeSymlinkAncestor,
+  tryWithStrictFileLockSync,
+  type FileLockOptions,
+} from './fs-safe.js';
 import {
   countEnabledModelTools,
   isModuleDomainId,
@@ -228,7 +233,7 @@ export function loadNovConfigReadOnly(rootDataDir: string): NovConfig {
   }
 }
 
-function isConfigSemanticallyEqual(a: NovConfig, b: NovConfig): boolean {
+export function isConfigSemanticallyEqual(a: NovConfig, b: NovConfig): boolean {
   if (
     a.schemaVersion !== b.schemaVersion ||
     a.preset !== b.preset ||
@@ -283,7 +288,7 @@ function readExistingCanonicalConfig(cfgPath: string): NovConfig | null {
   }
 }
 
-export function saveNovConfig(rootDataDir: string, config: NovConfig): NovConfig {
+function saveNovConfigUnlocked(rootDataDir: string, config: NovConfig): NovConfig {
   const normalized = normalizeConfig({
     ...config,
     updatedAt: new Date().toISOString(),
@@ -320,26 +325,113 @@ export function saveNovConfig(rootDataDir: string, config: NovConfig): NovConfig
   }
 }
 
-export function loadOrInitNovConfig(rootDataDir: string): NovConfig {
+export function saveNovConfig(
+  rootDataDir: string,
+  config: NovConfig,
+  lockOpts?: FileLockOptions,
+): NovConfig {
   const cfgPath = getConfigPath(rootDataDir);
+  const outcome = tryWithStrictFileLockSync(
+    cfgPath,
+    () => saveNovConfigUnlocked(rootDataDir, config),
+    lockOpts,
+  );
+  if (!outcome.acquired) {
+    throw new Error(`Failed to acquire exclusive lock for config save (${outcome.reason})`);
+  }
+  return outcome.value;
+}
+
+type FastConfigReadOutcome =
+  | { kind: 'ok'; config: NovConfig }
+  | { kind: 'missing' | 'unsafe' | 'corrupt' };
+
+function inspectConfigFileFast(cfgPath: string): FastConfigReadOutcome {
   if (!fs.existsSync(cfgPath)) {
-    return createDefaultConfig();
+    return { kind: 'missing' };
   }
   try {
     const st = fs.lstatSync(cfgPath);
     if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_CONFIG_FILE_BYTES) {
-      return createDefaultConfig();
+      return { kind: 'unsafe' };
     }
     const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    return normalizeConfig(raw);
+    return { kind: 'ok', config: normalizeConfig(raw) };
   } catch {
-    try {
-      atomicRenameSync(cfgPath, `${cfgPath}.corrupt.${Date.now()}`, process.platform, false);
-    } catch {
-      // ignore
-    }
-    return saveNovConfig(rootDataDir, createDefaultConfig());
+    return { kind: 'corrupt' };
   }
+}
+
+function recoverCorruptConfigUnlocked(cfgPath: string, rootDataDir: string): NovConfig {
+  const recheck = inspectConfigFileFast(cfgPath);
+  if (recheck.kind === 'ok') {
+    return recheck.config;
+  }
+  if (recheck.kind !== 'corrupt') {
+    return createDefaultConfig();
+  }
+  try {
+    atomicRenameSync(cfgPath, `${cfgPath}.corrupt.${Date.now()}`, process.platform, false);
+  } catch {
+    // ignore
+  }
+  return saveNovConfigUnlocked(rootDataDir, createDefaultConfig());
+}
+
+function loadOrInitNovConfigInternal(
+  rootDataDir: string,
+  alreadyLocked: boolean,
+  lockOpts?: FileLockOptions,
+): NovConfig {
+  const cfgPath = getConfigPath(rootDataDir);
+  const firstRead = inspectConfigFileFast(cfgPath);
+  if (firstRead.kind === 'ok') {
+    return firstRead.config;
+  }
+  if (firstRead.kind !== 'corrupt') {
+    return createDefaultConfig();
+  }
+  if (alreadyLocked) {
+    return recoverCorruptConfigUnlocked(cfgPath, rootDataDir);
+  }
+  const outcome = tryWithStrictFileLockSync(
+    cfgPath,
+    () => recoverCorruptConfigUnlocked(cfgPath, rootDataDir),
+    lockOpts,
+  );
+  if (outcome.acquired) {
+    return outcome.value;
+  }
+  // Never overwrite disk files when strict lock acquisition fails/times out; re-check once read-only
+  const recheckAfterFail = inspectConfigFileFast(cfgPath);
+  return recheckAfterFail.kind === 'ok' ? recheckAfterFail.config : createDefaultConfig();
+}
+
+export function loadOrInitNovConfig(
+  rootDataDir: string,
+  lockOpts?: FileLockOptions,
+): NovConfig {
+  return loadOrInitNovConfigInternal(rootDataDir, false, lockOpts);
+}
+
+function updateNovConfig(
+  rootDataDir: string,
+  updater: (current: NovConfig) => NovConfig,
+  lockOpts?: FileLockOptions,
+): NovConfig {
+  const cfgPath = getConfigPath(rootDataDir);
+  const outcome = tryWithStrictFileLockSync(
+    cfgPath,
+    () => {
+      const current = loadOrInitNovConfigInternal(rootDataDir, true);
+      return saveNovConfigUnlocked(rootDataDir, updater(current));
+    },
+    lockOpts,
+  );
+  if (!outcome.acquired) {
+    throw new Error(`Failed to acquire exclusive lock for config update (${outcome.reason})`);
+  }
+  return outcome.value;
 }
 
 export function setModuleEnabled(
@@ -347,43 +439,38 @@ export function setModuleEnabled(
   moduleId: ModuleId,
   enabled: boolean,
 ): NovConfig {
-  const current = loadOrInitNovConfig(rootDataDir);
-  const nextModules: Record<ModuleId, boolean> = {
-    ...current.modules,
-    [moduleId]: enabled,
-  };
-  return saveNovConfig(rootDataDir, {
+  return updateNovConfig(rootDataDir, (current) => ({
     ...current,
-    modules: nextModules,
+    modules: {
+      ...current.modules,
+      [moduleId]: enabled,
+    },
     defaultTab: enabled && MODULE_CATALOG[moduleId].hasUiTab ? moduleId : current.defaultTab,
-  });
+  }));
 }
 
 export function applyPresetConfig(rootDataDir: string, preset: PresetId): NovConfig {
-  const current = loadOrInitNovConfig(rootDataDir);
   const def = PRESET_DEFINITIONS[preset];
-  return saveNovConfig(rootDataDir, {
+  return updateNovConfig(rootDataDir, (current) => ({
     ...current,
     preset,
     modules: { ...def.modules },
     defaultTab: MODULE_IDS.find((id) => def.modules[id] && MODULE_CATALOG[id].hasUiTab) ?? 'review',
-  });
+  }));
 }
 
 export function setNovLocale(rootDataDir: string, locale: NovLocale): NovConfig {
-  const current = loadOrInitNovConfig(rootDataDir);
-  return saveNovConfig(rootDataDir, {
+  return updateNovConfig(rootDataDir, (current) => ({
     ...current,
     locale,
-  });
+  }));
 }
 
 export function setNovStartupView(rootDataDir: string, startupView: NovStartupView): NovConfig {
-  const current = loadOrInitNovConfig(rootDataDir);
-  return saveNovConfig(rootDataDir, {
+  return updateNovConfig(rootDataDir, (current) => ({
     ...current,
     startupView,
-  });
+  }));
 }
 
 export interface SanitizedConfigExport {
